@@ -1,0 +1,55 @@
+{
+  "item_id": 397,
+  "symbol": "memalignment",
+  "source": "glibc_symbol",
+  "category": "glibc",
+  "priority": "P1",
+  "target_path": "man/man3/memalignment.3",
+  "is_new_page": true,
+  "introduced_commit": null,
+  "introduced_version": "glibc 2.43",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Added man/man3/memalignment.3 documenting the C23 memalignment(3) function introduced in glibc 2.43 and a runtime test verifying NULL handling, power-of-two offset alignments, array alignments, page-aligned heap pointers, and errno preservation via dynamic lookup in glibc.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 19,
+      "summary": "groff + mandoc + structure clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 21,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 3,
+      "summary": "glibc glibc 2.43 verified in stdlib/Versions"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 108,
+      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 2377,
+      "summary": "PASS in 7.4.0 (2377 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 6,
+      "summary": "Checked 0 constant(s), 0 errno ref(s), 0 embedded example(s)"
+    }
+  ],
+  "qemu_output": "PASS: running with glibc 2.44\nPASS: memalignment(NULL) == 0\nPASS: exact offset alignments from 64-byte aligned buffer verified\nPASS: char array alignment properties verified\nPASS: long long array alignment properties verified\nPASS: 4096-byte aligned heap buffer verified\nPASS: memalignment preserves errno"
+}

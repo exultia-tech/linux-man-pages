@@ -1,0 +1,73 @@
+.\" Copyright (c) 2026 Linux man-pages contributors
+.\"
+.\" SPDX-License-Identifier: Linux-man-pages-copyleft
+.\"
+.TH memalignment 3 (date) "Linux man-pages (unreleased)"
+.SH NAME
+memalignment \- determine the byte alignment of a pointer
+.SH LIBRARY
+Standard C library
+.RI ( libc ,\~ \-lc )
+.SH SYNOPSIS
+.nf
+.B #include <stdlib.h>
+.P
+.BI "size_t memalignment(const void *" p );
+.fi
+.P
+.RS -4
+Feature Test Macro Requirements for glibc (see
+.BR feature_test_macros (7)):
+.RE
+.P
+.BR memalignment ():
+.nf
+    _ISOC23_SOURCE
+.fi
+.SH DESCRIPTION
+The
+.BR memalignment ()
+function determines the byte alignment of the pointer
+.IR p .
+.P
+If
+.I p
+is a null pointer,
+.BR memalignment ()
+returns 0.
+.P
+If
+.I p
+is not a null pointer,
+.BR memalignment ()
+returns the largest power of two
+representing the byte alignment of the address in
+.IR p .
+For a pointer to an object of type
+.IR T ,
+the returned value is at least the alignment requirement of
+.I T
+.RB ( _Alignof ).
+.SH RETURN VALUE
+If
+.I p
+is NULL,
+.BR memalignment ()
+returns 0.
+Otherwise,
+it returns a nonzero power of two
+giving the byte alignment of
+.IR p .
+.SH ERRORS
+No errors are defined.
+This function does not modify
+.IR errno .
+.SH STANDARDS
+C23.
+.SH HISTORY
+glibc 2.43.
+C23.
+.SH SEE ALSO
+.BR aligned_alloc (3),
+.BR malloc (3),
+.BR posix_memalign (3)
