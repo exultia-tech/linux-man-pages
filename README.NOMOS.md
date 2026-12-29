@@ -1,7 +1,7 @@
 # Exultia Linux man-pages Continuation Fork
 
 This repository is an automated, test-verified continuation fork of Linux `man-pages`,
-built and maintained by **man-pages-forge** (`exultia-tech/man-pages-forge`).
+built and maintained by **Exultia Nomos** (`exultia-tech/nomos`).
 
 Unlike upstream's manual email-only workflow, every new or updated manual page added
 on top of the upstream baseline is backed by:
@@ -13,5 +13,5 @@ on top of the upstream baseline is backed by:
 
 ## Layout
 - `man/**` — manual pages (drop-in compatible with `man-pages`)
-- `forge-verified/<symbol>/test.c` — executable verification test
-- `forge-verified/<symbol>/proof.json` — commit provenance, 6-gate verdicts, timings, and live QEMU execution log
+- `nomos-verified/<symbol>/test.c` — executable verification test
+- `nomos-verified/<symbol>/proof.json` — commit provenance, 6-gate verdicts, timings, and live QEMU execution log
