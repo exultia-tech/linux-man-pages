@@ -41,6 +41,25 @@ is a bit mask containing 0 or more of the following:
 Set the close-on-exec flag on the specified file descriptors,
 rather than immediately closing them.
 .TP
+.BR CLOSE_RANGE_EXCEPT " (since Linux 7.4)"
+Operate on all open file descriptors outside of the range
+.RI [ first ,\~ last ]
+instead of those within it,
+leaving file descriptors in the specified range untouched.
+Without
+.BR CLOSE_RANGE_CLOEXEC ,
+this closes every open file descriptor outside of the range.
+Combined with
+.BR CLOSE_RANGE_CLOEXEC ,
+this sets the close-on-exec flag on every file descriptor outside of the range
+instead of closing them.
+Combined with
+.B CLOSE_RANGE_UNSHARE
+(without
+.BR CLOSE_RANGE_CLOEXEC ),
+the newly unshared file descriptor table retains only the descriptors
+in the specified range without taking references on descriptors outside it.
+.TP
 .B CLOSE_RANGE_UNSHARE
 Unshare the specified file descriptors from any other processes
 before closing them,
@@ -59,7 +78,10 @@ is set to indicate the error.
 is not valid, or
 .I first
 is greater than
-.IR last .
+.I last
+(even when
+.B CLOSE_RANGE_EXCEPT
+is specified).
 .P
 The following can occur with
 .B CLOSE_RANGE_UNSHARE
@@ -85,6 +107,9 @@ None.
 FreeBSD.
 Linux 5.9,
 glibc 2.34.
+.TP
+.B CLOSE_RANGE_EXCEPT
+Linux 7.4.
 .SH NOTES
 .SS Closing all open file descriptors
 .\" 278a5fbaed89dacd04e9d052f4594ffd0e0585de
@@ -137,6 +162,28 @@ This avoids subsequent
 .BR close (2)
 calls entirely;
 the whole operation is complete once the table is unshared.
+.SS Keeping a window of file descriptors
+.\" 6939539684ce6ee5cea49c9f2b22177a27c73c67
+A task between
+.BR clone (2)
+(with
+.BR CLONE_FILES ,
+.BR CLONE_VM ,
+and
+.BR CLONE_VFORK )
+and
+.BR execve (2)
+that has the file descriptors for the child in one window
+.RI [ lo ,\~ hi ]
+can shed the rest of the shared file descriptor table in a single call:
+.P
+.in +4n
+.EX
+close_range(lo, hi, CLOSE_RANGE_UNSHARE | CLOSE_RANGE_EXCEPT);
+.EE
+.in
+.P
+Nothing outside of the window is referenced by the child at any point.
 .SS Closing files on \f[I]exec\f[]
 .\" 582f1fb6b721facf04848d2ca57f34468da1813e
 This is particularly useful in cases where multiple
@@ -213,7 +260,7 @@ result from the calls to
 #include <stdlib.h>
 #include <sys/types.h>
 #include <unistd.h>
-.P
+\&
 /* Show the contents of the symbolic links in /proc/self/fd */
 static void
 show_fds(void)
@@ -245,7 +292,7 @@ show_fds(void)
 \&
     closedir(dirp);
 }
-.P
+\&
 int
 main(int argc, char *argv[])
 {
@@ -264,7 +311,7 @@ main(int argc, char *argv[])
 \&
     printf("========= About to call close_range() =======\[rs]n");
 \&
-    if (close_range(3, \[ti]0U, 0) == \-1) {
+    if (close_range(3, UINT_MAX, 0) == \-1) {
         perror("close_range");
         exit(EXIT_FAILURE);
     }
