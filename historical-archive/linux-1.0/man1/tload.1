@@ -1,0 +1,35 @@
+.\"             -*-Nroff-*-
+.\"  This page Copyright (C) 1993 Matt Welsh, mdw@tc.cornell.edu.
+.\"  Freely distributable under the terms of the GPL
+.TH TLOAD 1 "20 Mar 1993 " "Cohesive Systems" "Linux Programmer's Manual"
+.SH NAME
+tload \- graphic representation of system load average
+.SH SYNOPSIS
+tload [-s scale] [-d delay] [tty]
+.SH DESCRIPTION
+\fBtload\fP prints a graph of the current system load average to the 
+specified \fItty\fP (or the tty of the tload process if none is specified).
+.SS Options
+The \fI-s scale\fP option allows a vertical scale to be specified for the
+display (in characters between graph ticks); thus, a smaller value
+represents a larger scale, and vice versa.
+
+The \fI-d delay\fP sets the delay between graph updates in seconds.
+.PP
+.SH FILES
+.ta
+/proc/loadavg -- load average information
+.fi
+
+.SH "SEE ALSO"
+ps(1), top(1), uptime(1), w(1)
+
+.SH BUGS
+The \fI-d delay\fP option sets the time argument for an alarm(2); if
+-d 0 is specified, the alarm is set to 0, which will never send the
+SIGALRM and update the display.
+
+.SH AUTHORS
+Branko Lankester, David Engel (david@ods.com), and 
+Michael K. Johnson (johnsonm@sunsite.unc.edu).
+

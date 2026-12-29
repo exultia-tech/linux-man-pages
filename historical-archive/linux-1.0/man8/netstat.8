@@ -1,0 +1,290 @@
+\"
+\" netstat.8 (mdw@tc.cornell.edu & dc6iq@insu1.etec.uni-karlsruhe.de)
+\"
+.TH NETSTAT 8 "20 May 1993 " "Cohesive Systems" "Linux Programmer's Manual"
+.SH NAME
+netstat \- Display active network connections
+.SH SYNOPSIS
+netstat [[-a | [-t | -u | -w]] [-n | -o] | -x] [-c]
+
+netstat -r [-c] [-n]
+
+netstat -v
+.SH DESCRIPTION
+\fBnetstat\fP displays the status of network connections on either TCP, UDP
+or RAW sockets to the system. By default, \fBnetstat\fP only displays status
+on those TCP sockets which are not in the LISTEN state (i.e. connections to active 
+processes). To obtain information about the kernel routing table, \fBnetstat\fP
+may be invoked with the option \fB-r\fP. A listing of internal UNIX connetions
+can be obtained by invoking \fBnetstat\fP with the option \fB-x\fP,
+.sp
+Netstat's display includes the following information for each socket:
+.SS "Proto" 
+The protocol (either TCP or UDP) used by the socket. 
+
+.SS "Recv-Q"
+The count of bytes not copied by the user program connected to this socket.
+
+.SS "Send-Q"
+The count of bytes not acknoledged by the remote host.
+
+.SS "Local Address" 
+The local address (local hostname) and port number of the socket. Unless
+the \fB-n\fP switch is given, the socket address is resolved to its canonical
+hostname, and the port number is translated into the corresponding service
+name. 
+
+.SS "Foreign Address"
+The remote address (remote hostname) and port number of he socket. As
+with the local address:port, the \fB-n\fP switch turns off hostname and
+service name resolution.
+
+.SS "(State)"
+The state of the socket. Since there are no states in RAW and usually no
+states used in UDP, this row may be left blank. Normally this can be one
+of several values:
+.TP
+.I
+ESTABLISHED
+The socket has an established connection.
+.TP
+.I
+SYN_SENT
+The socket is actively attempting to establish a connection.
+.TP
+.I
+SYN_RECV
+The connection is being initialized.
+.TP
+.I
+FIN_WAIT1
+The socket is closed, and the connection is shutting down.
+.TP
+.I
+FIN_WAIT2
+Connection is closed, and the socket is waiting for a shutdown from the
+remote end.
+.TP
+.I
+TIME_WAIT
+The socket is waiting after close for remote shutdown retransmission.
+.TP
+.I
+CLOSED
+The socket is not being used.
+.TP
+.I
+CLOSE_WAIT
+The remote end has shut down, waiting for the socket to close.
+.TP
+.I
+LAST_ACK
+The remote end shut down, and the socket is closed. Waiting for
+acknowledgement.
+.TP
+.I
+LISTEN
+The socket is listening for incoming connections.
+.TP
+.I
+UNKNOWN
+The state of the socket is unknown.
+.PP
+.sp
+If \fBnetstat\fP is invoked with the option \fB-o\fP, additional information
+will be displayed aftere the state info. These informations are shown like
+this: keyword (time/backoff) and an optional asterisk. The keyword shows the
+state of the timer belonging to the socket, the time (in seconds) displayed
+is how long it will take the timer to expire, the backoff value indicates the
+current retry count for data transmission and the asterisk indicates that this
+timer is in the expiration queue. The latter might be removed in future but
+is helpful for debugging the TCP-Code for now.
+.sp
+Being invoked with the option \fB-x\fP, \fBnetstat\fP displys a list of all
+active UNIX internal communication sockets. 
+.sp
+Netstat's display includes the following information for each socket:
+.SS "Proto" 
+The protocol (usually unix) used by the socket.
+\" To mdw, FvK: I don't believe there are other protocols than "0", right ?
+
+.SS "RefCnt"
+The reference count (i.e. attached processes via this socket).
+
+.SS "Flags"
+The only known Flag to me is SO_ACCEPTON (displayed as ACC) otherwise left
+blank. SO_ACCECPTON is used on unconnected sockets if their corresponding
+processes are waiting for a connect request.
+
+.SS "Type"
+There are several types of socket access:
+.TP
+.I
+SOCK_DGRAM
+The socket is used in Datagram (connectionless) mode.
+.TP
+.I
+SOCK_STREAM
+This is a stream (connection) socket.
+.TP
+.I
+SOCK_RAW
+The socket is used as a raw socket.
+.TP
+.I
+SOCK_RDM
+This one serves reliably-delivered messages.
+.TP
+.I
+SOCK_SEQPACKET
+This is a sequential packet socket.
+.TP
+.I
+SOCK_PACKET
+This socket type is used as a linux specific way to get packets at the dev-
+(kernel)-level. It is assumed to be used to write things like RARP (Reverse
+Address Resolution Protocol) and similar things on the user level.
+.TP
+.I
+UNKNOWN
+Who ever knows, what future will bering up - just fill in here :-)
+.PP
+.SS "State"
+This field will contain one of the following Keywords:
+.TP
+.I
+FREE
+The socket is not allocated
+.TP
+.I
+LISTENING
+The socket is listening for a connection request.
+.TP
+.I
+UNCONNECTED
+The socket is not connected to another one.
+.TP
+.I
+CONNECTING
+The socket is about to establish a connection.
+.TP
+.I
+CONNECTED
+The socket is connected.
+.TP
+.I
+DISCONNECTING
+The socket is disconnecting.
+.TP
+.I
+UNKNOWN
+This state should never happen.
+.SS "Path"
+This displays the path name as which the corresponding processes attached
+to the socket.
+.PP
+.sp
+The network routing table (invoked with \fBnetstat -r\fP) shows up the
+following information:
+.SS Destination net/address
+The destination adress of a resolved host or hand-entered network is displayed.
+Unless the option \fB-n\fP is given, the hosts or nets are resolved. An entry
+named "default" shows up the default route for the kernel.
+.SS Gateway address
+If there is no Asterisk ('*') displayed - any data will be routed to the dedicated
+gateway.
+.SS Flags
+Possible routeing flags are:
+.TP
+.I
+U
+This route is useable
+.TP
+.I
+G
+Destiantion is a gateway
+.TP
+.I
+H
+Destiantion is a Host entry
+.TP
+.I
+N
+Destiantion is a Net entry
+.TP
+.I
+R
+Route will be reinstated after time-out
+.TP
+.I
+D
+This one is created dynamically (by redirection)
+.TP
+.I
+M
+This one is modified dynamically (by redirection)
+.SS RefCnt
+Reference count for this route
+\" to mdw: I am not sure about this - what its purpose ? fred
+.SS Use
+How many times this route was used yet
+.SS Iface
+This is the name of the Interface, where this route belongs to
+.PP
+.SS Options
+.PP
+.TP
+\fB-a\fP
+Display information about all internet sockets, i.e. TCP, UDP and RAW,
+including those sockets that are listening only.
+.TP
+\fB-c\fP
+Generate a continuous listing of network status: network status is displayed
+every second until the program is interrupted.
+.TP
+\fB-n\fP
+Causes netstat not to resolve hostnames and service names when displaying
+remote and local address and port information.
+.TP
+\fB-o\fP
+Display timer states, expiration times and backoff state.
+.TP
+\fB-r\fP
+Display kernel routing table.
+.TP
+\fB-t\fP
+Display information about TCP sockets only, including those that are
+listening.
+.TP
+\fB-u\fP
+Display information about UDP sockets only.
+.TP
+\fB-v\fP
+Print version information.
+.TP
+\fB-w\fP
+Display information about raw sockets.
+.TP
+\fB-x\fP
+Display information about UNIX domain sockets.
+.PP
+.SH FILES
+.ta
+\fI/proc/net/tcp\fP -- TCP socket information
+
+\fI/proc/net/udp\fP -- UDP socket information
+
+\fI/proc/net/raw\fP -- RAW socket information
+
+\fI/proc/net/unix\fP -- Unix domain socket information
+
+\fI/proc/net/route\fP -- Kernel routing information
+
+\fI/etc/services\fP -- The services translation file
+.fi
+.SH BUGS
+None reported yet (05/20/1993).
+.SH AUTHORS
+The netstat user interface was written by Fred Baumgarten
+<dc6iq@insu1.etec.uni-karlsruhe.de> the man page basically
+by Matt Welsh <mdw@tc.cornell.edu>.

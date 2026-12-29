@@ -1,0 +1,119 @@
+.\" -*- nroff -*-
+.TH E2FSCK 8 "November 1993" "Version 0.4a"
+.SH NAME
+e2fsck \- check a Linux second extended file system
+.SH SYNOPSIS
+.B e2fsck
+[
+.B -B
+super-block-location
+]
+[
+.B \-acdflmrstv
+]
+[
+.B \-b
+filename
+]
+device
+.SH DESCRIPTION
+.B e2fsck
+is used to check a Linux second extended file system.
+.br
+.I device
+is the special file corresponding to the device (e.g /dev/hdXX).
+.SH OPTIONS
+.TP
+.I -B super-block-location
+Read the super block from the block specified in
+.I super-block-location.
+.I super-block-location
+is expressed in terms of 1024 bytes blocks.
+.br
+On a second extended file system, there is usually one super block backup per
+8192 blocks. Thus, the first backup can be used with
+.I -B 8193
+, the second can be used with
+.I -B 16385
+, and so on.
+.TP
+.I -a
+Automatically repair the file system without any questions (use
+this option with caution).
+.TP
+.I -b filename
+Read the bad blocks list from
+.I filename.
+.TP
+.I -c
+Check the file system for bad blocks.
+.TP
+.I -d
+Print debugging output (useless unless you are debugging
+.B e2fsck
+).
+.TP
+.I -f
+Force checking even if the file system seems clean.
+.TP
+.I -l
+List all the file names in the file system.
+.TP
+.I -m
+Check that the device is not mounted.
+.TP
+.I -r
+Interactively repair the file system (ask for confirmations).
+.TP
+.I -s
+List the super block before checking the file system.
+.TP
+.I -t
+Check the file system for bad blocks.
+.TP
+.I -v
+Verbose mode.
+.SH EXIT CODE
+The exit code returned by
+.B e2fsck
+is the sum of the following conditions:
+.br
+\	0\	\-\ No errors
+.br
+\	1\	\-\ File system errors corrected
+.br
+\	2\	\-\ File system errors corrected, system should
+.br
+\	\	\ \ be rebooted if file system was mounted
+.br
+\	4\	\-\ File system errors left uncorrected
+.br
+\	8\	\-\ Operational error
+.br
+\	16\	\-\ Usage or syntax error
+.br
+\	128\	\-\ Shared library error
+.br
+.SH AUTHOR
+.B e2fsck
+is based on
+.BR efsck (8)
+which is based itself on
+.BR fsck (8)
+written by Linus Torvalds <torvalds@cs.helsinki.fi> for the
+minix file system.
+.br
+Remy Card <card@masi.ibp.fr> has adapted it for the second extended file
+system and is maintaining it.
+.br
+Wayne Davison <davison@borland.com> has contributed lots of nice
+features.
+.SH BUGS
+Please report bugs to the author.
+.SH AVAILABILITY
+.B e2fsck
+is available for anonymous ftp from ftp.ibp.fr (132.227.60.2) in
+/pub/linux/BETA/ext2fs.
+.SH SEE ALSO
+.BR mke2fs (8),
+.BR tune2fs (8)

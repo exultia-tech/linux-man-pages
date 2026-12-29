@@ -1,0 +1,48 @@
+.TH HOSTNAME 1 "5 April 1993" "" ""
+.SH NAME
+hostname \- show or set the system's host name
+.SH SYNOPSIS
+.B "hostname [-finvS] [name]"
+.SH DESCRIPTION
+.B Hostname
+is the program that is used to either set or display the current
+host name of the system.  This name is used by many of the networking
+programs to identify the machine.
+.LP
+Usually, the system name gets set at boot time in the
+.B init
+sequence.  After that, this program is only used to display the
+name that has been set previously.
+.SH OPTIONS
+.TP
+.B \-v
+Tell the user what is going on by being verbose.
+.TP
+.B \-i
+Shows the IP address of the entry being set or showed.  This is
+only useful when debugging things.
+.TP
+.B \-n
+Show the network address portion of the current IP address.  This
+is only useful in configuration scripts.
+.TP
+.B "-S name"
+Set the host name to the name specified in
+.B name
+.  If no name was specified, then it will be looked up in the
+.B /etc/HOSTNAME
+file, which of course must be readable by the super user.
+.LP
+If the
+.B \-f
+option was also specified, the host name will be resolved by the
+system reslolver, and the resulting host name (which usually is
+the official or
+.B "Fully Qualified Domain Name (FQDN)"
+will be used instead.  Doing this is highly recommended.
+.SH FILES
+.I /etc/HOSTNAME
+.SH BUGS
+None so far.
+.SH AUTHOR
+Fred N. van Kempen, <waltje@uwalt.nl.mugnet.org>

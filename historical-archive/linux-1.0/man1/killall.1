@@ -1,0 +1,39 @@
+.TH KILLALL 1 "Sep 12 1993" "Linux" "USER COMMANDS"
+.SH NAME
+killall \- kill processes by name
+.SH SYNOPSIS
+.ad l
+.B killall
+.RB [ \-iv ]
+.RB [ \-\fIsignal\fB ]
+.I name ...
+.br
+.B killall
+.RB [ \-l ]
+.ad b
+.SH DESCRIPTION
+.B killall
+sends a signal to all processes running any of the specified commands. If no
+signal name is specified, SIGTERM is sent.
+.PP
+Signals can be specified either by name (e.g. \fB\-HUP\fP) or by number
+(e.g. \fB\-1\fP).
+.PP
+\fBkillall\fP returns a non-zero return code if no process has been killed
+for any of the listed commands. If at least one process has been killed for
+each command, \fBkillall\fP returns zero.
+.SH OPTIONS
+.IP \fB\-i\fP
+Interactively ask for confirmation of killing.
+.IP \fB\-l\fP
+List all known signal names.
+.IP \fB\-v\fP
+Report if the signal was successfully sent.
+.SH FILES
+.nf
+/proc	location of the proc file system
+.fi
+.SH "SEE ALSO"
+kill(1), fuser(1), ps(1)
+.SH AUTHOR
+Werner Almesberger <almesber@bernina.ethz.ch>

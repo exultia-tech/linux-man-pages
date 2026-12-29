@@ -1,0 +1,66 @@
+.\"             -*-Nroff-*-
+.\"
+.\" $Log: w.1,v $
+.\"Revision 1.4  1994/01/01  18:52:53  johnsonm
+.\"Updated to include "from" field and -f option, and a few other
+.\"minor gaffes corrected.
+.\"
+.\"
+.TH W 1 "8 Dec 1993 " " " "Linux Programmer's Manual"
+.SH NAME
+w \- Show who is logged on and what they are doing.
+.SH SYNOPSIS
+w \-[husf] [user]
+.SH DESCRIPTION
+.B "w "
+displays information about the users currently on the machine,
+and their processes.
+The header shows, in this order,  the current time,
+how long the system has been running,
+how many users are currently logged on,
+and the system load averages for the past 1, 5, and 15 minutes.
+.sp
+The following entries are displayed for each user:
+login name, the tty name, the remote host, login time, idle time, JCPU, PCPU,
+and the command line of their current process.
+.sp
+The JCPU time is the time used by all processes attached to the tty.  It
+does not include past background jobs, but does include currently
+running background jobs.
+.sp
+The PCPU time is the time used by the current process, named in the "what"
+field.
+
+.PP
+.SH "COMMAND\-LINE OPTIONS"
+.TP 0.5i
+.B "\-h "
+Don't print the header.
+.TP 0.5i
+.B "\-u "
+Ignores the username while figuring out the current process and cpu
+times.  To demonstrate this, do a "su" and do a "w" and a "w -u".
+.TP 0.5i
+.B "\-s "
+Use the short format.
+Don't print the login time, JCPU or PCPU times.
+.TP 0.5i
+.B "\-f "
+Don't print the from (remote hostname) field.
+.TP 0.5i
+.B "user "
+Show information about the specified user only.
+
+.SH FILES
+.ta
+/etc/utmp -- information about who is currently logged on
+/proc -- process information
+.fi
+
+.SH "SEE ALSO"
+free(1), ps(1), top(1), uptime(1), utmp(5), who(1)
+
+.SH AUTHORS
+.B w
+was written by Larry Greenfield (greenfie@gauss.rutgers.edu) and
+Michael K. Johnson (johnsonm@sunsite.unc.edu).

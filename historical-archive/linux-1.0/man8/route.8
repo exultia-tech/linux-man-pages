@@ -1,0 +1,72 @@
+.TH ROUTE 8 "8 June 1993" "" ""
+.SH NAME
+route \- manipulate the IP routing table
+.SH SYNOPSIS
+.B "route"
+.br
+.B "route [-nv] add target [gw gateway] [metric number]"
+.br
+.B "route del target"
+.SH DESCRIPTION
+.B Route
+manipulates the kernel's IP routing table.  Its primary use is to set up
+static routes to an interface after the interface has been configured
+with the
+.B ifconfig(8)
+program.
+.SH OPTIONS
+.TP
+.B "add target [gw gateway] [metric number]"
+Tell the routing table that a new route has to be set up.  The target
+IP address is
+.B target
+, which may be either an IP address in dotted decimal, or it may be
+the domain name of a network or host.  In the latter two cases, the
+name will be resolved to an IP address using the system name resolver.
+.sp 1
+The special routing target called
+.B default
+means that this will be the default route to use.  This is usually
+nice for systems that have one or more local networks, with only one
+gateway to the rest of the world (i.e. a SLIP line or a leased line).
+.sp 1
+The
+.B "gw gateway"
+parameter tells the router that all packats for this route must be
+sent to a specific gateway, rather than broadcasting them on the
+network attached to that interface.  The name of that gateway may
+either be a dotted-decimal IP address or a domain name.
+.sp 1
+The
+.B "metric number"
+parameter is a means to specify to the router how good the route
+is.  It is the number of
+.B hops
+(i.e. gateways) that packats go through before arriving at the
+ultimate destination.  If multiple routes to a given target exist,
+the router will use the one with the smallest "metric" value.
+.TP
+.B "del target"
+This removed target
+.B target
+from the routing table.  The value of
+.B target
+may either be a dotted-decimal IP address, or it may be a
+domain name.
+.TP
+.B "-n"
+This option flag causes
+.B route
+to display all network addresses as dotted-decimal numbers, rather
+than trying to convert (resolve) them into domain names again.
+.TP
+.B "-v"
+Turn on verbose (debugging) mode.
+.LP
+If no arguments are given, the entire IP routing table is displayed.
+.SH FILES
+.I /proc/net/route
+.SH BUGS
+None so far.
+.SH AUTHOR
+Fred N. van Kempen, <waltje@uwalt.nl.mugnet.org>

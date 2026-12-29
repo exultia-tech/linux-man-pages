@@ -51,5 +51,25 @@
       "summary": "Checked 5 constant(s), 4 errno ref(s), 0 embedded example(s)"
     }
   ],
-  "qemu_output": "PASS: LANDLOCK_RESTRICT_SELF_NO_NEW_PRIVS == (1U << 4)\nPASS: Landlock ABI version 12 >= 11\nPASS: unprivileged_enforce_sets_nnp\nPASS: ebadf_leaves_nnp_unset\nPASS: ebadfd_leaves_nnp_unset\nPASS: einval_unknown_flag\nPASS: e2big_leaves_nnp_unset\nPASS: tsync_with_nnp"
+  "qemu_output": "PASS: LANDLOCK_RESTRICT_SELF_NO_NEW_PRIVS == (1U << 4)\nPASS: Landlock ABI version 12 >= 11\nPASS: unprivileged_enforce_sets_nnp\nPASS: ebadf_leaves_nnp_unset\nPASS: ebadfd_leaves_nnp_unset\nPASS: einval_unknown_flag\nPASS: e2big_leaves_nnp_unset\nPASS: tsync_with_nnp",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "7de70a1f8317b731297f21213963edc4732720df49c86f27065609714bdb0e1d",
+    "man_sha256": "8a870876c3638df4a446f31ae2a7addbb7812925dbf02653199ffe9a0202d112"
+  }
 }

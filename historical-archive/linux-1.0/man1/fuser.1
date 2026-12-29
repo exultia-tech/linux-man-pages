@@ -1,0 +1,85 @@
+.TH FUSER 1 "Sep 12 1993" "Linux" "USER COMMANDS"
+.SH NAME
+fuser \- identify processes using files
+.SH SYNOPSIS
+.ad l
+.B fuser
+.RB [ \-a | \-s ]
+.RB [ \-\fIsignal\fB ]
+.RB [ \-kmuv ]
+.I filename ...
+.RB [ \- ]
+.RB [ \-\fIsignal\fB ]
+.RB [ \-kmuv ]
+.I filename ...
+.br
+.B fuser 
+.RB [ \-l ]
+.ad b
+.SH DESCRIPTION
+.B fuser
+displays the PIDs of processes using the specified files or file systems.
+In the default display mode, each file name is followed by a letter denoting
+the type of access:
+.RS
+.IP \fBc\fP
+current directory.
+.IP \fBe\fP
+executable being run.
+.IP \fBf\fP
+open file. \fBf\fP is omitted in default display mode.
+.IP \fBr\fP
+root directory.
+.IP \fBm\fP
+mmap'ed file or shared library.
+.RE
+.LP
+\fBfuser\fP returns a non-zero return code if none of the specified files
+is accessed or in case of a fatal error. If at least one access has been
+found, \fBfuser\fP returns zero.
+.SH OPTIONS
+.IP \fB\-a\fP
+show all files specified on the command line. By default, only files that are
+accessed by at least one process are shown.
+.IP \fB\-k\fP
+kill processes accessing the file. Unless changed with \fB-\fP\fIsignal\fP,
+SIGKILL is sent.
+.IP \fB\-l\fP
+list all known signal names.
+.IP \fB\-m\fP
+\fIfilename\fP specifies a file on a mounted file system or a block device that
+is mounted. All processes accessing files on that file system are listed.
+If a directory file is specified, it is automatically changed to
+\fIfilename\fP/. to use any file system that might be mounted on that
+directory.
+.IP \fB\-s\fP
+silent operation. \fB\-a\fP, \fB\-u\fP and \fB\-v\fP are ignored in this mode.
+.IP \fB\-\fIsignal\fP
+use the specified signal instead of SIGKILL when killing processes. Signals
+can be specified either by name (e.g. \fB\-HUP\fP) or by number
+(e.g. \fB\-1\fP).
+.IP \fB\-u\fP
+append the user name of the process owner to each PID.
+.IP \fB\-v\fP
+verbose mode. Processes are shown in a \fBps\fP-like style. The fields PID,
+USER and COMMAND are similar to \fBps\fP. ACCESS shows how the process
+accesses the file.
+.IP \fB\-\fP
+reset all options and set the signal back to SIGKILL.
+.SH FILES
+.nf
+/proc	location of the proc file system
+.fi
+.SH EXAMPLES
+\fBfuser -km /home\fP kills all processes accessing the file system /home
+in any way.
+.LP
+\fBif fuser -s /dev/ttyS1; then :; else \fIsomething\fP; fi\fR invokes
+\fIsomething\fP if no other process is using /dev/ttyS1.
+.SH RESTRICTIONS
+Processes accessing the same file or file system several times in the same way
+are only shown once.
+.SH "SEE ALSO"
+kill(1), killall(1), ps(1)
+.SH AUTHOR
+Werner Almesberger <almesber@bernina.ethz.ch>

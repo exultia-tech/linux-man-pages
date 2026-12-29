@@ -1,0 +1,34 @@
+.\"             -*-Nroff-*-
+.\"  This page Copyright (C) 1993 Michael K. Johnson, johnsonm@sunsite.unc.edu
+.\"  Freely distributable under the terms of the GPL
+.TH FREE 8 "15 Sept 1993 " "Cohesive Systems" "Linux Programmer's Manual"
+.SH NAME
+psupdate \- update the ps database of kernel offsets
+.SH SYNOPSIS
+psupdate [system path]
+.SH DESCRIPTION
+\fBpsupdate\fP updates the /etc/psdatabase file to correspond to the
+current kernel image system map file,
+/usr/src/linux/tools/zSystem by default.
+.SS Options
+If your system map file is not /usr/src/linux/tools/zSystem, you may
+give the name of an alternate map file on the command line.
+.PP
+.SH FILES
+.ta
+/etc/psdatabase
+/usr/src/linux/tools/zSystem
+.fi
+
+.SH "SEE ALSO"
+ps(1), top(1), utmp(5)
+
+.SH AUTHORS
+Original code written by Branko Lankaster, horribly munged by Michael
+K. Johnson in a desperate effort to add /etc/psdatabase support to
+procps.  Someday, it should be re-written, and the support in ps for
+alternate namelists added.  Anyone want to volunteer to be added to
+the
+.B AUTHORS
+section?
+

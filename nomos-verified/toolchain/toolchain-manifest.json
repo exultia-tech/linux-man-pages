@@ -1,0 +1,99 @@
+{
+  "artifacts": {
+    "vm/build_glibc.sh": {
+      "path": "vm/build_glibc.sh",
+      "sha256": "f764cb4f7729ff92adb970cd14f4dd8c55eaa7b696e48cecb22dac169917d84a",
+      "size_bytes": 1898
+    },
+    "vm/build_kernel.sh": {
+      "path": "vm/build_kernel.sh",
+      "sha256": "b29413ea3c85262d3f70b63f90279a7fdc2024d24a9424ecc151083409d3081c",
+      "size_bytes": 2500
+    },
+    "vm/ci-glibc-2.44-compat.h": {
+      "path": "vm/ci-glibc-2.44-compat.h",
+      "sha256": "adffdb2dd3996453fb9f793b8814e5caf0d4c6e0e0e1eb61b82798fae85fd9ba",
+      "size_bytes": 1259
+    },
+    "vm/configs/kernel-v6.12.config": {
+      "path": "vm/configs/kernel-v6.12.config",
+      "sha256": "165f7546bc0c2cca0e8889c45db378c7fd142b67b44af1ebc47568cf73b3521b",
+      "size_bytes": 142964
+    },
+    "vm/configs/kernel-v6.6.config": {
+      "path": "vm/configs/kernel-v6.6.config",
+      "sha256": "c38bb50b0a345250c912eef92f7d21a116c271b1423af74930584598f47b0931",
+      "size_bytes": 139069
+    },
+    "vm/configs/kernel-v7.4.config": {
+      "path": "vm/configs/kernel-v7.4.config",
+      "sha256": "b6ad4a7c026df4239f306325e890bce0b7d5d6240a26000c9f5550476b602462",
+      "size_bytes": 149428
+    },
+    "vm/glibc-sysroot/2.44/lib64/ld-linux-x86-64.so.2": {
+      "path": "vm/glibc-sysroot/2.44/lib64/ld-linux-x86-64.so.2",
+      "sha256": "920dac98b9e1b8ea481b8e3d03d01a2053dff5ac4616f3d1613bde50d7242951",
+      "size_bytes": 1452912
+    },
+    "vm/glibc-sysroot/2.44/lib64/libc.so.6": {
+      "path": "vm/glibc-sysroot/2.44/lib64/libc.so.6",
+      "sha256": "33acdea11555e235624c47421f955c0aa683338f1a2cd8378956617a09e734d8",
+      "size_bytes": 11581224
+    },
+    "vm/init_harness.c": {
+      "path": "vm/init_harness.c",
+      "sha256": "c378de948eec256c8cc5ba4f0b7d70ad98917c95ee03ee09d29a6640f0044dc6",
+      "size_bytes": 3701
+    },
+    "vm/kernels/bzImage-v6.12": {
+      "path": "vm/kernels/bzImage-v6.12",
+      "sha256": "19aca587134705e31550879a2ba36e881d4a54c0a426df4e1d066614fe81467b",
+      "size_bytes": 13915136
+    },
+    "vm/kernels/bzImage-v6.6": {
+      "path": "vm/kernels/bzImage-v6.6",
+      "sha256": "435c0a67f300467ae0265f742b13f2c65277a4d3034e57d07cd7c192436e24e2",
+      "size_bytes": 13077344
+    },
+    "vm/kernels/bzImage-v7.4": {
+      "path": "vm/kernels/bzImage-v7.4",
+      "sha256": "06ccda2efd23b6e9a4df13066dab6daeb030a3bce57437191f7d5b62688046b7",
+      "size_bytes": 15623680
+    }
+  },
+  "cc": "gcc",
+  "cc_target": "x86_64-linux-gnu",
+  "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+  "compile_flags": {
+    "glibc_dynamic": [
+      "gcc",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer",
+      "-nostdinc",
+      "-isystem",
+      "vm/glibc-sysroot/2.44/usr/include",
+      "-isystem",
+      "vm/uapi-headers/v7.4/include"
+    ],
+    "static": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ]
+  },
+  "glibc_ref": "glibc-2.44",
+  "groff_version": "GNU groff version 1.23.0",
+  "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+  "mandoc_version": "1.14.6-4",
+  "python_version": "Python 3.13.5",
+  "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+  "schema_version": 1,
+  "uapi_ref": "v7.4"
+}

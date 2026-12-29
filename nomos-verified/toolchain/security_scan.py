@@ -1,0 +1,517 @@
+#!/usr/bin/env python3
+"""Portable stdlib-only security scanner for Exultia Nomos & linux-man-pages (JSON + SARIF v2.1.0)."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+TOOL_NAME = "exultia-nomos-security-scan"
+TOOL_VERSION = "1.0.0"
+
+GNU_SOURCE_DEF_RE = re.compile(r"^\s*#\s*define\s+_GNU_SOURCE\b", re.MULTILINE)
+ISOC23_SOURCE_DEF_RE = re.compile(r"^\s*#\s*define\s+_ISOC23_SOURCE\b", re.MULTILINE)
+GLIBC_NEW_SYMS_RE = re.compile(
+    r"\b(?:cfgetobaud|cfgetibaud|cfsetobaud|cfsetibaud|cfsetbaud|"
+    r"free_sized|free_aligned_sized|memalignment|mseal)\b"
+)
+UNSAFE_ROFF_RE = re.compile(
+    r"^[.']\s*(?:sy|pso|pi|open|opena|write|writec|writem|cf|trf)\b"
+)
+SCRIPT_TAG_RE = re.compile(r"<script\b", re.IGNORECASE)
+EX_START_RE = re.compile(r"^\.EX\s*$")
+EX_END_RE = re.compile(r"^\.EE\s*$")
+
+MANDOC_DEFAULT_IGNORE = [
+    r"STYLE: lower case character in document title",
+    r"WARNING: undefined escape",
+    r"UNSUPP: ignoring macro in table",
+    r"WARNING: cannot parse date, using it verbatim: TH \(date\)",
+]
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _finding(
+    rule_id: str,
+    level: str,
+    file_rel: str,
+    line: int,
+    message: str,
+) -> dict[str, Any]:
+    return {
+        "rule_id": rule_id,
+        "level": level,
+        "file": file_rel,
+        "line": max(1, int(line)),
+        "message": message.strip(),
+    }
+
+
+def _rel(path: Path, root: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def extract_c_examples(man_content: str) -> list[tuple[int, str]]:
+    """Return list of (start_line_1idx, c_code) for complete C programs in .EX/.EE blocks."""
+    out: list[tuple[int, str]] = []
+    lines = man_content.splitlines()
+    in_ex = False
+    start_ln = 1
+    buf: list[str] = []
+    for idx, ln in enumerate(lines, 1):
+        if EX_START_RE.match(ln):
+            in_ex = True
+            start_ln = idx + 1
+            buf = []
+            continue
+        if in_ex and EX_END_RE.match(ln):
+            in_ex = False
+            kept = [b for b in buf if not re.match(r"^\.(?:P|PP|LP|br|sp)\b", b)]
+            cleaned = "\n".join(kept)
+            cleaned = (
+                cleaned.replace("\\-", "-")
+                .replace("\\[dq]", '"')
+                .replace("\\(dq", '"')
+                .replace("\\&", "")
+                .replace("\\e", "\\")
+                .replace("\\[aq]", "'")
+                .replace("\\(aq", "'")
+            )
+            cleaned = re.sub(r"\\f[BIRP]", "", cleaned)
+            if re.search(r"\bint\s+main\s*\(", cleaned) and "#include" in cleaned:
+                out.append((start_ln, cleaned))
+            buf = []
+            continue
+        if in_ex:
+            buf.append(ln)
+    return out
+
+
+def _gcc_system_inc_dirs() -> tuple[str, str]:
+    gcc_inc = subprocess.check_output(["gcc", "-print-file-name=include"], text=True).strip()
+    gcc_fix = subprocess.check_output(["gcc", "-print-file-name=include-fixed"], text=True).strip()
+    return gcc_inc, gcc_fix
+
+
+def scan_c_file(
+    c_path: Path,
+    root: Path,
+    uapi_dir: Path | None = None,
+    glibc_inc: Path | None = None,
+    compat_header: Path | None = None,
+    display_rel: str | None = None,
+    extra_warnings: bool = True,
+) -> list[dict[str, Any]]:
+    """Run gcc -fanalyzer -Wall [-Wextra] -Werror -c -o /dev/null on a single C file."""
+    text = c_path.read_text(encoding="utf-8", errors="replace")
+    rel = display_rel or _rel(c_path, root)
+    uses_new_glibc = bool(GLIBC_NEW_SYMS_RE.search(text))
+    use_glibc_inc = uses_new_glibc and glibc_inc is not None and glibc_inc.is_dir()
+    use_compat = uses_new_glibc and not use_glibc_inc and compat_header is not None and compat_header.is_file()
+
+    warn_flags = ["-Wall", "-Wextra", "-Werror"] if extra_warnings else ["-Wall", "-Werror"]
+    cmd = ["gcc", "-fanalyzer", *warn_flags, "-c"]
+    tmp_dir_obj: tempfile.TemporaryDirectory[str] | None = None
+    target_src = c_path
+    try:
+        if use_compat:
+            # Ensure _GNU_SOURCE is active before -include compat_header pulls <features.h>,
+            # while commenting the source line in-place to preserve exact line numbers.
+            tmp_dir_obj = tempfile.TemporaryDirectory(prefix="nomos-compat-")
+            target_src = Path(tmp_dir_obj.name) / c_path.name
+            patched = GNU_SOURCE_DEF_RE.sub("/* _GNU_SOURCE */", text)
+            patched = ISOC23_SOURCE_DEF_RE.sub("/* _ISOC23_SOURCE */", patched)
+            target_src.write_text(patched, encoding="utf-8")
+            cmd.extend(["-D_GNU_SOURCE", "-D_ISOC23_SOURCE", "-include", str(compat_header)])
+        else:
+            if not GNU_SOURCE_DEF_RE.search(text):
+                cmd.append("-D_GNU_SOURCE")
+            if use_glibc_inc:
+                gcc_inc, gcc_fix = _gcc_system_inc_dirs()
+                assert glibc_inc is not None
+                cmd.extend(["-nostdinc", "-isystem", str(glibc_inc), "-isystem", gcc_inc, "-isystem", gcc_fix])
+        if uapi_dir is not None and uapi_dir.is_dir():
+            cmd.extend(["-isystem", str(uapi_dir)])
+        cmd.extend([str(target_src), "-o", "/dev/null"])
+
+        proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", check=False)
+    finally:
+        if tmp_dir_obj is not None:
+            tmp_dir_obj.cleanup()
+
+    if proc.returncode == 0:
+        return []
+
+    stderr = (proc.stderr or proc.stdout or "gcc failed").strip()
+    findings: list[dict[str, Any]] = []
+    line_re = re.compile(r"^[^:\n]+:(\d+):\d*:\s*(?:fatal )?(error|warning):\s*(.+)$", re.MULTILINE)
+    matches = list(line_re.finditer(stderr))
+    if matches:
+        for m in matches:
+            ln = int(m.group(1))
+            msg = m.group(3)
+            rule = "gcc-fanalyzer" if "-Wanalyzer-" in msg else "gcc-compile-error"
+            findings.append(_finding(rule, "error", rel, ln, msg))
+    else:
+        findings.append(_finding("gcc-fanalyzer", "error", rel, 1, stderr[:600]))
+    return findings
+
+
+def scan_cppcheck(c_files: list[Path], root: Path) -> list[dict[str, Any]]:
+    if not c_files or shutil.which("cppcheck") is None:
+        return []
+    cmd = [
+        "cppcheck",
+        "--enable=warning,performance,portability",
+        "--error-exitcode=1",
+        "--inline-suppr",
+        "--suppress=missingIncludeSystem",
+        "--suppress=unusedFunction",
+        "--suppress=checkersReport",
+        "--template={file}:{line}:{severity}:{id}:{message}",
+        *[str(p) for p in c_files],
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", check=False)
+    if proc.returncode == 0:
+        return []
+    out = ((proc.stderr or "") + "\n" + (proc.stdout or "")).strip()
+    findings: list[dict[str, Any]] = []
+    for raw_ln in out.splitlines():
+        parts = raw_ln.split(":", 4)
+        if len(parts) == 5 and parts[1].isdigit():
+            fp, ln_s, sev, cid, msg = parts
+            level = "error" if sev in ("error", "warning", "portability") else "warning"
+            findings.append(_finding(f"cppcheck/{cid}", level, _rel(Path(fp), root), int(ln_s), msg))
+        elif raw_ln.strip() and not raw_ln.startswith("Checking "):
+            findings.append(_finding("cppcheck", "error", ".", 1, raw_ln.strip()[:300]))
+    return findings
+
+
+def scan_roff_content(text: str, rel_path: str) -> list[dict[str, Any]]:
+    """Flag column-0 unsafe roff requests outside .EX/.EE and embedded <script tags."""
+    findings: list[dict[str, Any]] = []
+    in_ex = False
+    for idx, ln in enumerate(text.splitlines(), 1):
+        if EX_START_RE.match(ln):
+            in_ex = True
+            continue
+        if in_ex and EX_END_RE.match(ln):
+            in_ex = False
+            continue
+        if not in_ex and UNSAFE_ROFF_RE.match(ln):
+            findings.append(
+                _finding("roff-unsafe-macro", "error", rel_path, idx, f"Unsafe roff request: {ln[:120]}")
+            )
+        if SCRIPT_TAG_RE.search(ln):
+            findings.append(
+                _finding("roff-script-tag", "error", rel_path, idx, f"Embedded <script> tag in roff: {ln[:120]}")
+            )
+    return findings
+
+
+def scan_roff_dir(roff_dir: Path, root: Path) -> tuple[int, list[dict[str, Any]]]:
+    findings: list[dict[str, Any]] = []
+    count = 0
+    for p in sorted(roff_dir.rglob("*")):
+        if not p.is_file():
+            continue
+        if p.name in ("manifest.json", "README", "Makefile", "GNUmakefile"):
+            continue
+        count += 1
+        txt = p.read_text(encoding="utf-8", errors="replace")
+        findings.extend(scan_roff_content(txt, _rel(p, root)))
+    return count, findings
+
+
+def _load_mandoc_ignores(ignore_file: Path | None) -> list[re.Pattern[str]]:
+    patterns = list(MANDOC_DEFAULT_IGNORE)
+    if ignore_file is not None and ignore_file.is_file():
+        for ln in ignore_file.read_text(encoding="utf-8", errors="replace").splitlines():
+            s = ln.strip()
+            if s and not s.startswith("#"):
+                patterns.append(s)
+    compiled: list[re.Pattern[str]] = []
+    for p in patterns:
+        try:
+            compiled.append(re.compile(p))
+        except re.error:
+            compiled.append(re.compile(re.escape(p)))
+    return compiled
+
+
+def scan_verified_dir(
+    verified_dir: Path,
+    root: Path,
+    uapi_dir: Path | None,
+    glibc_inc: Path | None,
+    compat_header: Path | None,
+    mandoc_ignore: Path | None,
+) -> tuple[int, int, list[dict[str, Any]]]:
+    """Validate proof.json integrity, toolchain provenance, man lint, and embedded .EX C examples."""
+    findings: list[dict[str, Any]] = []
+    ignores = _load_mandoc_ignores(mandoc_ignore)
+    checked_proofs = 0
+    checked_examples = 0
+    seen_pages: set[Path] = set()
+    has_groff = shutil.which("groff") is not None
+    has_mandoc = shutil.which("mandoc") is not None
+
+    with tempfile.TemporaryDirectory(prefix="nomos-exscan-") as td:
+        td_path = Path(td)
+        for proof_path in sorted(verified_dir.glob("*/proof.json")):
+            checked_proofs += 1
+            rel_proof = _rel(proof_path, root)
+            try:
+                proof = json.loads(proof_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                findings.append(_finding("proof-json-invalid", "error", rel_proof, 1, str(exc)))
+                continue
+
+            gates = proof.get("gates") or []
+            if len(gates) != 6 or not all(g.get("passed") for g in gates):
+                findings.append(
+                    _finding("proof-gates-incomplete", "error", rel_proof, 1, f"Expected 6 passing gates, got {len(gates)}")
+                )
+
+            tc = proof.get("toolchain")
+            if not isinstance(tc, dict) or not tc.get("cc_version"):
+                findings.append(
+                    _finding("proof-toolchain-missing", "error", rel_proof, 1, "Missing toolchain provenance block")
+                )
+            else:
+                test_fp = proof_path.parent / "test.c"
+                exp_test_sha = tc.get("test_c_sha256")
+                if exp_test_sha and test_fp.is_file() and _sha256_file(test_fp) != exp_test_sha:
+                    findings.append(
+                        _finding("proof-test-sha-mismatch", "error", _rel(test_fp, root), 1, "test.c SHA-256 differs from proof.json")
+                    )
+                target_rel = str(proof.get("target_path") or "")
+                man_fp = root / target_rel
+                exp_man_sha = tc.get("man_sha256")
+                if exp_man_sha and man_fp.is_file() and _sha256_file(man_fp) != exp_man_sha:
+                    findings.append(
+                        _finding("proof-man-sha-mismatch", "error", _rel(man_fp, root), 1, "man page SHA-256 differs from proof.json")
+                    )
+
+            target_rel = str(proof.get("target_path") or "")
+            man_fp = root / target_rel
+            if not man_fp.is_file() or man_fp in seen_pages:
+                continue
+            seen_pages.add(man_fp)
+            rel_man = _rel(man_fp, root)
+
+            if has_groff:
+                gp = subprocess.run(
+                    ["groff", "-t", "-man", "-ww", "-Tutf8", "-z", str(man_fp)],
+                    capture_output=True,
+                    text=True,
+                    errors="replace",
+                    check=False,
+                )
+                gerr = (gp.stderr or "").strip()
+                if gp.returncode != 0 or gerr:
+                    findings.append(_finding("groff-lint", "error", rel_man, 1, gerr[:500] or f"groff rc={gp.returncode}"))
+
+            if has_mandoc:
+                mp = subprocess.run(
+                    ["mandoc", "-man", "-Tlint", "-Wwarning", str(man_fp)],
+                    capture_output=True,
+                    text=True,
+                    errors="replace",
+                    check=False,
+                )
+                raw = ((mp.stdout or "") + "\n" + (mp.stderr or "")).strip()
+                for ln in raw.splitlines():
+                    s = ln.strip()
+                    if not s or any(pat.search(s) for pat in ignores):
+                        continue
+                    if "skipping unknown macro: .MR" in s or "unknown macro: .MR" in s:
+                        continue
+                    if "ERROR:" in s or "WARNING:" in s or "UNSUPP:" in s:
+                        findings.append(_finding("mandoc-lint", "error", rel_man, 1, s))
+
+            man_txt = man_fp.read_text(encoding="utf-8", errors="replace")
+            for ex_idx, (ex_line, code) in enumerate(extract_c_examples(man_txt)):
+                checked_examples += 1
+                ex_file = td_path / f"{man_fp.stem}_ex{ex_idx}.c"
+                ex_file.write_text(code, encoding="utf-8")
+                ex_findings = scan_c_file(
+                    ex_file,
+                    root=td_path,
+                    uapi_dir=uapi_dir,
+                    glibc_inc=glibc_inc,
+                    compat_header=compat_header,
+                    display_rel=f"{rel_man}#.EX-{ex_idx}",
+                    extra_warnings=False,
+                )
+                for ef in ex_findings:
+                    ef["line"] = ex_line
+                findings.extend(ex_findings)
+
+    return checked_proofs, checked_examples, findings
+
+
+def build_sarif(findings: list[dict[str, Any]]) -> dict[str, Any]:
+    rules_seen: dict[str, dict[str, Any]] = {}
+    results: list[dict[str, Any]] = []
+    for f in findings:
+        rid = f["rule_id"]
+        if rid not in rules_seen:
+            rules_seen[rid] = {
+                "id": rid,
+                "shortDescription": {"text": rid},
+                "defaultConfiguration": {"level": f["level"]},
+            }
+        results.append({
+            "ruleId": rid,
+            "level": f["level"],
+            "message": {"text": f["message"]},
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {"uri": f["file"]},
+                    "region": {"startLine": f["line"]},
+                }
+            }],
+        })
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {
+                "driver": {
+                    "name": TOOL_NAME,
+                    "version": TOOL_VERSION,
+                    "rules": [rules_seen[k] for k in sorted(rules_seen)],
+                }
+            },
+            "results": results,
+        }],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Portable security scanner for Nomos & linux-man-pages")
+    ap.add_argument("--repo-root", default=".")
+    ap.add_argument("--uapi-dir", default=None)
+    ap.add_argument("--glibc-inc", default=None)
+    ap.add_argument("--compat-header", default=None)
+    ap.add_argument("--c-glob", action="append", default=[])
+    ap.add_argument("--roff-dir", action="append", default=[])
+    ap.add_argument("--verified-dir", default=None)
+    ap.add_argument("--mandoc-ignore", default=None)
+    ap.add_argument("--json-out", default=None)
+    ap.add_argument("--sarif-out", default=None)
+    ap.add_argument("--skip-cppcheck", action="store_true")
+    args = ap.parse_args(argv)
+
+    root = Path(args.repo_root).resolve()
+    uapi_dir = Path(args.uapi_dir).resolve() if args.uapi_dir else None
+    glibc_inc = Path(args.glibc_inc).resolve() if args.glibc_inc else None
+    compat_header = Path(args.compat_header).resolve() if args.compat_header else None
+    mandoc_ignore = (
+        ((root / args.mandoc_ignore) if not Path(args.mandoc_ignore).is_absolute() else Path(args.mandoc_ignore)).resolve()
+        if args.mandoc_ignore
+        else None
+    )
+
+    c_files_set: set[Path] = set()
+    for pat in args.c_glob:
+        for hit in sorted(root.glob(pat)):
+            if hit.is_file():
+                c_files_set.add(hit.resolve())
+    c_files = sorted(c_files_set)
+
+    findings: list[dict[str, Any]] = []
+    for cf in c_files:
+        findings.extend(
+            scan_c_file(
+                cf,
+                root=root,
+                uapi_dir=uapi_dir,
+                glibc_inc=glibc_inc,
+                compat_header=compat_header,
+            )
+        )
+
+    cppcheck_ran = False
+    if not args.skip_cppcheck and c_files and shutil.which("cppcheck") is not None:
+        cppcheck_ran = True
+        findings.extend(scan_cppcheck(c_files, root=root))
+
+    roff_scanned = 0
+    for rd in args.roff_dir:
+        rp = (root / rd) if not Path(rd).is_absolute() else Path(rd)
+        if rp.is_dir():
+            cnt, rf = scan_roff_dir(rp, root=root)
+            roff_scanned += cnt
+            findings.extend(rf)
+
+    proofs_checked = 0
+    examples_checked = 0
+    if args.verified_dir:
+        vp = (root / args.verified_dir) if not Path(args.verified_dir).is_absolute() else Path(args.verified_dir)
+        if vp.is_dir():
+            proofs_checked, examples_checked, vf = scan_verified_dir(
+                vp,
+                root=root,
+                uapi_dir=uapi_dir,
+                glibc_inc=glibc_inc,
+                compat_header=compat_header,
+                mandoc_ignore=mandoc_ignore,
+            )
+            findings.extend(vf)
+
+    error_count = sum(1 for f in findings if f["level"] == "error")
+    report = {
+        "tool": TOOL_NAME,
+        "version": TOOL_VERSION,
+        "repo_root": str(root),
+        "c_files_scanned": len(c_files),
+        "cppcheck_ran": cppcheck_ran,
+        "roff_files_scanned": roff_scanned,
+        "proofs_checked": proofs_checked,
+        "embedded_examples_checked": examples_checked,
+        "error_count": error_count,
+        "total_findings": len(findings),
+        "findings": findings,
+    }
+
+    if args.json_out:
+        jp = Path(args.json_out)
+        jp.parent.mkdir(parents=True, exist_ok=True)
+        jp.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if args.sarif_out:
+        sp = Path(args.sarif_out)
+        sp.parent.mkdir(parents=True, exist_ok=True)
+        sp.write_text(json.dumps(build_sarif(findings), indent=2) + "\n", encoding="utf-8")
+
+    print(
+        f"[security-scan] c_files={len(c_files)} cppcheck={cppcheck_ran} "
+        f"roff_files={roff_scanned} proofs={proofs_checked} "
+        f"examples={examples_checked} errors={error_count}"
+    )
+    for f in findings[:25]:
+        print(f"  [{f['level'].upper()}] {f['rule_id']} {f['file']}:{f['line']}: {f['message']}")
+    return 0 if error_count == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

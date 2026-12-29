@@ -1,0 +1,240 @@
+.TH DPKG 8 "28 January 1994"  "Version 0.91 BETA"  "Debian Linux Administrator's Manual"
+.SH NAME
+\fBdpkg\fP - Debian Linux package maintenance utility
+.SH SYNOPSIS
+\fBdpkg\fP
+.PP
+.nf
+\fBdpkg\fP [ -a --add ] \fIpackage\fP <\fIdevice\fP> <\fIfilesystem_type\fP> <\fIdirectory\fP>
+	[ -u --upgrade ] \fIpackage\fP <\fIdevice\fP> <\fIfilesystem_type\fP> <\fIdirectory\fP>
+	[ -r --rm ] \fIpackage\fP
+	[ -b --backup ] [ -o --original ]
+	[ -p --process ] \fIdevice\fP \fIfilesystem_type\fP <\fIdirectory\fP>
+.PP
+\fBdpkg\fP [ -c --contents ] [ -d --describe ] [ -f --fix ] 
+	[ -i --integrity ] [ -v --version ] \fIpackage\fP
+	[ -s --search ] \fIfile\fP
+.fi
+.PP
+.SH DESCRIPTION
+\fIdpkg\fP is a flexible and powerful package maintenance utility.  It allows
+the system administrator to easily install, track, upgrade and remove
+packages in Debian pkg (dpkg) format.  \fIdpkg\fP may either be run
+interactively (to generate a list of packages to install as a batch,
+called the package selection mode) or from the command line (to process the
+list generated from the package selection mode, to manipulate individual
+packages or to obtain information about a package or specific files from
+an installed package).
+
+.SH INTERACTIVE PACKAGE SELECTION MODE
+When invoked without arguments, \fIdpkg\fP enters package selection mode.
+The first menu describes the categories of packages that are available for
+the Debian Linux distribution (this will be customizable in future versions
+to allow other distributions to use the utility without significant changes
+to the source code).  Entire categories may be selected from this menu, and
+every package available in that category will be installed onto the system.
+Certain categories default to one selected package each; for example, only
+one package each from the `dict' and `Xserver' categories will normally be
+installed per site. 
+
+If desired, a second menu for each category may be accessed that will
+describe each individual package within that category.  Individual packages
+may be selected or deselected from this menu.  For example, if the
+administrator wishes to install the entire `devel' category, but does not
+wish to install the `rcs' package within that category, he or she may
+deselect it from this menu.  As another example, the administrator may
+wish to install more than one package from `dict' or `Xserver'.
+
+When selecting packages from the second menu, you will notice that
+certain packages are marked `[REQ]' and that others are marked `[CHO]'.
+The former are packages that are REQuired to be installed from that
+category; the latter indicates that you have a CHOice and may choose to
+install one, some or all of the packages, but that you must choose at
+least one.
+
+\fIdpkg\fP uses the information provided by the administrator in package
+selection mode to generate a batch list.  Once the selection process is
+complete this list can be processed at any time by invoking the
+following from the command line:
+
+.PP
+.nf
+        # dpkg --process <device> <filesystem_type> <directory>
+.fi
+.PP
+Refer to the description of the \fI-p,--process\fR option below for
+further details.
+.PP
+.SH COMMAND LINE OPTIONS
+.IP \fBpackage\fR 
+The name of the package without the `.deb' extension.  For example, if you
+want to install `groff.deb' you would specify `groff' as \fIpackage\fR.
+.fi
+.IP \fBdevice\fR
+The full path of the installation device to use; for example, `/dev/fd0' or
+`/dev/hda1'.  If omitted, \fIdpkg\fP does not attempt to access an unmounted
+device and will only search in mounted filesystems. 
+.IP \fBdirectory\fR
+The directory containing the Debian pkg file(s).  If omitted, \fIdpkg\fP
+searches the current directory (if \fIdevice\fR is not specified) or the
+root of the installation device (if \fIdevice\fR is specified).
+.IP \fBfile\fR
+The full path of the file to locate (see \fI-s,--search\fR).
+.IP \fBfilesystem_type\fR
+The filesystem of the installation device; for example, minix, ext2 or
+msdos.  If not specified minix is assumed.
+.IP \fB-a,--add\fR
+Install the package \fIpackage\fR.  If \fIdevice\fR is specified, then
+\fIdpkg\fR attempts to install from \fIdevice\fR; otherwise, it checks for
+the existence of \fIpackage\fR in \fIdirectory\fR, if specified, or the current
+directory if \fIdirectory\fR is not specified.  Examples:
+.PP
+.nf
+To install the package `rcs' from the current directory:
+        # dpkg -a rcs
+
+To install the package `rcs' from the directory `/var/tmp':
+        # dpkg -a rcs /var/tmp
+
+To install the package `rcs' from the root directory of the unmounted
+device `/dev/fd0' (minix filesystem):
+        # dpkg -a rcs /dev/fd0 minix
+
+To install the package `rcs' from the directory `/debian/packages' of
+the unmounted device `/dev/hda1' (MS-DOS filesystem):
+        # dpkg -a rcs /dev/hda1 msdos /debian/packages
+.fi
+.IP \fB-b,--backup\fP
+Copy the backup package lists (automatically created after \fI-p,--process\fR)
+into the master package lists used in the interactive selection process.  This
+is useful for situations in which the master package lists are accidentally
+destroyed.  It can also be used to "undo" \fI-b,--backup\fP and \fI-o,--original\fP.
+.IP \fB-c,--contents\fP
+Display the contents of the installed package \fIpackage\fR in \fIls -adl\fR
+format.  This is useful for determining which files on the system came from
+a certain package.  For example:
+.PP
+.nf
+        # dpkg -c bc
+        -rwxr-xr-x   1 root     bin         46576 Jan 18 00:45 /usr/bin/bc
+        -r--r--r--   1 root     man         31471 Jan 21 00:44 /usr/man/man1/bc.1
+        -r--r--r--   1 root     root          110 Jan 24 10:51 /var/adm/dpkg/list/bc.list
+        -rw-r--r--   1 root     root          185 Jan 24 10:44 /var/adm/dpkg/perm/bc.perm
+        -r--r--r--   1 root     root            5 Jan 24 09:27 /var/adm/dpkg/ver/bc.ver
+.fi
+.IP \fB-d,--describe\fP
+Describe the package \fIpackage\fR.  This option can be used to obtain the
+descriptions of all available packages for the Debian Linux distribution (that
+your particular system knows about, anyway).  It will also report whether
+or not that package is currently installed on the system.  For example:
+.PP
+.nf
+        # dpkg -d bc
+	
+        Package:            bc
+        Category:           util
+
+        Name:               GNU bc
+        Version:            1.02
+
+        Description:        An arbitrary precision calculator language
+
+        `bc' is currently installed on the system.
+.fi
+.IP \fB-f,--fix\fR
+Change the permissions and ownerships of all files from the installed package
+\fIpackage\fR to their correct values.
+.IP \fB-h,--help\fR
+Display a helpful message.
+.IP \fB-i,--integrity\fR
+Check the integrity of the installed package \fIpackage\fR.  This option
+checks to make sure that all files from \fIpackage\fR exist on the system and
+that their permissions and ownerships are correct.
+.IP \fB-l,--list\fR
+Display a list of all installed packages and their versions.
+.IP \fB-o,--original\fR
+Copy the original (empty) package lists into the master package lists used
+in the interactive selection process.  This is useful for situations in which
+the master package lists are accidentally destroyed or a "fresh start" is needed. 
+.IP \fB-p,--process\fR
+Process the list generated when \fIdpkg\fR is run interactively in package
+selection mode.  This option installs any packages or categories of
+packages that have been selected to be installed as specified in the
+list and keeps a log of errors to allow for unattended operation.  \fIdevice\fR
+and \fIfilesystem_type\fR must be specified; \fIdirectory\fR is optional.
+For example:
+.PP
+.nf
+	# dpkg -p /dev/fd0 msdos
+        # dpkg -p /dev/hda8 ext2 /debian/packages
+.fi
+.IP \fB-r,--rm\fR
+Remove the installed package \fIpackage\fR.
+.IP \fB-s,--search\fR
+Determine from which package the file \fIfile\fR came.  For example:
+.PP
+.nf
+        # dpkg -s /usr/bin/ident
+        /usr/bin/ident is from the package `rcs'.
+.fi
+.IP \fB-u,--upgrade\fR
+Upgrade the installed package \fIpackage\fR.  If \fIdevice\fR is specified,
+then \fIdpkg\fR attempts to upgrade from \fIdevice\fR; otherwise, it checks for
+the existence of \fIpackage\fR in \fIdirectory\fR, if specified, or the current 
+directory if \fIdirectory\fR is not specified.
+.PP
+.IP \fB-v,--version\fR
+Display the version of the package \fIpackage\fR.
+.PP
+.SH NOTES
+\fIdpkg\fR is nowhere near complete.  I plan to add several features, including
+support for installation and tracking of packages from other distributions
+(SLS, Slackware, etc.) and `independent' packages.  I also plan to add a
+feature that will enable the administrator to update the package data files
+if he or she doesn't like where I put certain files and wants to move them
+around in the filesystem (though this is notably dangerous and will break
+certain binaries).
+.PP
+.SH FILES
+.IP *.deb
+Debian Linux packages in gzipped cpio format.
+.IP /sbin/pkg
+The \fBdpkg\fR script.
+.IP /sbin/fixperms
+The \fBfixperms\fP executable.
+.IP /var/adm/dpkg/debian/
+The directory containing the master category and package files.
+.IP /var/adm/dpkg/dep/
+The directory containing package dependency files.  A package dependency occurs
+when one package's operation is dependent on the presence of another package;
+for example, the `man' package requires the existence of the `groff' package to
+format man pages.  The dependencies inform the administrator when a package's
+removal will break another.
+.IP /var/adm/dpkg/desc/
+The directory containing package descriptions.
+.IP /var/adm/dpkg/inst/
+The directory containing temporary package installation scripts.
+.IP /var/adm/dpkg/list/
+The directory containing the package filelists.
+.IP /var/adm/dpkg/perm/
+The directory containing the package permlists.
+.IP /var/adm/dpkg/ver/
+The directory containing the package version information.
+.SH SEE ALSO
+.nf
+cpio(1), fixperms(8), gzip(1)
+.fi
+.SH BUGS
+fixperms doesn't report incorrect ownerships when checking integrity.
+.PP
+This version is terribly slow.  It needs to (and will) be rewritten in C.  The
+functionality will remain the same.
+.SH AUTHOR
+.nf
+	Ian Murdock <imurdock@shell.portal.com>
+.fi
+.SH COPYRIGHT
+Copyright (C) 1994 Ian A. Murdock <imurdock@shell.portal.com> under the terms
+of the GNU General Public License.  Please refer to the GNU General Public
+License for more details.
+.PP

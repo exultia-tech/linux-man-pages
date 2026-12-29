@@ -1,0 +1,105 @@
+name: Man-Pages Security Scan
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    - cron: "30 5 * * 1"
+
+concurrency:
+  group: manpages-security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  c-tests-probes-and-manpages-sast:
+    name: C Tests, Matrix Probes, Man-Pages Lint & Roff SAST
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install gcc, cppcheck, shellcheck, groff, mandoc, make, rsync
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends gcc cppcheck shellcheck groff mandoc make rsync
+      - name: Cache Linux v7.4 UAPI headers
+        id: uapi-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/uapi-v7.4
+          key: linux-uapi-v7.4-x86
+      - name: Build Linux v7.4 UAPI headers on cache miss
+        if: steps.uapi-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch v7.4 https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git /tmp/linux-v7.4
+          make -C /tmp/linux-v7.4 ARCH=x86 INSTALL_HDR_PATH=/tmp/uapi-v7.4 headers_install
+          rm -rf /tmp/linux-v7.4
+      - name: Verify toolchain, probe, and historical archive completeness
+        run: |
+          test -f nomos-verified/toolchain/toolchain-manifest.json
+          PROBE_CNT="$(find nomos-verified/matrix-probes -maxdepth 1 -name '*_probe.c' | wc -l)"
+          test "${PROBE_CNT}" -eq 5
+          python3 - <<'PY'
+          import json
+          m = json.load(open("historical-archive/manifest.json", encoding="utf-8"))
+          tot = int(m.get("total_entries", 0))
+          print(f"historical-archive entries={tot} buckets={m.get('buckets')}")
+          assert tot >= 1500, f"Expected >=1500 historical archive entries, got {tot}"
+          PY
+      - name: Run portable security scanner (JSON + SARIF v2.1.0)
+        run: |
+          python3 nomos-verified/toolchain/security_scan.py \
+            --repo-root . \
+            --uapi-dir /tmp/uapi-v7.4/include \
+            --compat-header nomos-verified/toolchain/ci-glibc-2.44-compat.h \
+            --c-glob 'nomos-verified/toolchain/init_harness.c' \
+            --c-glob 'nomos-verified/matrix-probes/*.c' \
+            --c-glob 'nomos-verified/*/test.c' \
+            --roff-dir man \
+            --roff-dir historical-archive \
+            --verified-dir nomos-verified \
+            --mandoc-ignore share/mk/lint/man/mandoc.ignore.grep \
+            --json-out /tmp/manpages-security.json \
+            --sarif-out /tmp/manpages-security.sarif
+      - name: Run shellcheck on recorded build scripts
+        run: shellcheck nomos-verified/toolchain/build_kernel.sh nomos-verified/toolchain/build_glibc.sh
+      - name: Upload SARIF & JSON scan artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: manpages-security-scan-reports
+          path: |
+            /tmp/manpages-security.json
+            /tmp/manpages-security.sarif
+
+  secret-scan:
+    name: Secret Scan (MIT gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download & verify gitleaks v8.24.2
+        run: |
+          VER="8.24.2"
+          BASE="https://github.com/gitleaks/gitleaks/releases/download/v${VER}"
+          TMPD="$(mktemp -d)"
+          curl -fsSL "${BASE}/gitleaks_${VER}_checksums.txt" -o "${TMPD}/checksums.txt"
+          curl -fsSL "${BASE}/gitleaks_${VER}_linux_x64.tar.gz" -o "${TMPD}/gitleaks_${VER}_linux_x64.tar.gz"
+          (cd "${TMPD}" && grep "gitleaks_${VER}_linux_x64.tar.gz" checksums.txt | sha256sum -c -)
+          tar -xzf "${TMPD}/gitleaks_${VER}_linux_x64.tar.gz" -C "${TMPD}" gitleaks
+          sudo install -m 0755 "${TMPD}/gitleaks" /usr/local/bin/gitleaks
+          rm -rf "${TMPD}"
+      - name: Run gitleaks
+        run: gitleaks detect --source . --no-banner --redact

@@ -51,5 +51,25 @@
       "summary": "Checked 7 constant(s), 2 errno ref(s), 0 embedded example(s)"
     }
   ],
-  "qemu_output": "PASS: OPEN_TREE_CLONE | OPEN_TREE_NAMESPACE rejected with EINVAL\nPASS: AT_RECURSIVE alone rejected with EINVAL\nPASS: OPEN_TREE_NAMESPACE on MS_UNBINDABLE mount rejected with EINVAL\nPASS: OPEN_TREE_NAMESPACE without CAP_SYS_ADMIN rejected with EPERM\nPASS: OPEN_TREE_NAMESPACE created distinct mount namespace (id=13)\nPASS: statmount(req.mnt_ns_fd) verified tmpfs mounts at / and /sub in new namespace\nPASS: setns() into recursive OPEN_TREE_NAMESPACE sees /marker.txt and /sub/sub_marker.txt\nPASS: non-recursive OPEN_TREE_NAMESPACE sees /marker.txt and omits child mount"
+  "qemu_output": "PASS: OPEN_TREE_CLONE | OPEN_TREE_NAMESPACE rejected with EINVAL\nPASS: AT_RECURSIVE alone rejected with EINVAL\nPASS: OPEN_TREE_NAMESPACE on MS_UNBINDABLE mount rejected with EINVAL\nPASS: OPEN_TREE_NAMESPACE without CAP_SYS_ADMIN rejected with EPERM\nPASS: OPEN_TREE_NAMESPACE created distinct mount namespace (id=13)\nPASS: statmount(req.mnt_ns_fd) verified tmpfs mounts at / and /sub in new namespace\nPASS: setns() into recursive OPEN_TREE_NAMESPACE sees /marker.txt and /sub/sub_marker.txt\nPASS: non-recursive OPEN_TREE_NAMESPACE sees /marker.txt and omits child mount",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "423bcf8468620e7ffe4e2bf9add0327a0f7d14fd299b07706f9ea1e1165bf4d8",
+    "man_sha256": "36b1486a943bc9f89686d2f15b18756e1bd7c6a373bb5f2cb6d669306d3be9ec"
+  }
 }

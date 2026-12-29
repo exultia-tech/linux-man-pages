@@ -1,0 +1,43 @@
+.\" -*- nroff -*-
+.TH DIRDUMP 8 "November 1993" "Version 0.4a"
+.SH NAME
+dirdump \- dump a directory on a mounted Linux second extended file system
+.SH SYNOPSIS
+.B dirdump
+[
+.B \-ax
+]
+.I dirname
+.SH DESCRIPTION
+.B dirdump
+produces a dump of a directory located on a second extended file system.
+.PP
+Each line of the dump describes one directory entry and contains:
+.br
+\	the offset in both decimal and hexadecimal formats
+.br 
+\	the inode number
+.br
+\	the name length
+.br
+\	the entry length
+.br
+\	the file name
+.SH OPTIONS
+.TP
+.I -a
+Displays the file name in ascii form (default).
+.TP
+.I -x
+Displays the file name in hexadecimal form.
+.SH AUTHOR
+Remy Card <card@masi.ibp.fr>
+.SH BUGS
+There are none :-)
+.SH AVAILABILITY
+.B dirdump
+is available for anonymous ftp from ftp.ibp.fr (132.227.60.2) in
+/pub/linux/BETA/ext2fs.
+.SH SEE ALSO
+.BR e2fsck (8),
+.BR mke2fs (8)

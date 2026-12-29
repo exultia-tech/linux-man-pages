@@ -51,5 +51,25 @@
       "summary": "Checked 3 constant(s), 5 errno ref(s), 0 embedded example(s)"
     }
   ],
-  "qemu_output": "PASS: removexattrat removed user.test_rel via dirfd + relative pathname\nPASS: removexattrat removed user.test_cwd via AT_FDCWD + pathname\nPASS: removexattrat removed user.test_empty via fd + AT_EMPTY_PATH (\"\")\nPASS: removexattrat removed user.test_null via fd + AT_EMPTY_PATH (NULL)\nPASS: removexattrat honored AT_SYMLINK_NOFOLLOW and followed symlink when flags=0\nPASS: removexattrat rejected invalid at_flags with EINVAL\nPASS: removexattrat returned ENODATA for missing attribute\nPASS: removexattrat returned ENOENT for missing file and empty path without AT_EMPTY_PATH\nPASS: removexattrat returned EBADF for invalid dirfd\nPASS: removexattrat returned ENOTDIR for non-directory dirfd"
+  "qemu_output": "PASS: removexattrat removed user.test_rel via dirfd + relative pathname\nPASS: removexattrat removed user.test_cwd via AT_FDCWD + pathname\nPASS: removexattrat removed user.test_empty via fd + AT_EMPTY_PATH (\"\")\nPASS: removexattrat removed user.test_null via fd + AT_EMPTY_PATH (NULL)\nPASS: removexattrat honored AT_SYMLINK_NOFOLLOW and followed symlink when flags=0\nPASS: removexattrat rejected invalid at_flags with EINVAL\nPASS: removexattrat returned ENODATA for missing attribute\nPASS: removexattrat returned ENOENT for missing file and empty path without AT_EMPTY_PATH\nPASS: removexattrat returned EBADF for invalid dirfd\nPASS: removexattrat returned ENOTDIR for non-directory dirfd",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "117a4d0c08d9f71acfee0d4e6581ef4cf849e4d3982bc6f26b2972ecf332e0ec",
+    "man_sha256": "71d14a900d56aae379de5de03c3ca30dbd33772912c1fcaf941d3fe68449e96e"
+  }
 }

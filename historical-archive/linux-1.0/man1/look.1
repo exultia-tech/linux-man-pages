@@ -1,0 +1,50 @@
+.\" look.1 -- find lines in a sorted list
+.\" Copyright 1993 Rickard E. Faith (faith@cs.unc.edu)
+.\" May be distributed under the GNU General Public License
+.TH LOOK 1 "Sat Mar 13 16:39:32 1993" "Linux 0.99" "Linux Programmer's Manual"
+.SH NAME
+look \- find lines is a sorted list
+.SH SYNOPSIS
+.BR "look [ \-dfa ] " string " [ " file " ]"
+.SH DESCRIPTION
+.B look
+performs a binary search for
+.I string
+in the sorted file
+.IR file ,
+and prints lines that begin with
+.IR string .
+The
+.BR \-d " and " \-f
+flags describe exactly how the file is sorted.  By default, the file
+.I /usr/dict/words
+is used, with the
+.B \-df
+options enabled.
+.SH OPTIONS
+.TP
+.B \-d
+Specifies "dictionary" ordering.  Only letters, digits, tabs, and spaces
+are considered when doing comparisons.
+.TP
+.B \-f
+Specifies that upper and lower case letters will be "folded" together, so
+that upper and lower case letters will be treated identically when doing
+comparisons.
+.TP
+.B \-a
+Specified that the "alternate" word list will be used.  The alternate word
+list is defined to be
+.IR /usr/dict/web2 ,
+which is usually the public domain version of the 2nd Webster's word list.
+.SH FILES
+.I /usr/dict/words
+.br
+.I /usr/dict/web2
+.SH SEE ALSO
+.BR dict (1),
+.BR sort (1),
+.BR grep (1),
+.BR agrep (1)
+.SH AUTHOR
+Rik Faith (faith@cs.unc.edu)

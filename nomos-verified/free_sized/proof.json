@@ -51,5 +51,29 @@
       "summary": "Checked 0 constant(s), 0 errno ref(s), 0 embedded example(s)"
     }
   ],
-  "qemu_output": "INFO: gnu_get_libc_version() = 2.44\nPASS: resolved free_sized at 0x7fb073a30260\nPASS: free_sized(NULL, 0) and free_sized(NULL, 128) are no-ops and preserve errno\nPASS: malloc + free_sized succeeded across small, page, and mmap sizes\nPASS: calloc(64, 8) + free_sized(ptr, 512) succeeded\nPASS: realloc (32 -> 512 -> 64) + free_sized(ptr, 64) succeeded\nPASS: malloc(0) + free_sized(ptr, 0) succeeded\nPASS: 1000-iteration malloc + free_sized loop succeeded"
+  "qemu_output": "INFO: gnu_get_libc_version() = 2.44\nPASS: resolved free_sized at 0x7fb073a30260\nPASS: free_sized(NULL, 0) and free_sized(NULL, 128) are no-ops and preserve errno\nPASS: malloc + free_sized succeeded across small, page, and mmap sizes\nPASS: calloc(64, 8) + free_sized(ptr, 512) succeeded\nPASS: realloc (32 -> 512 -> 64) + free_sized(ptr, 64) succeeded\nPASS: malloc(0) + free_sized(ptr, 0) succeeded\nPASS: 1000-iteration malloc + free_sized loop succeeded",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "dynamic-glibc-2.44",
+    "cflags": [
+      "gcc",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer",
+      "-nostdinc",
+      "-isystem",
+      "vm/glibc-sysroot/2.44/usr/include",
+      "-isystem",
+      "vm/uapi-headers/v7.4/include"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": "glibc-2.44",
+    "test_c_sha256": "7ebb2667c5f47c0f86135a78594327605a5ccde5e4e7f105de813891e45f752d",
+    "man_sha256": "45b74ef59bac0db46d8915e8592beabd524029ba9250e300c04a88311ff9f5b8"
+  }
 }

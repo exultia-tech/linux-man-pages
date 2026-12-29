@@ -60,6 +60,11 @@ test_einval_cases(void)
 	printf("PASS: EINVAL error cases for CLOSE_RANGE_CLOEXEC_ONLY\n");
 }
 
+#if defined(__GNUC__) && !defined(__clang__)
+/* gcc -fanalyzer does not model SYS_close_range closing O_CLOEXEC fds; verified via F_GETFD == EBADF. */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wanalyzer-fd-leak"
+#endif
 static void
 test_cloexec_only_basic(void)
 {
@@ -112,6 +117,9 @@ test_cloexec_only_basic(void)
 
 	printf("PASS: CLOSE_RANGE_CLOEXEC_ONLY closes only FD_CLOEXEC fds in range\n");
 }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 static void
 test_cloexec_only_except(void)

@@ -1,0 +1,64 @@
+.TH IFSETUP 8 "7 March 1993" "" ""
+.SH NAME
+ifsetup \- configure a device driver
+.SH SYNOPSIS
+.b "ifsetup [-v] filename [command=value] ..."
+.SH DESCRIPTION
+.B Ifsetup
+is the program that can be used to dynamically configure network
+device drivers.  It uses the
+.B DDI
+(Device Driver Interface) standard for talking to device drivers,
+and it will ultimately be replaced by a program that can be used by
+all sorts of device drivers in the system kernel.
+.SH OPTIONS
+.TP
+.B \-v
+Tell the user what is going on by being verbose.
+.TP
+.B "io addr"
+Set the device driver base I/O address to
+.B addr
+.
+.TP
+.B "aux addr"
+Set the device driver auxiliary I/O address to
+.B addr
+.  This is useful only for devices that have more than one I/O
+address, like disk controllers of the IBM-PC family of systems.
+.TP
+.B "irq channel"
+Set the IRQ channel to
+.B channel
+.
+.TP
+.B "dma channel"
+Set the DMA request channel to
+.B channel
+.
+.TP
+.B "maddr addr"
+Set the memory base address to
+.B addr
+.  This is useful for devices that use some form of shared memory
+between itself and the computer, like video boards, network devices
+and such.  Note that the
+.B addr
+argument must be in
+.B physical
+address format, not the often used
+.B segment:offset
+notation.
+.TP
+.B "msize number"
+Set the size of the memory specified with the
+.B maddr
+argument to
+.B number
+.  This sets the size in bytes.
+.SH FILES
+/dev/*
+.SH BUGS
+None so far.
+.SH AUTHOR
+Fred N. van Kempen, <waltje@uwalt.nl.mugnet.org>

@@ -1,0 +1,152 @@
+.\" 
+.\" Fixperms - set and get permissions on lists of files
+.\" Copyright (C) 1993-1994  Anthony Edward Hall (aehall@seattleu.edu)
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 2 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\" GNU General Public License for more details.
+.\" 
+.\" You should have received a copy of the GNU General Public License
+.\" along with this program; if not, write to the Free Software
+.\" Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+.\" 
+.\" fixperms.8 - fixperms man page
+.\" $Id: fixperms.8,v 1.6 1994/01/19 01:41:47 aehall Exp aehall $
+.\" 
+.\" *************************
+.TH FIXPERMS 8 "29 January 1994"  "Version 1.00"  "Linux System Administrator's Manual"
+.\" 
+.\" *************************
+.SH NAME
+fixperms \- set or get permissions of a list of files
+.\" 
+.\" *************************
+.SH SYNOPSIS
+\fBfixperms\fP [\-vcqM] [\-\-verbose] [\-\-check] [\-\-quiet] [\-\-message]
+\fIpackage\fP | \fI\-\fP | \fIall\fP
+.PP
+\fBfixperms\fP [\-vqRfaM] [\-\-verbose] [\-\-quiet] [\-\-recursive] [\-\-force]
+[\-\-absolute] [\-\-message] \fIpackage file_list\fP
+.\" 
+.\" *************************
+.SH DESCRIPTION
+\fIfixperms\fP sets each file defined in each line of \fIpackage\fP
+to the specified uid, gid, and permissions for each line listed in package.
+The primary function of \fIfixperms\fP is to quickly and easily configure files
+when installing a new or updated package.  \fIfixperms\fP also checks to see
+if the file type conforms to the file type listed in \fIpackage\fP.  With link
+files, \fIfixperms\fP ensures that the link points to the correct file and
+that the pathname is relative.  For character and block devices, \fIfixperms\fP
+checks to see that the major and minor device numbers are correct.
+\fIfixperms\fP must only be run as root.
+.PP
+\fIfixperms\fP is also capable of creating \fIpackage\fP files (lists of files
+and related data) by specifying the \fIfile_list\fP option.
+.PP
+See \fBperm\fP(5) for a description of \fIpackage\fP files.
+.\" 
+.\" *************************
+.SH OPTIONS
+.\" 
+.IP \fBpackage\fP 
+\fIfixperms\fP sets all files in \fIpackage\fP to the
+specified configuration.  If \fB\-\fP is specified, then \fIfixperms\fP
+will recieve the \fIpackage\fP from the stdin.  If \fIfile_list\fP is
+specified, \fIfixperms\fP creates the \fIpackage\fP
+file containing the data associated with each file in the list.
+.\" 
+.IP \fBall\fP
+\fIfixperms\fP sets all files listed in all \fIpackage\fP files
+to the listed specifications.
+.\" 
+.IP "\fB\-v\fP, \fB\-\-verbose\fP"
+Display all specification lines in \fIpackage\fP.
+.\" 
+.IP "\fB\-c\fP, \fB\-\-check\fP"
+Check (do not fix) the permissions of all files listed in \fIpackage\fP
+against the listed permissions and display a notice for any that do not
+match.  Cannot be used when creating a \fIpackage\fP.
+.\" 
+.IP "\fB\-q\fP, \fB\-\-quiet\fP"
+Supress all normal messages (version, copyright, etc).  This option may
+be combined with \fB\-v\fP to display only the specification lines.
+.\" 
+.IP "\fB\-R\fP, \fB\-\-recursive\fP"
+Recursively get file permissions in a depth\-first pattern of all directories
+and subdirectories included in \fIfile_list\fP.
+.\" 
+.IP "\fB\-f\fP, \fB\-\-force\fP"
+Do not exit with an error if \fIpackage\fP file already exists (i.e.
+overwrite the file) when creating a \fIpackage\fP.
+.\" 
+.IP "\fB\-a\fP, \fB\-\-absolute\fP"
+With this options, the files listed in \fIfile_list\fP need not be
+absolute pathnames.  The current working directory name will be prepended
+to all filenames in \fIfile_list\fP.
+.\"
+.IP "\fB\-M\fP  \fB\-\-message\fP"
+Display the GNU General Public License.
+.\" 
+.IP \fBfile_list\fP
+\fIfixperms\fP creates a \fIpackage\fP file which contains the
+files listed in \fBfile_list\fP and the current specifications for
+each file.  Each pathname in \fBfile_list\fP must be an absolute pathname.
+ The \fIpackage\fP file is created in the \fI/var/adm/packages\fP directory.
+.\"
+.\" *************************
+.SH NOTES
+Take care when using the \fIverbose\fP option.
+When a large list of files are output using \fIverbose\fP, stderr
+messages can be easily overlooked in all the resultant output.  To minimize
+this risk, these errors can be placed in an error file by redirecting the
+stderr.
+.PP
+.nf
+  Example:
+    fixperms \-qv foo 2> error.out
+.fi
+.\" 
+.\" *************************
+.SH FILES
+.\" 
+.IP /usr/sbin/fixperms
+The \fBfixperms\fP executable.
+.\" 
+.IP /var/adm/packages/*.perm
+The \fIpackage\fP files used by \fIfixperms\fP.
+.\" 
+.\" *************************
+.SH SEE ALSO
+.nf
+\fBperm\fP(5), \fBchmod\fP(1), \fBchown\fP(1), \fBmknod\fP(1),
+\fIA History of PI\fP  P. Beckmann (St. Martin's Press, NY 1971)
+.fi
+.\" 
+.\" *************************
+.SH BUGS
+I haven't found any, but please bang on it and tell me if you find any.
+.PP
+Report any bugs to aehall@seattleu.edu.
+.\" 
+.\" *************************
+.SH AUTHOR
+.nf
+Anthony Hall
+aehall@seattleu.edu
+.fi
+.\" 
+.\" *************************
+.SH COPYRIGHT
+Copyright (C) 1993-94 Anthony Hall aehall@seattleu.edu
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation.  You should have received a copy of the
+GNU General Public License along with this program;
+if not, write to the Free Software
+Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
