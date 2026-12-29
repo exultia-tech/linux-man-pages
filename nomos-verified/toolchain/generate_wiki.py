@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-"""Generate a deterministic, interlinked GitHub Wiki catalog for exultia-tech/linux-man-pages."""
+"""Generate a deterministic, interlinked GitHub Wiki catalog and full rendered manual pages for exultia-tech/linux-man-pages."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import html as html_mod
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +45,7 @@ ERR_UNIMPL_RE = re.compile(r"\(this system call is unimplemented\)", re.IGNORECA
 
 FONT_ESC_RE = re.compile(r"\\f(?:\(..|\w|\[[^\]]*\])")
 ROFF_MACRO_RE = re.compile(r"^\.(?:BR|B|I|IR|IB|RB|RI|BI|PP|P|LP|br|sp)\s*", re.MULTILINE)
+MANREF_RE = re.compile(r"(?<!\[)\*\*([A-Za-z0-9_.:-]+)\*\*\s*\(([0-9][a-z]{0,5})\)(?!\])")
 SKIP_FILES = {"README", "Makefile", "GNUmakefile"}
 
 
@@ -57,6 +65,428 @@ def md_code(text: str) -> str:
     s = str(text or "").replace("\r", " ").replace("\n", " ").strip()
     s = s.replace("|", "\\|").replace("`", "'")
     return f"`{s}`" if s else ""
+
+
+def _inline_code(text: str) -> str:
+    s = text.replace("\u00a0", " ")
+    if "`" not in s:
+        return f"`{s}`"
+    ticks = "``" if "``" not in s else "```"
+    return f"{ticks} {s} {ticks}"
+
+
+def _fence_block(text: str, lang: str = "") -> str:
+    body = text.replace("\u00a0", " ").rstrip("\n")
+    fence = "````" if "```" in body else "```"
+    return f"\n\n{fence}{lang}\n{body}\n{fence}\n\n"
+
+
+def _safe_slug_part(raw: str) -> str:
+    s = re.sub(r"[^A-Za-z0-9._-]+", "_", str(raw or "")).strip(".")
+    return s or "page"
+
+
+def _alloc_unique_slug(base: str, full_rel: str, seen_lower: set[str]) -> str:
+    if base.lower() not in seen_lower:
+        seen_lower.add(base.lower())
+        return base
+    suffix = hashlib.sha256(full_rel.encode("utf-8")).hexdigest()[:4]
+    cand = f"{base}-{suffix}"
+    n = 2
+    while cand.lower() in seen_lower:
+        cand = f"{base}-{suffix}-{n}"
+        n += 1
+    seen_lower.add(cand.lower())
+    return cand
+
+
+def _section_index_slug(sec_dir: str) -> tuple[str, str]:
+    if sec_dir == "man1":
+        return "Section-1-Commands", "Section 1 — Commands"
+    if sec_dir == "man2":
+        return "Section-2-System-Calls", "Section 2 — System Calls"
+    if sec_dir in ("man2const", "man2type"):
+        return "Section-2-Constants-and-Types", "Section 2 — Constants & Types"
+    if sec_dir == "man3":
+        return "Section-3-Library-Functions-A-F", "Section 3 — Library Functions"
+    if sec_dir in ("man3attr", "man3const", "man3head", "man3type"):
+        return "Section-3-Constants-Headers-and-Types", "Section 3 — Constants, Headers & Types"
+    if sec_dir == "man4":
+        return "Section-4-Special-Files", "Section 4 — Special Files"
+    if sec_dir == "man5":
+        return "Section-5-File-Formats", "Section 5 — File Formats"
+    if sec_dir == "man7":
+        return "Section-7-Conventions-and-Misc", "Section 7 — Conventions & Misc"
+    return "Section-8-Administration-and-Misc", "Section 8 — Administration & Misc"
+
+
+def _section_index_for_entry(e: dict[str, Any]) -> tuple[str, str]:
+    if e["sec_dir"] == "man3":
+        nm = e.get("name") or ""
+        if not nm or nm[0].lower() <= "f":
+            return "Section-3-Library-Functions-A-F", "Section 3 — Library Functions (A–F)"
+        if nm[0].lower() <= "o":
+            return "Section-3-Library-Functions-G-O", "Section 3 — Library Functions (G–O)"
+        return "Section-3-Library-Functions-P-Z", "Section 3 — Library Functions (P–Z)"
+    return _section_index_slug(e["sec_dir"])
+
+
+def _hist_index_for_entry(e: dict[str, Any]) -> tuple[str, str]:
+    bucket = e.get("bucket") or ""
+    if bucket == "kernel-tarballs":
+        return "Historical-Kernel-Tarballs", "Historical — Kernel Tarballs"
+    if bucket == "linux-1.0":
+        return "Historical-Linux-1.0-1994", "Historical — Linux 1.0 (1994)"
+    if str(e.get("sec") or "").endswith("p"):
+        nm = e.get("name") or ""
+        if not nm or nm[0].lower() <= "m":
+            return "Historical-POSIX-Pages-A-M", "Historical — POSIX Pages (A–M)"
+        return "Historical-POSIX-Pages-N-Z", "Historical — POSIX Pages (N–Z)"
+    return "Historical-Removed-Linux-Pages", "Historical — Removed Linux Pages"
+
+
+class _MandocHtmlToMarkdown(HTMLParser):
+    """Convert mandoc -man -Thtml -O fragment output into clean GFM Markdown."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.out: list[str] = []
+        self.skip_tag: list[str] = []
+        self.in_pre = False
+        self.pre_buf: list[str] = []
+        self.in_nm_table = False
+        self.nm_depth = 0
+        self.nm_rows: list[list[str]] = []
+        self.nm_row: list[str] | None = None
+        self.nm_cell: list[str] | None = None
+        self.in_tbl = False
+        self.tbl_depth = 0
+        self.tbl_rows: list[list[tuple[str, bool, bool]]] = []
+        self.tbl_row: list[tuple[str, bool, bool]] | None = None
+        self.tbl_cell: list[str] | None = None
+        self.tbl_cell_is_hdr = False
+        self.tbl_cell_spanned = False
+        self.tbl_has_span = False
+        self.list_stack: list[tuple[str, int]] = []
+        self.heading_level = 0
+        self.heading_buf: list[str] = []
+        self.dt_buf: list[str] | None = None
+        self.after_bullet_dt = False
+        self.inline_stack: list[str] = []
+
+    def _emit(self, txt: str) -> None:
+        if self.skip_tag:
+            return
+        if self.in_pre:
+            self.pre_buf.append(txt)
+        elif self.in_nm_table:
+            if self.nm_cell is not None:
+                self.nm_cell.append(txt)
+        elif self.in_tbl:
+            if self.tbl_cell is not None:
+                self.tbl_cell.append(txt)
+        elif self.heading_level:
+            self.heading_buf.append(txt)
+        elif self.dt_buf is not None:
+            self.dt_buf.append(txt)
+        else:
+            self.out.append(txt)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        ad = {k.lower(): (v or "") for k, v in attrs}
+        cls = set(ad.get("class", "").split())
+        t = tag.lower()
+
+        if self.skip_tag:
+            if t == self.skip_tag[-1]:
+                self.skip_tag.append(t)
+            return
+        if t in ("script", "style"):
+            self.skip_tag.append(t)
+            return
+        if t == "table" and ("head" in cls or "foot" in cls):
+            self.skip_tag.append(t)
+            return
+
+        if t == "table":
+            if self.in_nm_table:
+                self.nm_depth += 1
+                return
+            if self.in_tbl:
+                self.tbl_depth += 1
+                return
+            if "Nm" in cls:
+                self.in_nm_table = True
+                self.nm_depth = 1
+                self.nm_rows = []
+                return
+            self.in_tbl = True
+            self.tbl_depth = 1
+            self.tbl_rows = []
+            self.tbl_has_span = False
+            return
+
+        if self.in_nm_table:
+            if t == "tr":
+                self.nm_row = []
+            elif t in ("td", "th"):
+                self.nm_cell = []
+            elif t == "br" and self.nm_cell is not None:
+                self.nm_cell.append("\n")
+            return
+
+        if self.in_tbl:
+            if t == "tr":
+                self.tbl_row = []
+            elif t in ("td", "th"):
+                span = (ad.get("colspan") not in ("", "1")) or (ad.get("rowspan") not in ("", "1"))
+                if span:
+                    self.tbl_has_span = True
+                self.tbl_cell = []
+                self.tbl_cell_is_hdr = t == "th"
+                self.tbl_cell_spanned = span
+            elif t == "br" and self.tbl_cell is not None:
+                self.tbl_cell.append(" ")
+            return
+
+        if t == "pre":
+            self.in_pre = True
+            self.pre_buf = []
+            return
+        if self.in_pre:
+            return
+
+        if t == "h1":
+            self.heading_level = 2
+            self.heading_buf = []
+        elif t == "h2":
+            self.heading_level = 3
+            self.heading_buf = []
+        elif t in ("h3", "h4"):
+            self.heading_level = 4
+            self.heading_buf = []
+        elif t == "p":
+            self._emit("\n\n")
+        elif t == "br":
+            self._emit("  \n")
+        elif t in ("b", "strong"):
+            self.inline_stack.append("**")
+            self._emit("**")
+        elif t in ("i", "em"):
+            self.inline_stack.append("*")
+            self._emit("*")
+        elif t in ("code", "kbd", "samp"):
+            self.inline_stack.append("`")
+            self._emit("`")
+        elif t == "dt":
+            self.dt_buf = []
+        elif t == "dd":
+            if self.after_bullet_dt:
+                self.after_bullet_dt = False
+            else:
+                self._emit("\n\n")
+        elif t == "ul":
+            self.list_stack.append(("ul", 0))
+            self._emit("\n\n")
+        elif t == "ol":
+            self.list_stack.append(("ol", 0))
+            self._emit("\n\n")
+        elif t == "li":
+            if self.list_stack:
+                kind, idx = self.list_stack[-1]
+                idx += 1
+                self.list_stack[-1] = (kind, idx)
+                marker = "- " if kind == "ul" else f"{idx}. "
+                indent = "  " * max(0, len(self.list_stack) - 1)
+                self._emit(f"\n{indent}{marker}")
+            else:
+                self._emit("\n- ")
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if self.skip_tag:
+            if t == self.skip_tag[-1]:
+                self.skip_tag.pop()
+            return
+
+        if self.in_nm_table:
+            if t in ("td", "th") and self.nm_cell is not None and self.nm_row is not None:
+                self.nm_row.append("".join(self.nm_cell).replace("\u00a0", " ").strip())
+                self.nm_cell = None
+            elif t == "tr" and self.nm_row is not None:
+                self.nm_rows.append(self.nm_row)
+                self.nm_row = None
+            elif t == "table":
+                self.nm_depth -= 1
+                if self.nm_depth == 0:
+                    self.in_nm_table = False
+                    lines = [" ".join(c for c in r if c) for r in self.nm_rows]
+                    lines = [ln for ln in lines if ln.strip()]
+                    if lines:
+                        self.out.append(_fence_block("\n".join(lines), "c"))
+            return
+
+        if self.in_tbl:
+            if t in ("td", "th") and self.tbl_cell is not None and self.tbl_row is not None:
+                cell_txt = re.sub(r"\s+", " ", "".join(self.tbl_cell).replace("\u00a0", " ")).strip()
+                self.tbl_row.append((cell_txt, self.tbl_cell_is_hdr, self.tbl_cell_spanned))
+                self.tbl_cell = None
+            elif t == "tr" and self.tbl_row is not None:
+                if self.tbl_row:
+                    self.tbl_rows.append(self.tbl_row)
+                self.tbl_row = None
+            elif t == "table":
+                self.tbl_depth -= 1
+                if self.tbl_depth == 0:
+                    self.in_tbl = False
+                    self._flush_tbl()
+            return
+
+        if t == "pre" and self.in_pre:
+            self.in_pre = False
+            self.out.append(_fence_block("".join(self.pre_buf)))
+            self.pre_buf = []
+            return
+        if self.in_pre:
+            return
+
+        if t in ("h1", "h2", "h3", "h4") and self.heading_level:
+            htxt = re.sub(r"\s+", " ", "".join(self.heading_buf).replace("\u00a0", " ")).strip()
+            lvl = self.heading_level
+            self.heading_level = 0
+            self.heading_buf = []
+            if htxt:
+                self.out.append(f"\n\n{'#' * lvl} {htxt}\n\n")
+            return
+        if t == "dt" and self.dt_buf is not None:
+            dtxt = re.sub(r"\s+", " ", "".join(self.dt_buf).replace("\u00a0", " ")).strip()
+            self.dt_buf = None
+            if dtxt:
+                clean = dtxt.replace("**", "").strip()
+                if clean in ("\u2022", "o", "\u00b7"):
+                    self.out.append("\n- ")
+                    self.after_bullet_dt = True
+                else:
+                    self.out.append(f"\n\n**{clean}**\n")
+            return
+        if t in ("ul", "ol") and self.list_stack:
+            self.list_stack.pop()
+            self._emit("\n\n")
+            return
+        if t in ("b", "strong") and self.inline_stack and self.inline_stack[-1] == "**":
+            self.inline_stack.pop()
+            self._emit("**")
+        elif t in ("i", "em") and self.inline_stack and self.inline_stack[-1] == "*":
+            self.inline_stack.pop()
+            self._emit("*")
+        elif t in ("code", "kbd", "samp") and self.inline_stack and self.inline_stack[-1] == "`":
+            self.inline_stack.pop()
+            self._emit("`")
+
+    def _flush_tbl(self) -> None:
+        if not self.tbl_rows:
+            return
+        col_counts = {len(r) for r in self.tbl_rows}
+        ncols = max(col_counts)
+        if not self.tbl_has_span and len(col_counts) == 1 and 1 <= ncols <= 12:
+            lines = ["\n\n"]
+            hdr = self.tbl_rows[0]
+            lines.append("| " + " | ".join(md_cell(c[0]) for c in hdr) + " |\n")
+            lines.append("| " + " | ".join([":---"] * ncols) + " |\n")
+            for r in self.tbl_rows[1:]:
+                lines.append("| " + " | ".join(md_cell(c[0]) for c in r) + " |\n")
+            lines.append("\n")
+            self.out.append("".join(lines))
+        else:
+            # Emit minimal sanitized HTML table so complex tables render cleanly in GitHub Wiki
+            parts = ["\n\n<table>\n"]
+            for r in self.tbl_rows:
+                parts.append("<tr>")
+                for txt, is_hdr, _sp in r:
+                    tag = "th" if is_hdr else "td"
+                    parts.append(f"<{tag}>{html_mod.escape(txt)}</{tag}>")
+                parts.append("</tr>\n")
+            parts.append("</table>\n\n")
+            self.out.append("".join(parts))
+
+    def handle_data(self, data: str) -> None:
+        if self.skip_tag:
+            return
+        if self.in_pre:
+            self._emit(data)
+            return
+        norm = data.replace("\u00a0", " ")
+        norm = re.sub(r"[ \t\r\n]+", " ", norm)
+        if norm:
+            self._emit(norm)
+
+    def get_markdown(self) -> str:
+        raw = "".join(self.out)
+        # Clean up empty emphasis/code pairs without touching ** or ``` fences
+        raw = re.sub(r"(?<!\*)\*\*\*\*(?!\*)", "", raw)
+        raw = re.sub(r"(?<!\*)\* \*(?!\*)", "", raw)
+        raw = re.sub(r"(?<!`)``(?!`)", "", raw)
+        raw = re.sub(r"[ \t]+\n", "\n", raw)
+        raw = re.sub(r"\n{3,}", "\n\n", raw)
+        return raw.strip() + "\n"
+
+
+def _strip_roff_fallback(roff: str) -> str:
+    body = roff.rstrip("\n")
+    return _fence_block(body, "roff")
+
+
+def render_roff_to_markdown(file_path: Path, mandoc_bin: str | None) -> str:
+    """Render a roff manual page into clean GitHub-Flavored Markdown."""
+    if mandoc_bin:
+        proc = subprocess.run(
+            [mandoc_bin, "-man", "-Thtml", "-O", "fragment", str(file_path)],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            check=False,
+        )
+        frag = proc.stdout or ""
+        if frag.strip():
+            parser = _MandocHtmlToMarkdown()
+            parser.feed(frag)
+            parser.close()
+            md = parser.get_markdown()
+            if md.strip():
+                return md
+    return _strip_roff_fallback(file_path.read_text(encoding="utf-8", errors="replace"))
+
+
+def _autolink_manrefs(md: str, manref_to_slug: dict[tuple[str, str], str], self_slug: str) -> str:
+    """Cross-link **name**(sec) references outside fenced code blocks."""
+    out_lines: list[str] = []
+    in_fence = False
+    fence_marker = ""
+    for line in md.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "````")):
+            marker = stripped[:4] if stripped.startswith("````") else stripped[:3]
+            if not in_fence:
+                in_fence = True
+                fence_marker = marker
+            elif stripped.startswith(fence_marker):
+                in_fence = False
+                fence_marker = ""
+            out_lines.append(line)
+            continue
+        if in_fence:
+            out_lines.append(line)
+            continue
+
+        def _repl(m: re.Match[str]) -> str:
+            name, sec = m.group(1), m.group(2)
+            tgt = manref_to_slug.get((name, sec))
+            if not tgt or tgt == self_slug:
+                return m.group(0)
+            return f"[**{name}**({sec})]({tgt})"
+
+        out_lines.append(MANREF_RE.sub(_repl, line))
+    return "\n".join(out_lines) + "\n"
 
 
 def extract_man_summary(roff: str) -> str:
@@ -183,10 +613,11 @@ def _load_current_pages(repo_root: Path) -> list[dict[str, Any]]:
             txt = f.read_text(encoding="utf-8", errors="replace")
             stripped = txt.strip()
             lines = stripped.splitlines()
-            is_so = bool(lines) and lines[0].strip().startswith(".so ") and len(lines) <= 2
+            non_comment = [ln.strip() for ln in lines if ln.strip() and not ln.strip().startswith(('.\\"', '\\"'))]
+            is_so = len(non_comment) == 1 and non_comment[0].startswith(".so ")
             stem = f.name.rsplit(".", 1)[0]
             if is_so:
-                target_rel, resolved_txt = resolve_so_target(man_root, txt)
+                target_rel, resolved_txt = resolve_so_target(man_root, non_comment[0])
                 raw_records.append({
                     "sec_dir": sec_dir.name,
                     "sec": sec_num,
@@ -194,6 +625,7 @@ def _load_current_pages(repo_root: Path) -> list[dict[str, Any]]:
                     "name": stem,
                     "rel": rel,
                     "full_rel": f"man/{rel}",
+                    "file_path": f,
                     "is_alias": True,
                     "target_rel": target_rel,
                     "roff": resolved_txt,
@@ -208,6 +640,7 @@ def _load_current_pages(repo_root: Path) -> list[dict[str, Any]]:
                     "name": stem,
                     "rel": rel,
                     "full_rel": f"man/{rel}",
+                    "file_path": f,
                     "is_alias": False,
                     "target_rel": "",
                     "roff": txt,
@@ -229,6 +662,7 @@ def _load_current_pages(repo_root: Path) -> list[dict[str, Any]]:
             "name": rec["name"],
             "rel": rec["rel"],
             "full_rel": rec["full_rel"],
+            "file_path": rec["file_path"],
             "is_alias": rec["is_alias"],
             "target_rel": rec["target_rel"],
             "summary": summ,
@@ -287,8 +721,9 @@ def _load_historical_entries(repo_root: Path) -> tuple[dict[str, int], list[dict
             "so_target": str(raw.get("so_target") or ""),
             "summary": summ,
             "full_rel": rel_path,
+            "file_path": fp,
         })
-    entries.sort(key=lambda e: (e["name"].lower(), e["sec"], e["bucket"]))
+    entries.sort(key=lambda e: (e["name"].lower(), e["sec"], e["bucket"], e["fname"]))
     return buckets, entries
 
 
@@ -312,7 +747,9 @@ def _render_entry_table(
     sep = "| :--- | :--- | :--- | :--- | :--- |" if not show_origin else "| :--- | :--- | :--- | :--- | :--- | :--- |"
 
     def _row(e: dict[str, Any]) -> str:
-        page_lbl = md_code(f"{e['name']}({e['sec']})")
+        page_text = md_code(f"{e['name']}({e['sec']})")
+        wslug = e.get("wiki_slug") or ""
+        page_lbl = f"[{page_text}]({wslug})" if wslug else page_text
         sec_lbl = md_cell(e["sec"])
         src_link = f"[source]({_blob_url(repo_slug, branch, e['full_rel'])})"
         vsyms = verified_by_path.get(e["full_rel"])
@@ -358,6 +795,7 @@ def _render_verified_page(
     repo_slug: str,
     branch: str,
     portal_url: str,
+    slug_by_full_rel: dict[str, str],
 ) -> str:
     lines = [
         "# Nomos Verified Pages",
@@ -385,6 +823,8 @@ def _render_verified_page(
             sym = str(p.get("symbol") or "")
             ver = md_cell(str(p.get("introduced_version") or "?"))
             tgt = str(p.get("target_path") or "")
+            wslug = slug_by_full_rel.get(tgt, "")
+            tgt_lbl = f"[{md_code(tgt)}]({wslug})" if wslug else md_code(tgt)
             gates = {g.get("gate_name"): g for g in (p.get("gates") or [])}
             q_ms = (gates.get("qemu_vm_exec") or {}).get("duration_ms", 0)
             sha = str(p.get("introduced_commit") or "")
@@ -400,7 +840,7 @@ def _render_verified_page(
                 f"[proof.json]({_blob_url(repo_slug, branch, f'nomos-verified/{sym}/proof.json')})",
             ]
             lines.append(
-                f"| {md_code(sym)} | {ver} | {md_code(tgt)} | `{q_ms} ms` | {c_cell} | {' · '.join(links)} |"
+                f"| {md_code(sym)} | {ver} | {tgt_lbl} | `{q_ms} ms` | {c_cell} | {' · '.join(links)} |"
             )
         lines.append("")
     return "\n".join(lines)
@@ -506,7 +946,7 @@ def _render_toolchain_page(repo_root: Path, repo_slug: str, branch: str) -> str:
         "",
         f"- **GitHub CodeQL** (`c-cpp`, `python`, `actions`): [`codeql.yml`]({_blob_url(repo_slug, branch, '.github/workflows/codeql.yml')})",
         f"- **Nomos Security Scan (SARIF v2.1.0)**: [`security-scan.yml`]({_blob_url(repo_slug, branch, '.github/workflows/security-scan.yml')}) — `gcc -fanalyzer -Wall -Wextra -Werror`, `cppcheck`, column-0 roff unsafe-macro auditing (excluding `.EX/.EE`), `proof.json` SHA-256 checks, `groff`/`mandoc` lint, `shellcheck`, and MIT `gitleaks`",
-        f"- **Automated Wiki Catalog**: [`update-wiki.yml`]({_blob_url(repo_slug, branch, '.github/workflows/update-wiki.yml')})",
+        f"- **Automated Wiki Catalog & Full Pages**: [`update-wiki.yml`]({_blob_url(repo_slug, branch, '.github/workflows/update-wiki.yml')})",
         f"- **Dependabot**: [`dependabot.yml`]({_blob_url(repo_slug, branch, '.github/dependabot.yml')})",
         f"- **Security Policy**: [`SECURITY.md`]({_blob_url(repo_slug, branch, 'SECURITY.md')})",
         "",
@@ -539,11 +979,60 @@ def _render_subsectioned_misc_page(
         for e in subset:
             status = "verified, " if verified_by_path.get(e["full_rel"]) else ""
             status += e["dep_reason"] if e["dep_reason"] else ("alias" if e["is_alias"] else "active")
-            page_id = f"{e['name']}({e['sec']})"
+            page_text = md_code(f"{e['name']}({e['sec']})")
+            wslug = e.get("wiki_slug") or ""
+            page_lbl = f"[{page_text}]({wslug})" if wslug else page_text
             lines.append(
-                f"| {md_code(page_id)} | {md_cell(e['sec'])} | {md_cell(status)} | {md_cell(e['summary'])} | [source]({_blob_url(repo_slug, branch, e['full_rel'])}) |"
+                f"| {page_lbl} | {md_cell(e['sec'])} | {md_cell(status)} | {md_cell(e['summary'])} | [source]({_blob_url(repo_slug, branch, e['full_rel'])}) |"
             )
         lines.append("")
+    return "\n".join(lines)
+
+
+def _render_full_wiki_page(
+    *,
+    entry: dict[str, Any],
+    body_md: str,
+    back_slug: str,
+    back_title: str,
+    repo_slug: str,
+    branch: str,
+    portal_url: str,
+    aliases: list[str],
+    verified_syms: list[str],
+    is_historical: bool,
+) -> str:
+    title = f"{entry['name']}({entry['sec']})"
+    if is_historical:
+        origin = entry.get("origin") or entry.get("bucket") or "historical"
+        status_txt = f"historical (`{origin}`)"
+        if entry.get("dep_reason"):
+            status_txt += f", `{entry['dep_reason']}`"
+    elif entry.get("dep_reason"):
+        status_txt = f"deprecated (`{entry['dep_reason']}`)"
+    else:
+        status_txt = "active"
+
+    nav_bits = [
+        f"[← {back_title}]({back_slug})",
+        f"**Status:** {status_txt}",
+    ]
+    if verified_syms:
+        vlinks = []
+        for sym in sorted(set(verified_syms)):
+            vlinks.append(
+                f"`{sym}` ([proof.json]({_blob_url(repo_slug, branch, f'nomos-verified/{sym}/proof.json')}), "
+                f"[test.c]({_blob_url(repo_slug, branch, f'nomos-verified/{sym}/test.c')}))"
+            )
+        nav_bits.append("**6/6 Nomos-Verified:** " + ", ".join(vlinks))
+    nav_bits.append(f"[Raw roff source]({_blob_url(repo_slug, branch, entry['full_rel'])})")
+    nav_bits.append(f"[Obol /nomos]({portal_url})")
+
+    lines = [f"# {title}", "", " · ".join(nav_bits)]
+    if aliases:
+        alias_str = ", ".join(md_code(a) for a in sorted(aliases))
+        lines.extend(["", f"**Aliases:** {alias_str}"])
+    lines.extend(["", "---", "", body_md.rstrip("\n"), ""])
     return "\n".join(lines)
 
 
@@ -553,8 +1042,9 @@ def generate_wiki(
     repo_slug: str = "exultia-tech/linux-man-pages",
     portal_url: str = "https://obol.exultia.tech/nomos",
     branch: str = "main",
+    render_full_pages: bool = True,
 ) -> dict[str, Any]:
-    """Generate all 24 deterministic GitHub Wiki Markdown files into out_dir."""
+    """Generate the 24 index pages plus full rendered Wiki pages for all current & historical man pages."""
     out_dir.mkdir(parents=True, exist_ok=True)
     current = _load_current_pages(repo_root)
     proofs = _load_verified_proofs(repo_root)
@@ -569,6 +1059,116 @@ def generate_wiki(
 
     deprecated_current = [e for e in current if e["dep_reason"]]
     active_current = len(current) - len(deprecated_current)
+
+    # Seed reserved index page slugs so no full man page can collide case-insensitively
+    reserved_index_slugs = {
+        "Home",
+        "_Sidebar",
+        "_Footer",
+        "Nomos-Verified-Pages",
+        "KVM-Verification-Matrix",
+        "Section-1-Commands",
+        "Section-2-System-Calls",
+        "Section-2-Constants-and-Types",
+        "Section-3-Library-Functions-A-F",
+        "Section-3-Library-Functions-G-O",
+        "Section-3-Library-Functions-P-Z",
+        "Section-3-Constants-Headers-and-Types",
+        "Section-4-Special-Files",
+        "Section-5-File-Formats",
+        "Section-7-Conventions-and-Misc",
+        "Section-8-Administration-and-Misc",
+        "Deprecated-and-Obsolete-Pages",
+        "Historical-Archive",
+        "Historical-Removed-Linux-Pages",
+        "Historical-POSIX-Pages-A-M",
+        "Historical-POSIX-Pages-N-Z",
+        "Historical-Kernel-Tarballs",
+        "Historical-Linux-1.0-1994",
+        "Toolchain-and-Security",
+    }
+    seen_slugs_lower: set[str] = {s.lower() for s in reserved_index_slugs}
+
+    canonical_current = [e for e in current if not e["is_alias"]]
+    canonical_slug_by_rel: dict[str, str] = {}
+    slug_by_full_rel: dict[str, str] = {}
+    aliases_by_target_rel: dict[str, list[str]] = {}
+    manref_to_slug: dict[tuple[str, str], str] = {}
+
+    for e in canonical_current:
+        base = f"{e['sec_dir']}-{_safe_slug_part(e['name'])}"
+        slug = _alloc_unique_slug(base, e["full_rel"], seen_slugs_lower)
+        e["wiki_slug"] = slug
+        canonical_slug_by_rel[e["rel"]] = slug
+        slug_by_full_rel[e["full_rel"]] = slug
+        manref_to_slug[(e["name"], e["sec"])] = slug
+
+    for e in current:
+        if not e["is_alias"]:
+            continue
+        tgt_rel = e["target_rel"]
+        tgt_slug = canonical_slug_by_rel.get(tgt_rel, "")
+        if tgt_slug:
+            e["wiki_slug"] = tgt_slug
+            slug_by_full_rel[e["full_rel"]] = tgt_slug
+            aliases_by_target_rel.setdefault(tgt_rel, []).append(f"{e['name']}({e['sec']})")
+            manref_to_slug.setdefault((e["name"], e["sec"]), tgt_slug)
+
+    for e in hist_entries:
+        b = _safe_slug_part(e["bucket"]).replace("_", "-")
+        sec = re.sub(r"[^A-Za-z0-9]+", "", e["sec"]) or "0"
+        base = f"hist-{b}-man{sec}-{_safe_slug_part(e['name'])}"
+        slug = _alloc_unique_slug(base, e["full_rel"], seen_slugs_lower)
+        e["wiki_slug"] = slug
+        slug_by_full_rel[e["full_rel"]] = slug
+
+    full_pages_written = 0
+    if render_full_pages:
+        mandoc_bin = shutil.which("mandoc")
+        workers = min(12, os.cpu_count() or 4)
+        render_targets: list[tuple[bool, dict[str, Any], Path]] = []
+
+        for e in canonical_current:
+            dst = out_dir / "pages" / e["sec_dir"] / f"{e['wiki_slug']}.md"
+            render_targets.append((False, e, dst))
+        for e in hist_entries:
+            fp = e.get("file_path")
+            if isinstance(fp, Path) and fp.is_file():
+                bdir = _safe_slug_part(e["bucket"])
+                dst = out_dir / "historical" / bdir / f"{e['wiki_slug']}.md"
+                render_targets.append((True, e, dst))
+
+        def _render_task(item: tuple[bool, dict[str, Any], Path]) -> tuple[Path, str]:
+            is_hist, entry, dst = item
+            body = render_roff_to_markdown(entry["file_path"], mandoc_bin)
+            body = _autolink_manrefs(body, manref_to_slug, entry["wiki_slug"])
+            if is_hist:
+                back_slug, back_title = _hist_index_for_entry(entry)
+                aliases: list[str] = []
+                vsyms: list[str] = []
+            else:
+                back_slug, back_title = _section_index_for_entry(entry)
+                aliases = aliases_by_target_rel.get(entry["rel"], [])
+                vsyms = verified_by_path.get(entry["full_rel"], [])
+            page_md = _render_full_wiki_page(
+                entry=entry,
+                body_md=body,
+                back_slug=back_slug,
+                back_title=back_title,
+                repo_slug=repo_slug,
+                branch=branch,
+                portal_url=portal_url,
+                aliases=aliases,
+                verified_syms=vsyms,
+                is_historical=is_hist,
+            )
+            return dst, page_md
+
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            for dst, page_md in ex.map(_render_task, render_targets):
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_text(page_md, encoding="utf-8")
+                full_pages_written += 1
 
     sec_pages: dict[str, tuple[str, str, list[dict[str, Any]]]] = {
         "Section-1-Commands": (
@@ -647,7 +1247,7 @@ def generate_wiki(
         "Deprecated & Obsolete Current Pages",
         "Current `man/` pages flagged by the 5-rule deterministic deprecation classifier (`unimplemented`, `obsolete`, `deprecated`, or `removed`).",
     )
-    pages["Nomos-Verified-Pages"] = _render_verified_page(proofs, repo_slug, branch, portal_url)
+    pages["Nomos-Verified-Pages"] = _render_verified_page(proofs, repo_slug, branch, portal_url, slug_by_full_rel)
     pages["KVM-Verification-Matrix"] = _render_matrix_page(repo_root, repo_slug, branch)
     pages["Toolchain-and-Security"] = _render_toolchain_page(repo_root, repo_slug, branch)
 
@@ -700,7 +1300,7 @@ def generate_wiki(
     pages["Historical-Archive"] = "\n".join([
         "# Historical Manual Pages Archive",
         "",
-        f"Complete index of `{len(hist_entries)}` deduplicated historical manual pages archived under [`historical-archive/`]({_blob_url(repo_slug, branch, 'historical-archive')}).",
+        f"Complete index of `{len(hist_entries)}` deduplicated historical manual pages archived under [`historical-archive/`]({_blob_url(repo_slug, branch, 'historical-archive')}) and rendered directly as full Wiki pages.",
         "",
         "| Collection | Entries | Source |",
         "| :--- | ---: | :--- |",
@@ -715,10 +1315,11 @@ def generate_wiki(
     ])
 
     total_catalog = len(current) + len(hist_entries)
+    total_wiki_pages = len(pages) + full_pages_written
     pages["Home"] = "\n".join([
         "# Exultia Linux `man-pages` Catalog",
         "",
-        f"Automatically generated, browsable index of all current and historical Linux kernel & glibc manual pages in [`{repo_slug}`](https://github.com/{repo_slug}).",
+        f"Automatically generated, browsable Wiki index **and full rendered manual pages** for all current and historical Linux kernel & glibc manual pages in [`{repo_slug}`](https://github.com/{repo_slug}).",
         "",
         f"- **Interactive Inline Previews & Direct `.deb`/`.tar.xz`:** {portal_url}",
         "- **Maintainer:** William S. Strika (`@wstrika`) — Exultia Technologies, PBC (`info@exultia.tech`)",
@@ -728,8 +1329,10 @@ def generate_wiki(
         "",
         "| Metric | Count |",
         "| :--- | ---: |",
-        f"| Total cataloged pages | `{total_catalog}` |",
-        f"| Current `man/` pages | `{len(current)}` |",
+        f"| Total Wiki pages published (indexes + full pages) | `{total_wiki_pages}` |",
+        f"| Full rendered manual pages on Wiki | `{full_pages_written}` |",
+        f"| Total cataloged entries (incl. `.so` aliases) | `{total_catalog}` |",
+        f"| Current `man/` pages (`{len(canonical_current)}` canonical + `{len(current) - len(canonical_current)}` aliases) | `{len(current)}` |",
         f"| Active current pages | `{active_current}` |",
         f"| Deprecated / obsolete current pages | `{len(deprecated_current)}` |",
         f"| Historical archived pages | `{len(hist_entries)}` |",
@@ -810,14 +1413,16 @@ def generate_wiki(
 
     pages["_Footer"] = (
         "Maintained by **William S. Strika (`@wstrika`) — Exultia Technologies, PBC** · "
-        f"Auto-cataloged by `nomos-verified/toolchain/generate_wiki.py` · [Obol /nomos]({portal_url})\n"
+        f"Auto-cataloged & rendered by `nomos-verified/toolchain/generate_wiki.py` · [Obol /nomos]({portal_url})\n"
     )
 
     for slug, content in sorted(pages.items()):
         (out_dir / f"{slug}.md").write_text(content, encoding="utf-8")
 
     return {
-        "pages_written": len(pages),
+        "index_pages_written": len(pages),
+        "full_pages_written": full_pages_written,
+        "pages_written": len(pages) + full_pages_written,
         "current_total": len(current),
         "historical_total": len(hist_entries),
         "verified_total": len(proofs),
@@ -826,12 +1431,13 @@ def generate_wiki(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Generate GitHub Wiki catalog for linux-man-pages")
+    ap = argparse.ArgumentParser(description="Generate GitHub Wiki catalog and full rendered pages for linux-man-pages")
     ap.add_argument("--repo-root", default=".")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--repo-slug", default="exultia-tech/linux-man-pages")
     ap.add_argument("--portal-url", default="https://obol.exultia.tech/nomos")
     ap.add_argument("--branch", default="main")
+    ap.add_argument("--index-only", action="store_true")
     args = ap.parse_args(argv)
 
     summary = generate_wiki(
@@ -840,6 +1446,7 @@ def main(argv: list[str] | None = None) -> int:
         repo_slug=args.repo_slug,
         portal_url=args.portal_url,
         branch=args.branch,
+        render_full_pages=not args.index_only,
     )
     print(json.dumps(summary, indent=2))
     return 0
