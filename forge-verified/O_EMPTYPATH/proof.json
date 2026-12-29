@@ -1,0 +1,55 @@
+{
+  "item_id": 223,
+  "symbol": "O_EMPTYPATH",
+  "source": "linux_uapi",
+  "category": "fcntl",
+  "priority": "P1",
+  "target_path": "man/man2/fcntl.2",
+  "is_new_page": false,
+  "introduced_commit": "31cf44efa6df72a524b40adefb80539f3a4e13ba",
+  "introduced_version": "Linux 7.2",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented the Linux 7.2 O_EMPTYPATH open flag (including its O_PATH interaction, procfs-free reopening semantics, security note, and ENOENT/EINVAL behavior) in man/man2/fcntl.2 and added a standalone C test verifying openat(2)/openat2(2) positive reopening and ENOENT, EBADF, ENOTDIR, and EINVAL error paths.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 25,
+      "summary": "groff + mandoc + structure clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 11,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 974,
+      "summary": "Verified 31cf44efa6df -> Linux 7.2"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 173,
+      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 1920,
+      "summary": "PASS in 7.4.0 (1920 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 6,
+      "summary": "Checked 6 constant(s), 2 errno ref(s), 0 embedded example(s)"
+    }
+  ],
+  "qemu_output": "PASS: O_PATH fd rejects read() with EBADF\nPASS: openat(opath_fd, \"\", O_RDONLY) failed with ENOENT\nPASS: openat2(opath_fd, \"\", O_RDONLY) failed with ENOENT\nPASS: openat(opath_fd, \"\", O_RDONLY | O_EMPTYPATH) reopened fd and read payload\nPASS: openat2(opath_fd, \"\", O_RDWR | O_EMPTYPATH) reopened fd read-write\nPASS: openat2(opath_fd, \"\", O_PATH | O_EMPTYPATH | O_CLOEXEC) succeeded\nPASS: openat(-1, \"\", O_RDONLY | O_EMPTYPATH) failed with EBADF\nPASS: openat2(opath_fd, \"\", O_RDONLY | O_EMPTYPATH | O_DIRECTORY) failed with ENOTDIR\nPASS: openat2(opath_fd, \"\", O_RDONLY | O_EMPTYPATH, mode=0600) failed with EINVAL"
+}
