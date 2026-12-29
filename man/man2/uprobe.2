@@ -1,0 +1,139 @@
+.\" Copyright, the authors of the Linux man-pages project
+.\"
+.\" SPDX-License-Identifier: Linux-man-pages-copyleft
+.\"
+.TH uprobe 2 (date) "Linux man-pages (unreleased)"
+.SH NAME
+uprobe \- execute pending user-space probes
+.SH LIBRARY
+Standard C library
+.RI ( libc ,\~ \-lc )
+.SH SYNOPSIS
+.nf
+.BR "#include <sys/syscall.h>" "      /* Definition of " SYS_* " constants */"
+.B #include <unistd.h>
+.fi
+.P
+.SY long\~syscall(
+.BR SYS_uprobe );
+.YS
+.P
+.IR Note :
+glibc provides no wrapper for
+.BR uprobe (),
+and user-space programs should not invoke it directly.
+.SH DESCRIPTION
+.BR uprobe ()
+is a Linux-specific internal system call on x86-64
+used by the kernel's uprobes subsystem to execute uprobe handlers
+(consumers, such as BPF programs)
+for a probed user-space address
+without taking a software breakpoint trap.
+.P
+Instead of trapping at the probed address,
+the probed instruction calls a kernel-provided user-space trampoline mapping.
+The trampoline saves the
+.IR rcx ,
+.IR r11 ,
+and
+.I rax
+registers on the user stack
+(on top of the return address pushed by the call instruction),
+loads the
+.BR uprobe ()
+system call number into
+.IR rax ,
+and executes the
+.I syscall
+instruction.
+On return from
+.BR uprobe (),
+the trampoline pops
+.IR rax ,
+.IR r11 ,
+and
+.I rcx
+from the stack and executes
+.I ret
+to resume execution after the probed call site.
+.P
+The
+.BR uprobe ()
+system call verifies that the caller's instruction pointer
+lies within a kernel-managed uprobe trampoline mapping.
+It then copies the saved register values and return address
+from the user stack,
+adjusts the saved instruction pointer by subtracting 5 bytes
+to recover the original probe address,
+adjusts the stack pointer to the probe's stack frame,
+and exposes the pre-trampoline register state to the active uprobe's consumers.
+.P
+If a uprobe consumer modifies the stack pointer,
+the kernel skips the 5-byte trampoline call
+(unless the consumer also modified the instruction pointer)
+and returns directly via
+.I iret
+with the value of
+.IR ax .
+Otherwise,
+the kernel writes any consumer modifications to
+.IR ax ,
+.IR r11 ,
+.IR cx ,
+and the return address back onto the user stack,
+and returns to the trampoline via
+.IR sysret .
+.P
+Execution of
+.BR uprobe ()
+is allowed only from a kernel-managed uprobe trampoline mapping.
+Invoking
+.BR uprobe ()
+from outside a uprobe trampoline mapping,
+or failing to read or write the saved trampoline frame on the user stack,
+is disallowed and causes the kernel to deliver
+.BR SIGILL .
+.SH RETURN VALUE
+When executed normally from a uprobe trampoline,
+.BR uprobe ()
+returns 0
+(or the value of
+.I ax
+if a uprobe consumer modified the stack pointer).
+.P
+On error,
+\-1 is returned.
+If the system call is not implemented,
+.I errno
+is set to
+.BR ENOSYS .
+If invoked outside a uprobe trampoline mapping
+or if copying the trampoline stack frame fails,
+the kernel forces delivery of
+.B SIGILL
+and returns \-1.
+.SH ERRORS
+.TP
+.B ENOSYS
+The kernel was built without
+.B CONFIG_UPROBES
+support,
+or the system call is not implemented on this architecture.
+.SH STANDARDS
+Linux.
+.SH HISTORY
+Linux 6.18 (x86-64).
+.SH NOTES
+.BR uprobe ()
+is an internal kernel interface intended solely for use
+by the kernel-managed user-space uprobe trampoline mapping,
+which is backed by a single shared read-only page
+initialized at boot time.
+User-space applications must not call
+.BR uprobe ()
+directly.
+.SH SEE ALSO
+.BR bpf (2),
+.BR perf_event_open (2),
+.BR syscall (2),
+.BR syscalls (2)
