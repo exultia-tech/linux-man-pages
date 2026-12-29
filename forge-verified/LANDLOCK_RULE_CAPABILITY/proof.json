@@ -1,0 +1,55 @@
+{
+  "item_id": 273,
+  "symbol": "LANDLOCK_RULE_CAPABILITY",
+  "source": "linux_uapi",
+  "category": "landlock",
+  "priority": "P1",
+  "target_path": "man/man7/landlock.7",
+  "is_new_page": false,
+  "introduced_commit": "97c8386f1d744e9689cd3e72347f980d9af4f59f",
+  "introduced_version": "Linux 7.4",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented LANDLOCK_RULE_CAPABILITY, LANDLOCK_PERMISSION_CAPABILITY_USE, and struct landlock_capability_attr in landlock.7 for Linux 7.4 (ABI v12) without kernel-internal constants, and added a C test verifying rule validation, capget(2) visibility, per-capability enforcement, quiet-only denials, and stacked layers.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 38,
+      "summary": "groff + mandoc + structure clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 51,
+      "summary": "Verified 3 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 258,
+      "summary": "Verified 97c8386f1d74 -> Linux 7.4"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 227,
+      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 1637,
+      "summary": "PASS in 7.4.0 (1637 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 8,
+      "summary": "Checked 7 constant(s), 5 errno ref(s), 0 embedded example(s)"
+    }
+  ],
+  "qemu_output": "PASS: Landlock ABI version 12 >= 12\nPASS: NULL rule_attr returns EFAULT\nPASS: empty permissions returns ENOMSG\nPASS: empty allowed and quiet masks return ENOMSG\nPASS: wrong permission bit returns EINVAL\nPASS: extra permission bit returns EINVAL\nPASS: LANDLOCK_ADD_RULE_QUIET rejected with EINVAL\nPASS: quiet-only capability rule accepted\nPASS: unknown high capability bit accepted for forward compatibility\nPASS: capability rule rejected on ruleset not handling capability permission\nPASS: allowed CAP_SYS_CHROOT permits chroot(/)\nPASS: disallowed CAP_SYS_ADMIN denies sethostname with EPERM\nPASS: capget(2) still reports CAP_SYS_ADMIN despite Landlock denial\nPASS: allowed CAP_SYS_ADMIN permits sethostname\nPASS: quieted-only CAP_SYS_CHROOT is still denied with EPERM\nPASS: second deny-all layer overrides first layer and denies chroot(/) with EPERM\nPASS: all LANDLOCK_RULE_CAPABILITY tests succeeded"
+}

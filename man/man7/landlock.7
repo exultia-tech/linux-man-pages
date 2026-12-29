@@ -120,6 +120,163 @@ For these rules, the category is kernel namespace types
 .RB ( CLONE_NEW* ),
 and the related permission is
 .BR LANDLOCK_PERMISSION_NAMESPACE_USE .
+.TP
+.BR "Capability rules" " (since ABI v12)"
+For these rules, the category is Linux capabilities (see
+.BR capabilities (7)),
+and the related permission is
+.BR LANDLOCK_PERMISSION_CAPABILITY_USE .
+.\"
+.SS Capability permissions (since ABI v12)
+A ruleset may set
+.B LANDLOCK_PERMISSION_CAPABILITY_USE
+in the
+.I handled_permissions
+field of
+.I struct landlock_ruleset_attr
+to restrict which Linux capabilities a sandboxed process can exercise.
+Handling this permission enables deny-by-default enforcement across
+all capabilities:
+any capability not explicitly allowed by a
+.B LANDLOCK_RULE_CAPABILITY
+rule is denied with
+.B EPERM
+(matching Landlock's scope, mount-topology, and namespace denials
+rather than object-access
+.BR EACCES ).
+.P
+This restriction is purely restrictive:
+it can deny capabilities that the kernel would otherwise grant,
+but it can never grant capabilities that the kernel already denied.
+Enforcement happens at capability exercise time rather than by modifying
+the credential's capability sets,
+so
+.BR capget (2)
+continues to report the thread's underlying capability sets
+(for example,
+a sandboxed process inside a user namespace still sees all capabilities via
+.BR capget (2),
+while attempting to use a denied capability fails with
+.BR EPERM ).
+.P
+Capability enforcement is a flat per-layer check that does not depend on
+the target user namespace and operates independently of
+.B LANDLOCK_PERMISSION_NAMESPACE_USE
+restrictions.
+For example,
+creating a non-user namespace requires an allowed
+.B CAP_SYS_ADMIN
+capability even when combined with
+.B CLONE_NEWUSER
+in a single
+.BR unshare (2)
+call.
+.P
+To allow or quiet specific capabilities in a ruleset that handles
+.BR LANDLOCK_PERMISSION_CAPABILITY_USE ,
+pass
+.B LANDLOCK_RULE_CAPABILITY
+as the
+.I rule_type
+argument to
+.BR landlock_add_rule (2)
+with a pointer to a
+.I struct landlock_capability_attr
+(defined in
+.IR <linux/landlock.h> ):
+.P
+.in +4n
+.EX
+struct landlock_capability_attr {
+    __u64 permissions;
+    __u64 allowed_capabilities;
+    __u64 quiet_capabilities;
+};
+.EE
+.in
+.P
+The fields of
+.I struct landlock_capability_attr
+are:
+.TP
+.I permissions
+Must be set to
+.BR LANDLOCK_PERMISSION_CAPABILITY_USE .
+Setting this field to 0 fails with
+.BR ENOMSG ;
+setting any other or unhandled permission bit
+(or adding a
+.B LANDLOCK_RULE_CAPABILITY
+rule to a ruleset that does not handle
+.BR LANDLOCK_PERMISSION_CAPABILITY_USE )
+fails with
+.BR EINVAL .
+.TP
+.I allowed_capabilities
+Bitmask of capabilities
+.RI ( "1ULL << cap" ,
+where
+.I cap
+is a capability number defined in
+.IR <linux/capability.h> )
+to allow under this rule.
+Bits above
+.B CAP_LAST_CAP
+are silently ignored for forward compatibility.
+.TP
+.I quiet_capabilities
+Bitmask of capabilities whose denial by this layer
+should not be submitted to audit,
+even if audit logging would normally take place per
+.BR landlock_restrict_self (2)
+flags.
+Only audit records attributed to this layer are suppressed;
+denial tracepoints still fire.
+Bits also set in
+.I allowed_capabilities
+have no effect,
+since an allowed capability is never denied.
+Bits above
+.B CAP_LAST_CAP
+are silently ignored.
+.P
+At least one of
+.I allowed_capabilities
+or
+.I quiet_capabilities
+must be nonzero;
+otherwise
+.BR landlock_add_rule (2)
+fails with
+.BR ENOMSG .
+A quiet-only rule
+(with
+.I allowed_capabilities
+set to 0 and
+.I quiet_capabilities
+nonzero)
+is permitted.
+The nonzero check runs on the raw input before unknown-bit masking,
+so a rule that sets only bits above
+.B CAP_LAST_CAP
+succeeds without runtime effect;
+programs should omit the rule when they neither allow nor quiet a capability.
+.P
+The
+.I flags
+argument to
+.BR landlock_add_rule (2)
+must be 0 for
+.B LANDLOCK_RULE_CAPABILITY
+rules;
+.B LANDLOCK_ADD_RULE_QUIET
+(and any other flag)
+is rejected with
+.BR EINVAL .
+Passing an invalid
+.I rule_attr
+pointer fails with
+.BR EFAULT .
 .\"
 .SS Namespace permissions (since ABI v12)
 A ruleset may set
@@ -1065,13 +1222,21 @@ Linux 7.4 (Landlock ABI version 12).
 .TP
 .B LANDLOCK_PERMISSION_NAMESPACE_USE
 Linux 7.4 (Landlock ABI version 12).
+.TP
+.B LANDLOCK_RULE_CAPABILITY
+Linux 7.4 (Landlock ABI version 12).
+.TP
+.B LANDLOCK_PERMISSION_CAPABILITY_USE
+Linux 7.4 (Landlock ABI version 12).
 .SH SEE ALSO
+.BR capget (2),
 .BR clone (2),
 .BR landlock_add_rule (2),
 .BR landlock_create_ruleset (2),
 .BR landlock_restrict_self (2),
 .BR setns (2),
 .BR unshare (2),
+.BR capabilities (7),
 .BR namespaces (7)
 .P
 .UR https:\://landlock.io/
