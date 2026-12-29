@@ -41,24 +41,59 @@ is a bit mask containing 0 or more of the following:
 Set the close-on-exec flag on the specified file descriptors,
 rather than immediately closing them.
 .TP
+.BR CLOSE_RANGE_CLOEXEC_ONLY " (since Linux 7.4)"
+Close only open file descriptors that have the close-on-exec flag
+.RB ( FD_CLOEXEC )
+set,
+leaving file descriptors without that flag untouched.
+Combined with
+.BR CLOSE_RANGE_EXCEPT ,
+the range
+.RI [ first ,\~ last ]
+names the close-on-exec file descriptors to keep:
+every close-on-exec file descriptor outside of the range is closed,
+kept close-on-exec descriptors retain their
+.B FD_CLOEXEC
+flag,
+and file descriptors without
+.B FD_CLOEXEC
+are left untouched.
+To keep no close-on-exec file descriptors when using
+.BR CLOSE_RANGE_EXCEPT ,
+specify a range that cannot hold an open file descriptor
+(for example,
+with
+.I first
+and
+.I last
+both set to \[ti]0U).
+This flag cannot be combined with
+.BR CLOSE_RANGE_CLOEXEC .
+.TP
 .BR CLOSE_RANGE_EXCEPT " (since Linux 7.4)"
 Operate on all open file descriptors outside of the range
 .RI [ first ,\~ last ]
 instead of those within it,
 leaving file descriptors in the specified range untouched.
 Without
-.BR CLOSE_RANGE_CLOEXEC ,
+.B CLOSE_RANGE_CLOEXEC
+or
+.BR CLOSE_RANGE_CLOEXEC_ONLY ,
 this closes every open file descriptor outside of the range.
 Combined with
 .BR CLOSE_RANGE_CLOEXEC ,
 this sets the close-on-exec flag on every file descriptor outside of the range
 instead of closing them.
 Combined with
+.BR CLOSE_RANGE_CLOEXEC_ONLY ,
+this closes every close-on-exec file descriptor outside of the range,
+leaving non-close-on-exec file descriptors and descriptors inside the range untouched.
+Combined with
 .B CLOSE_RANGE_UNSHARE
 (without
 .BR CLOSE_RANGE_CLOEXEC ),
-the newly unshared file descriptor table retains only the descriptors
-in the specified range without taking references on descriptors outside it.
+the newly unshared file descriptor table retains only the kept descriptors
+without taking references on descriptors that are closed.
 .TP
 .B CLOSE_RANGE_UNSHARE
 Unshare the specified file descriptors from any other processes
@@ -75,7 +110,14 @@ is set to indicate the error.
 .TP
 .B EINVAL
 .I flags
-is not valid, or
+is not valid,
+both
+.B CLOSE_RANGE_CLOEXEC
+and
+.B CLOSE_RANGE_CLOEXEC_ONLY
+were specified in
+.IR flags ,
+or
 .I first
 is greater than
 .I last
@@ -107,6 +149,9 @@ None.
 FreeBSD.
 Linux 5.9,
 glibc 2.34.
+.TP
+.B CLOSE_RANGE_CLOEXEC_ONLY
+Linux 7.4.
 .TP
 .B CLOSE_RANGE_EXCEPT
 Linux 7.4.
@@ -184,6 +229,23 @@ close_range(lo, hi, CLOSE_RANGE_UNSHARE | CLOSE_RANGE_EXCEPT);
 .in
 .P
 Nothing outside of the window is referenced by the child at any point.
+.P
+.\" 06074fbbf092b1a6292c108eef2b94f43333ea1c
+If the child should retain all inherited file descriptors
+(those without
+.BR FD_CLOEXEC )
+in addition to the close-on-exec file descriptors in
+.RI [ lo ,\~ hi ],
+add
+.BR CLOSE_RANGE_CLOEXEC_ONLY :
+.P
+.in +4n
+.EX
+close_range(lo, hi, CLOSE_RANGE_UNSHARE |
+                    CLOSE_RANGE_CLOEXEC_ONLY |
+                    CLOSE_RANGE_EXCEPT);
+.EE
+.in
 .SS Closing files on \f[I]exec\f[]
 .\" 582f1fb6b721facf04848d2ca57f34468da1813e
 This is particularly useful in cases where multiple

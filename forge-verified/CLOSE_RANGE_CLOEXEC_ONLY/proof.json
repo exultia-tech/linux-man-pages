@@ -1,0 +1,55 @@
+{
+  "item_id": 260,
+  "symbol": "CLOSE_RANGE_CLOEXEC_ONLY",
+  "source": "linux_uapi",
+  "category": "close_range",
+  "priority": "P1",
+  "target_path": "man/man2/close_range.2",
+  "is_new_page": false,
+  "introduced_commit": "06074fbbf092b1a6292c108eef2b94f43333ea1c",
+  "introduced_version": "Linux 7.4",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented CLOSE_RANGE_CLOEXEC_ONLY (Linux 7.4) in close_range(2), including its mutual exclusion with CLOSE_RANGE_CLOEXEC and interactions with CLOSE_RANGE_EXCEPT and CLOSE_RANGE_UNSHARE, with a C test verifying EINVAL errors, range filtering, EXCEPT preservation, and CLONE_FILES unsharing.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 24,
+      "summary": "groff + mandoc + structure clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 10,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 346,
+      "summary": "Verified 06074fbbf092 -> Linux 7.4"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 207,
+      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 1769,
+      "summary": "PASS in 7.4.0 (1769 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 36,
+      "summary": "Checked 4 constant(s), 0 errno ref(s), 1 embedded example(s)"
+    }
+  ],
+  "qemu_output": "PASS: EINVAL error cases for CLOSE_RANGE_CLOEXEC_ONLY\nPASS: CLOSE_RANGE_CLOEXEC_ONLY closes only FD_CLOEXEC fds in range\nPASS: CLOSE_RANGE_CLOEXEC_ONLY | CLOSE_RANGE_EXCEPT semantics\nPASS: CLOSE_RANGE_UNSHARE | CLOSE_RANGE_CLOEXEC_ONLY | CLOSE_RANGE_EXCEPT\nPASS: all CLOSE_RANGE_CLOEXEC_ONLY tests passed"
+}
