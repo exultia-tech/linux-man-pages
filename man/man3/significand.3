@@ -1,0 +1,84 @@
+'\" t
+.\" Copyright, Free Software Foundation
+.\" Copyright 2002, Walter Harms <walter.harms@informatik.uni-oldenburg.de>
+.\" Copyright, the authors of the Linux man-pages project
+.\"
+.\" SPDX-License-Identifier: GPL-1.0-or-later
+.\"
+.TH significand 3 (date) "Linux man-pages (unreleased)"
+.SH NAME
+significand, significandf, significandl \-
+get mantissa of floating-point number
+.SH LIBRARY
+Math library
+.RI ( libm ,\~ \-lm )
+.SH SYNOPSIS
+.nf
+.B #include <math.h>
+.fi
+.P
+.SY double\~significand(
+.BI double\~ x );
+.YS
+.SY float\~significandf(
+.BI float\~ x );
+.YS
+.SY long\~double\~significandl(
+.BI long\~double\~ x );
+.YS
+.P
+.RS -4
+Feature Test Macro Requirements for glibc (see
+.BR feature_test_macros (7)):
+.RE
+.P
+.BR significand (),
+.BR significandf (),
+.BR significandl ():
+.nf
+    /* Since glibc 2.19: */ _DEFAULT_SOURCE
+        || /* glibc <= 2.19: */ _BSD_SOURCE || _SVID_SOURCE
+.fi
+.SH DESCRIPTION
+These functions return the significand
+(also known as mantissa)
+of
+.I x
+after normalization.
+.P
+.I significand(x)
+is equivalent to
+.P
+.in +4n
+.EX
+scalbn(x, \-ilogb(x))
+.EE
+.in
+.SH ATTRIBUTES
+For an explanation of the terms used in this section, see
+.BR attributes (7).
+.TS
+allbox;
+lbx lb lb
+l l l.
+Interface	Attribute	Value
+T{
+.na
+.nh
+.BR significand (),
+.BR significandf (),
+.BR significandl ()
+T}	Thread safety	MT-Safe
+.TE
+.SH STANDARDS
+None.
+.TP
+.BR significand ()
+BSD.
+.SH HISTORY
+.TP
+.BR significand ()
+BSD.
+.SH SEE ALSO
+.BR ilogb (3),
+.BR scalb (3)
