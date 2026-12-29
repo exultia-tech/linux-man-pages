@@ -121,6 +121,81 @@ attempting to do so causes
 to fail with the error
 .BR EINVAL .
 .\"
+.SS Auto-killing children when the pidfd closes (CLONE_PIDFD_AUTOKILL)
+.TP
+.BR CLONE_PIDFD_AUTOKILL " (since Linux 7.1)"
+This
+.BR clone3 ()-only
+flag (defined in
+.IR <linux/sched.h> )
+ties the lifetime of the child process to the
+PID file descriptor created by
+.BR clone3 ().
+When the last reference to the open file description
+created by
+.BR clone3 ()
+is closed,
+the kernel sends
+.B SIGKILL
+to the child process.
+.IP
+File descriptors that refer to the same open file description
+(for example,
+duplicates created via
+.BR dup (2)
+or file descriptors inherited across
+.BR fork (2))
+extend the child's lifetime until the last such reference is closed.
+By contrast,
+a PID file descriptor obtained separately for the same process via
+.BR pidfd_open (2)
+or
+.BR open_by_handle_at (2)
+refers to a distinct open file description that does not have
+the autokill property:
+holding it open does not keep the child alive,
+and closing it does not send
+.BR SIGKILL .
+.IP
+.B CLONE_PIDFD_AUTOKILL
+requires both
+.B CLONE_PIDFD
+and
+.BR CLONE_AUTOREAP ,
+and cannot be combined with
+.BR CLONE_THREAD .
+Violating any of these requirements causes
+.BR clone3 ()
+to fail with the error
+.BR EINVAL .
+.IP
+If
+.B CLONE_NNP
+is not specified alongside
+.BR CLONE_PIDFD_AUTOKILL ,
+the caller must have the
+.B CAP_SYS_ADMIN
+capability in its user namespace
+(because without
+.B CLONE_NNP
+the child could escalate privileges after being spawned);
+otherwise,
+.BR clone3 ()
+fails with the error
+.BR EPERM .
+When
+.B CLONE_NNP
+is also specified,
+the child cannot gain new privileges and unprivileged callers
+are permitted to use
+.BR CLONE_PIDFD_AUTOKILL .
+Unlike the parent-death signal configured via
+.BR prctl (2)
+.BR PR_SET_PDEATHSIG ,
+autokill is tied to the PID file descriptor rather than process credentials
+and is not reset across credential changes or
+.BR execve (2).
+.\"
 .SS Auto-reaping children (CLONE_AUTOREAP)
 .TP
 .BR CLONE_AUTOREAP " (since Linux 7.1)"
