@@ -1,0 +1,83 @@
+.\" Copyright, the authors of the Linux man-pages project
+.\"
+.\" SPDX-License-Identifier: Linux-man-pages-copyleft
+.\"
+.TH rseq_slice_yield 2 (date) "Linux man-pages (unreleased)"
+.SH NAME
+rseq_slice_yield \- yield the CPU at the end of an rseq time slice extension
+.SH LIBRARY
+Standard C library
+.RI ( libc ,\~ \-lc )
+.SH SYNOPSIS
+.nf
+.BR "#include <sys/syscall.h>" "      /* Definition of " SYS_* " constants */"
+.B #include <unistd.h>
+.P
+.B long syscall(SYS_rseq_slice_yield);
+.fi
+.P
+.IR Note :
+glibc provides no wrapper for
+.BR rseq_slice_yield (),
+necessitating the use of
+.BR syscall (2).
+.SH DESCRIPTION
+The
+.BR rseq_slice_yield ()
+system call yields the current processor without side effects
+when a thread that was granted an rseq time slice extension
+has finished its critical work before being forced out.
+.P
+The system call itself does not invoke the scheduler directly;
+system call entry work immediately relinquishes the CPU
+and schedules if required.
+Invoking
+.BR rseq_slice_yield ()
+also clears the calling thread's recorded yield indicator.
+.P
+.BR sched_yield (2)
+is not suitable for ending a time slice extension
+because it unconditionally schedules,
+whereas ending a time slice extension does not need to schedule
+if the thread was already preempted.
+Using a dedicated system call also allows the kernel
+to perform a strict check for termination
+and detect user space invoking other system calls
+(including
+.BR sched_yield (2))
+from within a time slice extension region.
+.SH RETURN VALUE
+On success,
+.BR rseq_slice_yield ()
+returns one of the following values:
+.TP
+.B 1
+The calling thread successfully yielded the CPU
+within the granted time slice extension.
+.TP
+.B 0
+A time slice extension was either never granted
+or was revoked
+(for example, by exceeding the granted extension,
+invoking a system call other than
+.BR rseq_slice_yield (),
+or being scheduled out earlier due to a subsequent interrupt).
+.P
+On error,
+\-1 is returned,
+and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B ENOSYS
+This system call is not implemented by the running kernel
+(for example, the kernel was built without support for
+.BR rseq_slice_yield ()).
+.SH STANDARDS
+Linux.
+.SH HISTORY
+Linux 7.0.
+.SH SEE ALSO
+.BR sched_yield (2),
+.BR syscall (2)
