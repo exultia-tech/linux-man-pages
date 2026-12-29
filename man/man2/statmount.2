@@ -111,14 +111,66 @@ it should always be set to
 .IR sizeof(struct\~mnt_id_req) .
 .P
 .I req.mnt_ns_fd
-can be obtained from
+can be obtained from the
 .B PIDFD_GET_MNT_NAMESPACE
 .BR ioctl (2)
-operation or by opening a file descriptor to
-.IR /proc/ pid /ns/mnt
+operation,
+by opening a file descriptor to
+.IR /proc/ pid /ns/mnt ,
+or from
+.BR open_tree (2)
+with the
+.B OPEN_TREE_NAMESPACE
+flag (since Linux 7.0),
 and is used to specify a foreign mount namespace in which to query
 .I req.mnt_id
 (since Linux 6.18).
+.P
+When
+.BR open_tree (2)
+is called with
+.B OPEN_TREE_NAMESPACE
+(defined in
+.IR <linux/mount.h> ),
+it clones the indicated mount tree
+(similar to
+.BR OPEN_TREE_CLONE )
+and mounts it on top of a copy of the real rootfs
+in a newly created mount namespace
+owned by the caller's current user namespace,
+returning a file descriptor referring to that new mount namespace.
+The returned mount namespace file descriptor can be passed in
+.IR req.mnt_ns_fd ,
+queried with the
+.B NS_GET_MNTNS_ID
+.BR ioctl (2)
+operation,
+or entered with
+.BR setns (2).
+.B OPEN_TREE_NAMESPACE
+requires
+.B CAP_SYS_ADMIN
+in the caller's current user namespace
+(otherwise
+.BR open_tree (2)
+fails with
+.BR EPERM ),
+is mutually exclusive with
+.B OPEN_TREE_CLONE
+(specifying both fails with
+.BR EINVAL ),
+and may be combined with
+.B AT_RECURSIVE
+to recursively clone the mount tree
+(mounts of mount namespace files are not copied over).
+If the target mount is unbindable
+.RB ( MS_UNBINDABLE ),
+or has locked child mounts when
+.B AT_RECURSIVE
+is not specified,
+.BR open_tree (2)
+fails with
+.BR EINVAL .
 .P
 .I req.mnt_fd
 is a file descriptor on a mount.
@@ -461,6 +513,16 @@ doesn't exist.
 Out of memory (i.e., kernel memory).
 .SH STANDARDS
 Linux.
+.SH HISTORY
+Support for
+.B OPEN_TREE_NAMESPACE
+(for obtaining a mount namespace file descriptor via
+.BR open_tree (2))
+and
+.B STATMOUNT_BY_FD
+was added in Linux 7.0.
 .SH SEE ALSO
 .BR listmount (2),
+.BR open_tree (2),
+.BR setns (2),
 .BR statx (2)
