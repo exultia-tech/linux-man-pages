@@ -76,7 +76,7 @@ jobs:
             --sarif-out /tmp/manpages-security.sarif
       - name: Upload SARIF to GitHub Code Scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: /tmp/manpages-security.sarif
           category: nomos-security-scan

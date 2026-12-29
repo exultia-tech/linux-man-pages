@@ -44,7 +44,7 @@ jobs:
           make -C /tmp/linux-v7.4 ARCH=x86 INSTALL_HDR_PATH=/tmp/uapi-v7.4 headers_install
           rm -rf /tmp/linux-v7.4
       - name: Initialize CodeQL (c-cpp)
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: c-cpp
           build-mode: manual
@@ -69,7 +69,7 @@ jobs:
           echo "Compiled ${COUNT} in-repo C files for CodeQL tracing"
           test "${COUNT}" -ge 30
       - name: Perform CodeQL Analysis (c-cpp)
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: /language:c-cpp
 
@@ -84,11 +84,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Initialize CodeQL (${{ matrix.language }})
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
           build-mode: none
       - name: Perform CodeQL Analysis (${{ matrix.language }})
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ matrix.language }}
