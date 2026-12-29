@@ -39,6 +39,63 @@ To be able to use these system calls,
 the running kernel must support Landlock and
 it must be enabled at boot time.
 .\"
+.SS Restricting a thread
+Enforcing a ruleset with
+.BR landlock_restrict_self (2)
+requires the calling thread to either hold
+.B CAP_SYS_ADMIN
+in its user namespace,
+run with the
+.I no_new_privs
+attribute enabled (see
+.BR prctl (2)
+.BR PR_SET_NO_NEW_PRIVS ),
+or specify the
+.B LANDLOCK_RESTRICT_SELF_NO_NEW_PRIVS
+flag (defined in
+.IR <linux/landlock.h> ).
+.TP
+.BR LANDLOCK_RESTRICT_SELF_NO_NEW_PRIVS "  (since Landlock ABI version 11)"
+Set the
+.I no_new_privs
+attribute of the calling thread only once enforcement of the ruleset
+has succeeded:
+.I no_new_privs
+is set if and only if
+.BR landlock_restrict_self (2)
+succeeds.
+This removes the need for a prior
+.BR prctl (2)
+.B PR_SET_NO_NEW_PRIVS
+call (or
+.B CAP_SYS_ADMIN
+in the calling thread's user namespace),
+skipping the related
+.B EPERM
+check,
+and guarantees that a failed enforcement
+(for example,
+.BR EINVAL ,
+.BR EBADF ,
+.BR EBADFD ,
+or
+.BR E2BIG )
+leaves
+.I no_new_privs
+unchanged.
+.IP
+Unlike
+.BR LANDLOCK_RESTRICT_SELF_LOG_SUBDOMAINS_OFF ,
+this flag always requires a valid ruleset file descriptor
+(passing \-1 fails with
+.BR EBADF ,
+and passing a non-ruleset file descriptor fails with
+.BR EBADFD ).
+When combined with
+.BR LANDLOCK_RESTRICT_SELF_TSYNC ,
+.I no_new_privs
+is set on the sibling threads as well.
+.\"
 .SS Landlock rules
 A Landlock rule describes an action on an object
 which the process intends to perform.
@@ -842,6 +899,20 @@ close(ruleset_fd);
 .EE
 .in
 .P
+Since Linux 7.3 (Landlock ABI version 11),
+the preceding
+.BR prctl (2)
+.B PR_SET_NO_NEW_PRIVS
+call can be omitted by passing
+.B LANDLOCK_RESTRICT_SELF_NO_NEW_PRIVS
+in the
+.I flags
+argument of
+.BR landlock_restrict_self (2),
+which sets
+.I no_new_privs
+only if enforcement succeeds.
+.P
 If the
 .BR landlock_restrict_self (2)
 system call succeeds, the current thread is now restricted and
@@ -854,6 +925,10 @@ merge of their parent one (if any) with the new ruleset.
 Full working code can be found in
 .UR https:\://git.kernel.org/\:pub/\:scm/\:linux/\:kernel/\:git/\:stable/\:linux.git/\:tree/\:samples/\:landlock/\:sandboxer.c
 .UE
+.SH HISTORY
+.TP
+.B LANDLOCK_RESTRICT_SELF_NO_NEW_PRIVS
+Linux 7.3 (Landlock ABI version 11).
 .SH SEE ALSO
 .BR landlock_create_ruleset (2),
 .BR landlock_add_rule (2),
