@@ -39,7 +39,7 @@ Standard C library
 .nf
 /* For the prototype of the raw clone() system call, see VERSIONS.  */
 .P
-.BR "#include <linux/sched.h>" "    /* Definition of " "struct clone_args" " */"
+.BR "#include <linux/sched.h>" "    /* Definition of " "struct clone_args" " and " CLONE_* " constants */"
 .BR "#include <sched.h>" "          /* Definition of " CLONE_* " constants */"
 .BR "#include <sys/syscall.h>" "    /* Definition of " SYS_* " constants */"
 .B #include <unistd.h>
@@ -95,6 +95,76 @@ system call.
 .P
 In the remainder of this page, the terminology "the clone call" is used
 when noting details that apply to all of these interfaces.
+.\"
+.SS Auto-reaping children (CLONE_AUTOREAP)
+.TP
+.BR CLONE_AUTOREAP " (since Linux 7.1)"
+This
+.BR clone3 ()-only
+flag (defined in
+.IR <linux/sched.h> )
+causes the child process to be automatically reaped on exit
+without ever becoming a zombie.
+Unlike setting
+.B SA_NOCLDWAIT
+or
+.B SIG_IGN
+for
+.B SIGCHLD
+(which applies to all children of a parent),
+.B CLONE_AUTOREAP
+is a per-process property stored on the child process,
+allowing callers to selectively auto-reap specific children
+while still waiting on others via
+.BR wait (2).
+.IP
+Because the auto-reap property is stored on the child,
+it survives reparenting:
+if the original parent exits and the child is reparented
+to a subreaper or
+.BR init (1),
+the child still auto-reaps when it terminates.
+The property is not inherited by the auto-reaped child's own children;
+each child that should auto-reap must be explicitly created with
+.BR CLONE_AUTOREAP .
+.IP
+No exit signal is delivered to the parent when the child exits,
+and
+.I cl_args\->exit_signal
+must be 0.
+.B CLONE_AUTOREAP
+can be combined with
+.B CLONE_PIDFD
+to allow the parent to monitor the child's exit via
+.BR poll (2)
+and retrieve exit status information via
+.BR PIDFD_GET_INFO .
+Without
+.BR CLONE_PIDFD ,
+it provides a fire-and-forget pattern in which no zombie is left behind.
+While the child is being traced via
+.BR ptrace (2),
+auto-reaping is deferred until the tracer detaches.
+.IP
+.BR clone3 ()
+fails with
+.B EINVAL
+if
+.B CLONE_AUTOREAP
+is combined with
+.B CLONE_THREAD
+or
+.BR CLONE_PARENT ,
+or if
+.I cl_args\->exit_signal
+is nonzero.
+In addition,
+a process created with
+.B CLONE_AUTOREAP
+cannot create a child with
+.BR CLONE_PARENT ;
+doing so fails with
+.BR EINVAL .
 .\"
 .SS The clone() wrapper function
 When the child process is created with the
@@ -1824,7 +1894,7 @@ so we should include it for portability.
 #include <sys/utsname.h>
 #include <sys/wait.h>
 #include <unistd.h>
-.P
+\&
 static int              /* Start function for cloned child */
 childFunc(void *arg)
 {
@@ -1849,9 +1919,9 @@ childFunc(void *arg)
 \&
     return 0;           /* Child terminates now */
 }
-.P
+\&
 #define STACK_SIZE (1024 * 1024)    /* Stack size for cloned child */
-.P
+\&
 int
 main(int argc, char *argv[])
 {
