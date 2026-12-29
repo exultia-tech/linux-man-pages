@@ -4,7 +4,7 @@
   "source": "linux_uapi",
   "category": "mount",
   "priority": "P1",
-  "target_path": "man/man2/statmount.2",
+  "target_path": "man/man2/open_tree.2",
   "is_new_page": false,
   "introduced_commit": "9b8a0ba68246a61d903ce62c35c303b1501df28b",
   "introduced_version": "Linux 7.0",
@@ -70,6 +70,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": null,
     "test_c_sha256": "423bcf8468620e7ffe4e2bf9add0327a0f7d14fd299b07706f9ea1e1165bf4d8",
-    "man_sha256": "36b1486a943bc9f89686d2f15b18756e1bd7c6a373bb5f2cb6d669306d3be9ec"
+    "man_sha256": "47d771d1a3ccee7ce32ecd970886d1d72340c6ad82d16c11ea6fb8a38f1ec025"
   }
 }

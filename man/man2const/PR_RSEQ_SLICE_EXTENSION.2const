@@ -1,0 +1,87 @@
+.\" Copyright, the authors of the Linux man-pages project
+.\"
+.\" SPDX-License-Identifier: Linux-man-pages-copyleft
+.\"
+.TH PR_RSEQ_SLICE_EXTENSION 2const (date) "Linux man-pages (unreleased)"
+.SH NAME
+PR_RSEQ_SLICE_EXTENSION
+\-
+get or set rseq time slice extension enablement
+.SH LIBRARY
+Standard C library
+.RI ( libc ,\~ \-lc )
+.SH SYNOPSIS
+.nf
+.BR "#include <linux/prctl.h>" "  /* Definition of " PR_* " constants */"
+.B #include <sys/prctl.h>
+.P
+.BI "int prctl(PR_RSEQ_SLICE_EXTENSION, unsigned long " op ,
+.BI "          unsigned long " flags ", 0L, 0L);"
+.fi
+.SH DESCRIPTION
+Get or set whether the calling thread may request
+restartable sequence (rseq) time slice extensions.
+.P
+The
+.I op
+argument specifies the operation:
+.TP
+.B PR_RSEQ_SLICE_EXTENSION_GET
+Return whether time slice extensions are enabled for the calling thread.
+.I flags
+must be 0.
+On success,
+returns
+.B PR_RSEQ_SLICE_EXT_ENABLE
+if enabled, or 0 otherwise.
+.TP
+.B PR_RSEQ_SLICE_EXTENSION_SET
+Enable or disable time slice extensions for the calling thread.
+.I flags
+must be either 0 (disable) or
+.B PR_RSEQ_SLICE_EXT_ENABLE
+(enable).
+The calling thread must have a v2
+.B rseq
+area registered;
+if no rseq area is registered,
+the call fails with
+.BR ENXIO .
+.SH RETURN VALUE
+On success,
+.B PR_RSEQ_SLICE_EXTENSION_GET
+returns 0 or
+.BR PR_RSEQ_SLICE_EXT_ENABLE ,
+and
+.B PR_RSEQ_SLICE_EXTENSION_SET
+returns 0.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EINVAL
+.I op
+is invalid,
+.I flags
+contains unknown bits (or is nonzero for
+.BR PR_RSEQ_SLICE_EXTENSION_GET ),
+or
+.I arg4
+or
+.I arg5
+is nonzero.
+.TP
+.B ENXIO
+No rseq pointer is registered for the calling thread during
+.BR PR_RSEQ_SLICE_EXTENSION_SET .
+.TP
+.B EOPNOTSUPP
+Time slice extensions are disabled or the registered rseq ABI is not v2.
+.SH STANDARDS
+Linux.
+.SH HISTORY
+Linux 7.0.
+.SH SEE ALSO
+.MR prctl 2 ,
+.MR rseq_slice_yield 2

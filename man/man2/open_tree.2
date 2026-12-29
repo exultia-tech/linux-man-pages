@@ -281,6 +281,38 @@ the calling process must have the
 .B \%CAP_SYS_ADMIN
 capability.
 .TP
+.BR \%OPEN_TREE_NAMESPACE " (since Linux 7.0)"
+Clone the indicated mount tree
+(similar to
+.BR \%OPEN_TREE_CLONE )
+and mount it on top of a copy of the real rootfs
+in a newly created mount namespace
+owned by the caller's current user namespace,
+returning a file descriptor referring to that new mount namespace.
+The returned mount namespace file descriptor can be passed in
+.I req.mnt_ns_fd
+of
+.MR statmount 2 ,
+queried with the
+.B \%NS_GET_MNTNS_ID
+.MR ioctl 2
+operation,
+or entered with
+.MR setns 2 .
+Requires
+.B \%CAP_SYS_ADMIN
+in the caller's current user namespace
+(otherwise fails with
+.BR EPERM ),
+is mutually exclusive with
+.B \%OPEN_TREE_CLONE
+(specifying both fails with
+.BR EINVAL ),
+and may be combined with
+.B \%AT_RECURSIVE
+to recursively clone the mount tree
+(mounts of mount namespace files are not copied over).
+.TP
 .B \%AT_RECURSIVE
 Create a recursive bind-mount of the path
 (akin to

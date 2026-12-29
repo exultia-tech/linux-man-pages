@@ -4,14 +4,14 @@
   "source": "glibc_symbol",
   "category": "glibc",
   "priority": "P1",
-  "target_path": "man/man3/mseal.3",
+  "target_path": "man/man2/mseal.2",
   "is_new_page": true,
   "introduced_commit": null,
   "introduced_version": "glibc 2.43",
   "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
-  "summary": "Add man/man3/mseal.3 documenting glibc 2.43's mseal() wrapper and verify its sealing, idempotency, EPERM enforcement, and EINVAL/ENOMEM error handling via runtime dlsym resolution against glibc 2.44.",
+  "summary": "Add man/man2/mseal.2 (with man/man3/mseal.3 .so alias) documenting Linux 6.10 / glibc 2.43 mseal() and verify sealing, idempotency, EPERM, EINVAL, and ENOMEM.",
   "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
   "gates": [
     {
@@ -74,6 +74,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": "glibc-2.44",
     "test_c_sha256": "3e4a97ad0bf910a94ce7b4eb96e22768c3ce8727ce36d1ac5d430fbe9a5b74c5",
-    "man_sha256": "44764dc32067bdc8ef9731ac6ea47b6ae46285d3387e30938c2dce53d13a185d"
+    "man_sha256": "f5d501c1a8f94d7015c98b66f6509e778374552a07a16b9763013f13fb750626"
   }
 }

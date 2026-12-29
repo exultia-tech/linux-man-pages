@@ -216,6 +216,31 @@ A PID file descriptor can be used as the argument of
 .BR process_madvise (2)
 in order to provide advice on the memory usage patterns of the process
 referred to by the file descriptor.
+.IP \[bu]
+The
+.B PIDFD_GET_INFO
+.MR ioctl 2
+operation queries metadata about the target task in
+.IR "struct pidfd_info"
+(defined in
+.IR <linux/pidfd.h> ).
+Passing a NULL
+.I arg
+pointer fails with
+.BR EINVAL ;
+an invalid user pointer with a non-NULL address fails with
+.BR EFAULT .
+Since Linux 6.19,
+the
+.B PIDFD_INFO_COREDUMP_SIGNAL
+flag (paired with the
+.I coredump_signal
+field of
+.IR "struct pidfd_info" )
+exposes the signal that caused a coredump before the process is reaped
+and is returned whenever
+.B PIDFD_INFO_COREDUMP
+is requested on a coredumped task.
 .P
 The
 .BR pidfd_open ()

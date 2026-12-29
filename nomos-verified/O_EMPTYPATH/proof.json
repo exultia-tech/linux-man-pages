@@ -4,7 +4,7 @@
   "source": "linux_uapi",
   "category": "fcntl",
   "priority": "P1",
-  "target_path": "man/man2/fcntl.2",
+  "target_path": "man/man2/open.2",
   "is_new_page": false,
   "introduced_commit": "31cf44efa6df72a524b40adefb80539f3a4e13ba",
   "introduced_version": "Linux 7.2",
@@ -70,6 +70,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": null,
     "test_c_sha256": "9b26f740ecaa4d809c89f55bbc3b1e69fdc84fd842496b4aefd36dde7f2ef0c6",
-    "man_sha256": "c66c70c6e1b948f91e36bf95581aef7e1755e719b87bfc0f742598162214ab60"
+    "man_sha256": "14ff79d0cc74bb13b2c6be8161a6ef03d74c442f27955295eae2a0ae5c6ef6ad"
   }
 }

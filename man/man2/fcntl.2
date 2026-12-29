@@ -122,70 +122,13 @@ indicating that the kernel does not recognize this value.
 .TQ
 .BR F_CREATED_QUERY (2const)
 .SS Open flags
-The
+Open flags such as
+.B O_EMPTYPATH
+(since Linux 7.2)
+are defined in
 .I <fcntl.h>
-header (and the Linux UAPI header
-.IR <asm-generic/fcntl.h> )
-also defines file open flags used with
-.BR openat (2)
-and
-.BR openat2 (2).
-.TP
-.BR O_EMPTYPATH " (since Linux 7.2)"
-Allow the pathname argument of
-.BR openat (2)
-or
-.BR openat2 (2)
-to be an empty string (""),
-so that path resolution operates directly on the file referred to by
-the directory file descriptor argument.
-This enables obtaining an operable file descriptor from an
-.B O_PATH
-file descriptor without reopening it through
-.IR /proc/ pid /fd/ nr ,
-removing the dependency on a mounted
-.BR proc (5)
-filesystem.
-.IP
-.B O_EMPTYPATH
-is permitted in combination with
-.B O_PATH
-(alongside
-.BR O_DIRECTORY ,
-.BR O_NOFOLLOW ,
-and
-.BR O_CLOEXEC ).
-Without
-.BR O_EMPTYPATH ,
-passing an empty pathname to
-.BR openat (2)
-or
-.BR openat2 (2)
-fails with
-.BR ENOENT .
-On kernels that do not support
-.BR O_EMPTYPATH ,
-passing it to
-.BR openat2 (2)
-fails with
-.BR EINVAL .
-.IP
-Note that because
-.B O_EMPTYPATH
-allows reopening an
-.B O_PATH
-file descriptor directly,
-preventing
-.BR proc (5)
-from being mounted
-(for example, inside a container without
-.I /proc
-mounted and with
-.B CAP_SYS_ADMIN
-dropped)
-can no longer be relied upon to prevent
-.B O_PATH
-file descriptors from being reopened read-write.
+and documented in
+.MR open 2 .
 .SH RETURN VALUE
 For a successful call, the return value depends on the operation.
 .P

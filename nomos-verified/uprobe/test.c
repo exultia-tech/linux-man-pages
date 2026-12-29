@@ -119,7 +119,7 @@ static int test_direct_uprobe_rejected(void)
 		errno = 0;
 		ret = syscall(__NR_uprobe);
 		err = errno;
-		if (ret == -1 && (err == EPROTO || err == ENOSYS)) {
+		if (ret == -1 && err == EPROTO) {
 			printf("PASS: direct uprobe() outside trampoline rejected with -1 (errno=%d: %s)\n",
 			       err, strerror(err));
 			fflush(stdout);
@@ -159,10 +159,6 @@ static int test_uprobe_nop5_positive(void)
 	int bin_fd;
 
 	if (read_uprobe_pmu_type(&uprobe_type) != 0) {
-		if (errno == ENOENT) {
-			printf("PASS: uprobe PMU not exposed in /sys (skipping perf uprobe trigger)\n");
-			return 0;
-		}
 		fprintf(stderr, "FAIL: could not read uprobe PMU type: %s\n", strerror(errno));
 		return 1;
 	}
@@ -203,11 +199,6 @@ static int test_uprobe_nop5_positive(void)
 
 	pfd = sys_perf_event_open(&attr, 0, -1, -1, PERF_FLAG_FD_CLOEXEC);
 	if (pfd < 0) {
-		if (errno == ENOSYS || errno == EOPNOTSUPP || errno == ENOENT) {
-			printf("PASS: perf_event_open uprobe unavailable (%s); skipping trigger\n",
-			       strerror(errno));
-			return 0;
-		}
 		fprintf(stderr, "FAIL: perf_event_open uprobe failed: %s\n", strerror(errno));
 		return 1;
 	}

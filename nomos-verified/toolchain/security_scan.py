@@ -26,6 +26,11 @@ GLIBC_NEW_SYMS_RE = re.compile(
 UNSAFE_ROFF_RE = re.compile(
     r"^[.']\s*(?:sy|pso|pi|open|opena|write|writec|writem|cf|trf)\b"
 )
+WS_AFTER_DOT_RE = re.compile(
+    r"^\.\s+(?:I|B|IR|RI|BR|RB|IB|BI|TH|SH|SS|TP|TQ|IP|P|PP|LP|UR|UE|RS|RE|EX|EE|MT|ME|SY|YS|MR|SM|SB)\b"
+)
+SKIP_MSG_RE = re.compile(r"\b(?:skip(?:ping|ped)?|unavailable)\b", re.IGNORECASE)
+ENOSYS_RET0_RE = re.compile(r"ENOSYS[^\n;]{0,120}(?:return\s+0|_exit\s*\(\s*0\s*\))", re.IGNORECASE)
 SCRIPT_TAG_RE = re.compile(r"<script\b", re.IGNORECASE)
 EX_START_RE = re.compile(r"^\.EX\s*$")
 EX_END_RE = re.compile(r"^\.EE\s*$")
@@ -292,6 +297,21 @@ def scan_verified_dir(
                     _finding("proof-gates-incomplete", "error", rel_proof, 1, f"Expected 6 passing gates, got {len(gates)}")
                 )
 
+            test_fp = proof_path.parent / "test.c"
+            if test_fp.is_file():
+                t_lines = test_fp.read_text(encoding="utf-8", errors="replace").splitlines()
+                for t_idx, t_ln in enumerate(t_lines, 1):
+                    if SKIP_MSG_RE.search(t_ln) and ("printf" in t_ln or "puts" in t_ln):
+                        win = "\n".join(t_lines[t_idx - 1 : t_idx + 5])
+                        if re.search(r"\b(?:return\s+0|_exit\s*\(\s*0\s*\))", win):
+                            findings.append(
+                                _finding("test-silent-skip", "error", _rel(test_fp, root), t_idx, f"Silent skip-to-pass in test.c: {t_ln.strip()[:120]}")
+                            )
+                    if ENOSYS_RET0_RE.search(t_ln):
+                        findings.append(
+                            _finding("test-enosys-bypass", "error", _rel(test_fp, root), t_idx, f"ENOSYS return-0 bypass in test.c: {t_ln.strip()[:120]}")
+                        )
+
             tc = proof.get("toolchain")
             if not isinstance(tc, dict) or not tc.get("cc_version"):
                 findings.append(
@@ -350,6 +370,18 @@ def scan_verified_dir(
                         findings.append(_finding("mandoc-lint", "error", rel_man, 1, s))
 
             man_txt = man_fp.read_text(encoding="utf-8", errors="replace")
+            m_lines = man_txt.splitlines()
+            blank_lns = [i + 1 for i, ln in enumerate(m_lines) if ln == ""]
+            if blank_lns:
+                findings.append(_finding("roff-blank-line", "error", rel_man, blank_lns[0], f"Upstream lint-man-blank: blank lines at {blank_lns[:10]}"))
+            ws_lns = [i + 1 for i, ln in enumerate(m_lines) if WS_AFTER_DOT_RE.match(ln)]
+            if ws_lns:
+                findings.append(_finding("roff-ws-after-dot", "error", rel_man, ws_lns[0], f"Upstream lint-man-ws: whitespace after dot at {ws_lns[:10]}"))
+            first_ln = m_lines[0] if m_lines else ""
+            has_ts = any(ln.strip() == ".TS" for ln in m_lines)
+            has_tbl_hdr = first_ln.endswith('\\" t')
+            if has_ts != has_tbl_hdr:
+                findings.append(_finding("roff-tbl-header", "error", rel_man, 1, "Upstream lint-man-tbl: mismatch between '\\\" t' header and .TS table"))
             for ex_idx, (ex_line, code) in enumerate(extract_c_examples(man_txt)):
                 checked_examples += 1
                 ex_file = td_path / f"{man_fp.stem}_ex{ex_idx}.c"

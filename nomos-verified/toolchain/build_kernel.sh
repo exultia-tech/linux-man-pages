@@ -75,10 +75,24 @@ make -C "${LINUX_SRC}" O="${KBUILD}" defconfig kvm_guest.config
     -e TMPFS_POSIX_ACL \
     -e TMPFS_XATTR \
     -e FS_VERITY \
+    -e UNIX98_PTYS \
+    -e DEVPTS_FS \
+    -e TRACING \
+    -e BTRFS_FS \
+    -e XFS_FS \
+    -e FUSE_FS \
     -d DEBUG_INFO \
     -d DEBUG_INFO_BTF \
     -d DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT \
     -d MODULES
+
+if [[ "${NOMOS_KASAN:-0}" == "1" ]]; then
+    "${LINUX_SRC}/scripts/config" --file "${KBUILD}/.config" \
+        -e KASAN \
+        -e UBSAN \
+        -e PROVE_LOCKING \
+        -e DEBUG_ATOMIC_SLEEP
+fi
 
 make -C "${LINUX_SRC}" O="${KBUILD}" olddefconfig
 

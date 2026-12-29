@@ -596,6 +596,62 @@ For a discussion of the effect of
 in conjunction with mandatory file locks and with file leases, see
 .BR fcntl (2).
 .TP
+.BR O_EMPTYPATH " (since Linux 7.2)"
+Allow the pathname argument of
+.MR openat 2
+or
+.MR openat2 2
+to be an empty string (""),
+so that path resolution operates directly on the file referred to by
+the directory file descriptor argument.
+This enables obtaining an operable file descriptor from an
+.B O_PATH
+file descriptor without reopening it through
+.IR /proc/ pid /fd/ nr ,
+removing the dependency on a mounted
+.MR proc 5
+filesystem.
+.IP
+.B O_EMPTYPATH
+is permitted in combination with
+.B O_PATH
+(alongside
+.BR O_DIRECTORY ,
+.BR O_NOFOLLOW ,
+and
+.BR O_CLOEXEC ).
+Without
+.BR O_EMPTYPATH ,
+passing an empty pathname to
+.MR openat 2
+or
+.MR openat2 2
+fails with
+.BR ENOENT .
+On kernels that do not support
+.BR O_EMPTYPATH ,
+passing it to
+.MR openat2 2
+fails with
+.BR EINVAL .
+.IP
+Note that because
+.B O_EMPTYPATH
+allows reopening an
+.B O_PATH
+file descriptor directly,
+preventing
+.MR proc 5
+from being mounted
+(for example, inside a container without
+.I /proc
+mounted and with
+.B CAP_SYS_ADMIN
+dropped)
+can no longer be relied upon to prevent
+.B O_PATH
+file descriptors from being reopened read-write.
+.TP
 .BR O_PATH " (since Linux 2.6.39)"
 .\" commit 1abf0c718f15a56a0a435588d1b104c7a37dc9bd
 .\" commit 326be7b484843988afe57566b627fb7a70beac56
@@ -1177,6 +1233,14 @@ in this situation
 must be returned.)
 .TP
 .B ENOENT
+For
+.MR openat 2
+and
+.MR openat2 2 ,
+an empty pathname was specified without
+.BR O_EMPTYPATH .
+.TP
+.B ENOENT
 .B O_CREAT
 is not set and the named file does not exist.
 .TP
@@ -1449,7 +1513,13 @@ Linux.
 .TQ
 .B O_TMPFILE
 Linux.
+.TP
+.B O_EMPTYPATH
+Linux.
 .SH HISTORY
+.TP
+.B O_EMPTYPATH
+Linux 7.2.
 .TP
 .BR open ()
 .TQ

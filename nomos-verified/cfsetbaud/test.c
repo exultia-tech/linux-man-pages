@@ -172,8 +172,9 @@ int main(void)
             close(pts);
         close(ptm);
     } else {
-        printf("INFO: posix_openpt unavailable (%s); skipped PTY round-trip\n",
-               strerror(errno));
+        fprintf(stderr, "FAIL: posix_openpt failed (%s); devpts is required\n",
+                strerror(errno));
+        return 1;
     }
 
     printf("PASS: all cfsetbaud tests passed\n");

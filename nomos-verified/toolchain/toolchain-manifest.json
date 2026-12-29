@@ -7,8 +7,8 @@
     },
     "vm/build_kernel.sh": {
       "path": "vm/build_kernel.sh",
-      "sha256": "b29413ea3c85262d3f70b63f90279a7fdc2024d24a9424ecc151083409d3081c",
-      "size_bytes": 2500
+      "sha256": "56b3a576659114a09f9018066e10ef1017226017b666b9494fcfd6fad526906e",
+      "size_bytes": 2812
     },
     "vm/ci-glibc-2.44-compat.h": {
       "path": "vm/ci-glibc-2.44-compat.h",
@@ -42,8 +42,8 @@
     },
     "vm/init_harness.c": {
       "path": "vm/init_harness.c",
-      "sha256": "c378de948eec256c8cc5ba4f0b7d70ad98917c95ee03ee09d29a6640f0044dc6",
-      "size_bytes": 3701
+      "sha256": "d1a4aa47550e37e092d043d79b97ebab5b456f9c4b7cd9eee47641a650f88ef3",
+      "size_bytes": 6209
     },
     "vm/kernels/bzImage-v6.12": {
       "path": "vm/kernels/bzImage-v6.12",
