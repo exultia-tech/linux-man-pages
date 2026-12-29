@@ -1,0 +1,264 @@
+.\" Copyright, the authors of the Linux man-pages project
+.\"
+.\" SPDX-License-Identifier: Linux-man-pages-copyleft
+.\"
+.TH setxattrat 2 (date) "Linux man-pages (unreleased)"
+.SH NAME
+setxattrat \- set an extended attribute value
+.SH LIBRARY
+Standard C library
+.RI ( libc ,\~ \-lc )
+.SH SYNOPSIS
+.nf
+.BR "#include <fcntl.h>" "          /* Definition of " AT_* " constants */"
+.BR "#include <linux/xattr.h>" "    /* Definition of " "struct xattr_args" " and"
+.BR "" "                             " XATTR_* " constants */"
+.BR "#include <sys/syscall.h>" "    /* Definition of " SYS_* " constants */"
+.B #include <unistd.h>
+.fi
+.P
+.BI "int syscall(SYS_setxattrat, int " dirfd ", const char *" pathname ,
+.BI "            unsigned int " at_flags ", const char *" name ,
+.BI "            const struct xattr_args *" args ", size_t " size );
+.P
+.IR Note :
+glibc provides no wrapper for
+.BR setxattrat (),
+necessitating the use of
+.BR syscall (2).
+.SH DESCRIPTION
+The
+.BR setxattrat ()
+system call sets the value of the extended attribute identified by
+.I name
+and associated with a file.
+It provides the functionality of
+.BR setxattr (2),
+.BR lsetxattr (2),
+and
+.BR fsetxattr (2)
+with the ability to resolve relative pathnames against a directory file descriptor
+or operate directly on an open file descriptor.
+.P
+If the pathname given in
+.I pathname
+is relative,
+then it is interpreted relative to the directory referred to by the
+file descriptor
+.I dirfd
+(rather than relative to the current working directory of
+the calling process,
+as is done by
+.BR setxattr (2)
+for a relative pathname).
+.P
+If
+.I pathname
+is relative and
+.I dirfd
+is the special value
+.BR AT_FDCWD ,
+then
+.I pathname
+is interpreted relative to the current working directory of the
+calling process (like
+.BR setxattr (2)).
+.P
+If
+.I pathname
+is absolute,
+then
+.I dirfd
+is ignored.
+.P
+The
+.I at_flags
+argument is a bit mask containing zero or more of the following flags:
+.TP
+.B AT_EMPTY_PATH
+If
+.I pathname
+is an empty string or NULL,
+operate on the file referred to by
+.I dirfd
+(which must refer to an open file descriptor not opened with
+.BR O_PATH ).
+.TP
+.B AT_SYMLINK_NOFOLLOW
+If
+.I pathname
+is a symbolic link,
+do not dereference it;
+instead operate on the symbolic link itself
+(like
+.BR lsetxattr (2)).
+.P
+The extended attribute value,
+its size,
+and operation flags are passed via the
+.I args
+structure,
+whose size in bytes is specified in
+.I size
+(normally
+.IR "sizeof(struct xattr_args)" ):
+.P
+.in +4n
+.EX
+struct xattr_args {
+    __aligned_u64 value;
+    __u32         size;
+    __u32         flags;
+};
+.EE
+.in
+.P
+The fields of
+.I struct xattr_args
+are as follows:
+.TP
+.I value
+A user-space pointer
+(cast to
+.IR __aligned_u64 )
+to the buffer containing the value of the extended attribute.
+.TP
+.I size
+The size in bytes of the buffer pointed to by
+.IR value .
+.TP
+.I flags
+Either 0,
+or one of the following flags:
+.RS
+.TP
+.B XATTR_CREATE
+Perform a pure create,
+which fails with
+.B EEXIST
+if the named attribute already exists.
+.TP
+.B XATTR_REPLACE
+Perform a pure replace,
+which fails with
+.B ENODATA
+if the named attribute does not already exist.
+.RE
+.IP
+By default (when
+.I args\->flags
+is 0),
+the extended attribute will be created if it does not exist,
+or the value will be replaced if the attribute already exists.
+.SH RETURN VALUE
+On success,
+.BR setxattrat ()
+returns 0.
+On error,
+\-1 is returned and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+The same errors that occur for
+.BR setxattr (2)
+and
+.BR openat (2)
+can also occur for
+.BR setxattrat ().
+The following additional or specific errors can occur:
+.TP
+.B E2BIG
+.I size
+is larger than the kernel's
+.I struct xattr_args
+and trailing bytes are nonzero,
+or the size of the attribute value exceeds the filesystem limit.
+.TP
+.B EBADF
+.I pathname
+is relative but
+.I dirfd
+is neither
+.B AT_FDCWD
+nor a valid file descriptor;
+or
+.B AT_EMPTY_PATH
+was specified with an empty or NULL
+.I pathname
+and
+.I dirfd
+is not a valid file descriptor
+(or was opened with
+.BR O_PATH ).
+.TP
+.B EEXIST
+.B XATTR_CREATE
+was specified in
+.IR args\->flags ,
+and the named attribute already exists.
+.TP
+.B EFAULT
+.IR pathname ,
+.IR name ,
+.IR args ,
+or
+.I args\->value
+points outside the caller's accessible address space.
+.TP
+.B EINVAL
+An invalid flag was specified in
+.I at_flags
+or
+.IR args\->flags ,
+.I size
+is smaller than the minimum supported size of
+.IR "struct xattr_args" ,
+or
+.I name
+is invalid.
+.TP
+.B ENODATA
+.B XATTR_REPLACE
+was specified in
+.IR args\->flags ,
+and the named attribute does not exist.
+.TP
+.B ENOENT
+A component of
+.I pathname
+does not exist,
+or
+.I pathname
+is an empty string and
+.B AT_EMPTY_PATH
+was not specified.
+.TP
+.B ENOTDIR
+.I pathname
+is relative and
+.I dirfd
+is a file descriptor referring to a file other than a directory.
+.TP
+.B ENOTSUP
+Extended attributes are not supported by the filesystem,
+or are disabled.
+.TP
+.B EPERM
+The file is marked immutable or append-only,
+or the caller lacks permission to set the attribute
+(for example,
+setting a
+.I user.*
+attribute on a symbolic link).
+.SH STANDARDS
+Linux.
+.SH HISTORY
+Linux 6.13.
+.SH SEE ALSO
+.BR getxattr (2),
+.BR listxattr (2),
+.BR openat (2),
+.BR removexattr (2),
+.BR setxattr (2),
+.BR syscall (2),
+.BR xattr (7)

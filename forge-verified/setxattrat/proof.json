@@ -1,0 +1,55 @@
+{
+  "item_id": 7,
+  "symbol": "setxattrat",
+  "source": "linux_syscall",
+  "category": "syscall",
+  "priority": "P0",
+  "target_path": "man/man2/setxattrat.2",
+  "is_new_page": true,
+  "introduced_commit": "6140be90ec70c39fa844741ca3cc807dd0866394",
+  "introduced_version": "Linux 6.13",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Add man/man2/setxattrat.2 documenting the Linux 6.13 setxattrat(2) syscall and struct xattr_args, with a C test verifying XATTR_CREATE/XATTR_REPLACE, AT_EMPTY_PATH with empty/NULL pathnames on regular fds, EBADF on O_PATH fds, AT_SYMLINK_NOFOLLOW, and EINVAL/ENOENT/ENODATA/EEXIST error cases.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 25,
+      "summary": "groff + mandoc + structure clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 20,
+      "summary": "Verified 1 symbol(s) against 4 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2937,
+      "summary": "Verified 6140be90ec70 -> Linux 6.13"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 180,
+      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 1462,
+      "summary": "PASS in 7.4.0 (1462 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 6,
+      "summary": "Checked 6 constant(s), 9 errno ref(s), 0 embedded example(s)"
+    }
+  ],
+  "qemu_output": "PASS: setxattrat XATTR_CREATE via dirfd + relative path\nPASS: setxattrat XATTR_CREATE on existing attribute returns EEXIST\nPASS: setxattrat XATTR_REPLACE updates existing attribute\nPASS: setxattrat XATTR_REPLACE on missing attribute returns ENODATA\nPASS: setxattrat AT_EMPTY_PATH empty string on regular fd\nPASS: setxattrat AT_EMPTY_PATH NULL pathname on regular fd\nPASS: setxattrat AT_EMPTY_PATH on O_PATH fd returns EBADF\nPASS: setxattrat symlink dereference and AT_SYMLINK_NOFOLLOW EPERM\nPASS: setxattrat invalid at_flags returns EINVAL\nPASS: setxattrat undersized args struct returns EINVAL\nPASS: setxattrat empty pathname without AT_EMPTY_PATH returns ENOENT"
+}
