@@ -42,7 +42,7 @@ jobs:
             --repo-slug "${REPO_SLUG}"
           tar -czf /tmp/wiki-catalog-preview.tar.gz -C /tmp/wiki-gen .
       - name: Upload Wiki catalog preview artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wiki-catalog-preview
           path: /tmp/wiki-catalog-preview.tar.gz
