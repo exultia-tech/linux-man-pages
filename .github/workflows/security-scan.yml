@@ -37,7 +37,7 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends gcc cppcheck shellcheck groff mandoc make rsync
       - name: Cache Linux v7.4 UAPI headers
         id: uapi-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/uapi-v7.4
           key: linux-uapi-v7.4-x86
