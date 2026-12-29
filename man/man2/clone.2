@@ -96,6 +96,31 @@ system call.
 In the remainder of this page, the terminology "the clone call" is used
 when noting details that apply to all of these interfaces.
 .\"
+.SS Setting no_new_privs at clone time (CLONE_NNP)
+.TP
+.BR CLONE_NNP " (since Linux 7.1)"
+This
+.BR clone3 ()-only
+flag (defined in
+.IR <linux/sched.h> )
+sets the
+.I no_new_privs
+attribute on the child process at process creation time.
+This is analogous to calling
+.BR prctl (2)
+with
+.BR PR_SET_NO_NEW_PRIVS ,
+but takes effect immediately when the child is created
+rather than requiring a separate step after the child starts running.
+.IP
+.B CLONE_NNP
+cannot be specified together with
+.BR CLONE_THREAD ;
+attempting to do so causes
+.BR clone3 ()
+to fail with the error
+.BR EINVAL .
+.\"
 .SS Auto-reaping children (CLONE_AUTOREAP)
 .TP
 .BR CLONE_AUTOREAP " (since Linux 7.1)"
@@ -1981,6 +2006,7 @@ main(int argc, char *argv[])
 .BR kcmp (2),
 .BR mmap (2),
 .BR pidfd_open (2),
+.BR prctl (2),
 .BR set_thread_area (2),
 .BR set_tid_address (2),
 .BR setns (2),
