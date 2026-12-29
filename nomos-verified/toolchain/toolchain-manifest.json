@@ -10,6 +10,11 @@
       "sha256": "56b3a576659114a09f9018066e10ef1017226017b666b9494fcfd6fad526906e",
       "size_bytes": 2812
     },
+    "vm/build_musl.sh": {
+      "path": "vm/build_musl.sh",
+      "sha256": "c8ac20f38e2fbf4a04d86551ff3412add199023ac2a4ce07d1254eaf2f1f0126",
+      "size_bytes": 1457
+    },
     "vm/ci-glibc-2.44-compat.h": {
       "path": "vm/ci-glibc-2.44-compat.h",
       "sha256": "adffdb2dd3996453fb9f793b8814e5caf0d4c6e0e0e1eb61b82798fae85fd9ba",
@@ -59,6 +64,11 @@
       "path": "vm/kernels/bzImage-v7.4",
       "sha256": "06ccda2efd23b6e9a4df13066dab6daeb030a3bce57437191f7d5b62688046b7",
       "size_bytes": 15623680
+    },
+    "vm/musl-sysroot/1.2.6/lib/libc.a": {
+      "path": "vm/musl-sysroot/1.2.6/lib/libc.a",
+      "sha256": "c9fec8b16716f16a11c2e757edbc0cfd1ee5bbd132141f68d2f960781662627d",
+      "size_bytes": 2553430
     }
   },
   "cc": "gcc",

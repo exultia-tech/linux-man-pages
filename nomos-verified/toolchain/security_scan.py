@@ -186,12 +186,14 @@ def scan_cppcheck(c_files: list[Path], root: Path) -> list[dict[str, Any]]:
         return []
     cmd = [
         "cppcheck",
+        "--quiet",
         "--enable=warning,performance,portability",
         "--error-exitcode=1",
         "--inline-suppr",
         "--suppress=missingIncludeSystem",
         "--suppress=unusedFunction",
         "--suppress=checkersReport",
+        "--suppress=normalCheckLevelMaxBranches",
         "--template={file}:{line}:{severity}:{id}:{message}",
         *[str(p) for p in c_files],
     ]
@@ -206,7 +208,11 @@ def scan_cppcheck(c_files: list[Path], root: Path) -> list[dict[str, Any]]:
             fp, ln_s, sev, cid, msg = parts
             level = "error" if sev in ("error", "warning", "portability") else "warning"
             findings.append(_finding(f"cppcheck/{cid}", level, _rel(Path(fp), root), int(ln_s), msg))
-        elif raw_ln.strip() and not raw_ln.startswith("Checking "):
+        elif (
+            raw_ln.strip()
+            and not raw_ln.startswith("Checking ")
+            and not re.match(r"^\d+/\d+\s+files checked\b", raw_ln)
+        ):
             findings.append(_finding("cppcheck", "error", ".", 1, raw_ln.strip()[:300]))
     return findings
 

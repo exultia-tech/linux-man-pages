@@ -1,0 +1,275 @@
+{
+  "ran_at": "2026-12-29T22:12:12Z",
+  "musl_version": "1.2.6",
+  "kernel": "bzImage-v7.4",
+  "total": 26,
+  "passed": 20,
+  "divergences": 6,
+  "counts": {
+    "MUSL_HEADER_CONFLICT": 1,
+    "MUSL_MISSING_DECL": 5,
+    "PASS": 20
+  },
+  "results": [
+    {
+      "symbol": "CLONE_AUTOREAP",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.1",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1379,
+      "summary": "PASS in 7.4.0 (1379 ms, rc=0)"
+    },
+    {
+      "symbol": "CLONE_NNP",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.1",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1372,
+      "summary": "PASS in 7.4.0 (1372 ms, rc=0)"
+    },
+    {
+      "symbol": "CLONE_PIDFD_AUTOKILL",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.1",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1547,
+      "summary": "PASS in 7.4.0 (1547 ms, rc=0)"
+    },
+    {
+      "symbol": "CLOSE_RANGE_CLOEXEC_ONLY",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.4",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1336,
+      "summary": "PASS in 7.4.0 (1336 ms, rc=0)"
+    },
+    {
+      "symbol": "CLOSE_RANGE_EXCEPT",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.4",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1320,
+      "summary": "PASS in 7.4.0 (1320 ms, rc=0)"
+    },
+    {
+      "symbol": "LANDLOCK_RESTRICT_SELF_NO_NEW_PRIVS",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.3",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1324,
+      "summary": "PASS in 7.4.0 (1324 ms, rc=0)"
+    },
+    {
+      "symbol": "LANDLOCK_RULE_CAPABILITY",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.4",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1476,
+      "summary": "PASS in 7.4.0 (1476 ms, rc=0)"
+    },
+    {
+      "symbol": "LANDLOCK_RULE_NAMESPACE",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.4",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1282,
+      "summary": "PASS in 7.4.0 (1282 ms, rc=0)"
+    },
+    {
+      "symbol": "NS_GET_ID",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 6.18",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1307,
+      "summary": "PASS in 7.4.0 (1307 ms, rc=0)"
+    },
+    {
+      "symbol": "OPEN_TREE_NAMESPACE",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.0",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1293,
+      "summary": "PASS in 7.4.0 (1293 ms, rc=0)"
+    },
+    {
+      "symbol": "O_EMPTYPATH",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.2",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1282,
+      "summary": "PASS in 7.4.0 (1282 ms, rc=0)"
+    },
+    {
+      "symbol": "PIDFD_INFO_COREDUMP_SIGNAL",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 6.19",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1238,
+      "summary": "PASS in 7.4.0 (1238 ms, rc=0)"
+    },
+    {
+      "symbol": "PR_RSEQ_SLICE_EXTENSION",
+      "source": "linux_uapi",
+      "introduced_version": "Linux 7.0",
+      "status": "MUSL_HEADER_CONFLICT",
+      "compile_passed": false,
+      "vm_passed": false,
+      "summary": "In file included from /mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/PR_RSEQ_SLICE_EXTENSION/test.c:10:",
+      "details": "In file included from /mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/PR_RSEQ_SLICE_EXTENSION/test.c:10:\n/mnt/nvme_1tb/D_Data/nomos/vm/musl-sysroot/1.2.6/include/sys/prctl.h:88:8: error: redefinition of \u2018struct prctl_mm_map\u2019\n   88 | struct prctl_mm_map {\n      |        ^~~~~~~~~~~~\nIn file included from /mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/PR_RSEQ_SLICE_EXTENSION/test.c:3:\n/mnt/nvme_1tb/D_Data/nomos/vm/uapi-headers/v7.4/include/linux/prctl.h:134:8: note: originally defined her"
+    },
+    {
+      "symbol": "cfsetbaud",
+      "source": "glibc_symbol",
+      "introduced_version": "glibc 2.42",
+      "status": "MUSL_MISSING_DECL",
+      "compile_passed": false,
+      "vm_passed": false,
+      "summary": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/cfsetbaud/test.c:4:10: fatal error: gnu/libc-version.h: No such file or directory",
+      "details": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/cfsetbaud/test.c:4:10: fatal error: gnu/libc-version.h: No such file or directory\n    4 | #include <gnu/libc-version.h>\n      |          ^~~~~~~~~~~~~~~~~~~~\ncompilation terminated."
+    },
+    {
+      "symbol": "fchroot",
+      "source": "linux_syscall",
+      "introduced_version": "Linux 7.3",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1266,
+      "summary": "PASS in 7.4.0 (1266 ms, rc=0)"
+    },
+    {
+      "symbol": "free_aligned_sized",
+      "source": "glibc_symbol",
+      "introduced_version": "glibc 2.43",
+      "status": "MUSL_MISSING_DECL",
+      "compile_passed": false,
+      "vm_passed": false,
+      "summary": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/free_aligned_sized/test.c:4:10: fatal error: gnu/libc-version.h: No such file or directory",
+      "details": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/free_aligned_sized/test.c:4:10: fatal error: gnu/libc-version.h: No such file or directory\n    4 | #include <gnu/libc-version.h>\n      |          ^~~~~~~~~~~~~~~~~~~~\ncompilation terminated."
+    },
+    {
+      "symbol": "free_sized",
+      "source": "glibc_symbol",
+      "introduced_version": "glibc 2.43",
+      "status": "MUSL_MISSING_DECL",
+      "compile_passed": false,
+      "vm_passed": false,
+      "summary": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/free_sized/test.c:6:10: fatal error: gnu/libc-version.h: No such file or directory",
+      "details": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/free_sized/test.c:6:10: fatal error: gnu/libc-version.h: No such file or directory\n    6 | #include <gnu/libc-version.h>\n      |          ^~~~~~~~~~~~~~~~~~~~\ncompilation terminated."
+    },
+    {
+      "symbol": "getxattrat",
+      "source": "linux_syscall",
+      "introduced_version": "Linux 6.13",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1314,
+      "summary": "PASS in 7.4.0 (1314 ms, rc=0)"
+    },
+    {
+      "symbol": "listns",
+      "source": "linux_syscall",
+      "introduced_version": "Linux 6.19",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1289,
+      "summary": "PASS in 7.4.0 (1289 ms, rc=0)"
+    },
+    {
+      "symbol": "listxattrat",
+      "source": "linux_syscall",
+      "introduced_version": "Linux 6.13",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1292,
+      "summary": "PASS in 7.4.0 (1292 ms, rc=0)"
+    },
+    {
+      "symbol": "memalignment",
+      "source": "glibc_symbol",
+      "introduced_version": "glibc 2.43",
+      "status": "MUSL_MISSING_DECL",
+      "compile_passed": false,
+      "vm_passed": false,
+      "summary": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/memalignment/test.c:4:10: fatal error: gnu/libc-version.h: No such file or directory",
+      "details": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/memalignment/test.c:4:10: fatal error: gnu/libc-version.h: No such file or directory\n    4 | #include <gnu/libc-version.h>\n      |          ^~~~~~~~~~~~~~~~~~~~\ncompilation terminated."
+    },
+    {
+      "symbol": "mseal",
+      "source": "glibc_symbol",
+      "introduced_version": "glibc 2.43",
+      "status": "MUSL_MISSING_DECL",
+      "compile_passed": false,
+      "vm_passed": false,
+      "summary": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/mseal/test.c:4:10: fatal error: gnu/libc-version.h: No such file or directory",
+      "details": "/mnt/nvme_1tb/D_Data/linux-man-pages/nomos-verified/mseal/test.c:4:10: fatal error: gnu/libc-version.h: No such file or directory\n    4 | #include <gnu/libc-version.h>\n      |          ^~~~~~~~~~~~~~~~~~~~\ncompilation terminated."
+    },
+    {
+      "symbol": "removexattrat",
+      "source": "linux_syscall",
+      "introduced_version": "Linux 6.13",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1266,
+      "summary": "PASS in 7.4.0 (1266 ms, rc=0)"
+    },
+    {
+      "symbol": "rseq_slice_yield",
+      "source": "linux_syscall",
+      "introduced_version": "Linux 7.0",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1295,
+      "summary": "PASS in 7.4.0 (1295 ms, rc=0)"
+    },
+    {
+      "symbol": "setxattrat",
+      "source": "linux_syscall",
+      "introduced_version": "Linux 6.13",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1240,
+      "summary": "PASS in 7.4.0 (1240 ms, rc=0)"
+    },
+    {
+      "symbol": "uprobe",
+      "source": "linux_syscall",
+      "introduced_version": "Linux 6.18",
+      "status": "PASS",
+      "compile_passed": true,
+      "vm_passed": true,
+      "duration_ms": 1317,
+      "summary": "PASS in 7.4.0 (1317 ms, rc=0)"
+    }
+  ]
+}

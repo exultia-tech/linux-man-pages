@@ -1,0 +1,825 @@
+{
+  "ran_at": "2026-12-29T22:11:39Z",
+  "offline": false,
+  "next_kernel_preview": {
+    "stable_ref": "v7.4",
+    "preview_ref": "refs/remotes/origin/master",
+    "preview_kind": "merge_window",
+    "preview_label": "v7.5-next",
+    "preview_sha": "ec4bfec84a86",
+    "commit_count": 22203,
+    "discovered_count": 36,
+    "by_source": {
+      "linux_uapi": 36
+    },
+    "items": [
+      {
+        "source": "linux_uapi",
+        "category": "bpf",
+        "symbol": "BPF_UHMUL",
+        "target_man_page": "man/man2/bpf.2",
+        "priority": "P2",
+        "introduced_commit": "f09c72811afa19f71993f74adf85c8c215d73f26",
+        "commit_subject": "bpf: Add UHMUL and SHMUL instructions"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "bpf",
+        "symbol": "BPF_SHMUL",
+        "target_man_page": "man/man2/bpf.2",
+        "priority": "P2",
+        "introduced_commit": "f09c72811afa19f71993f74adf85c8c215d73f26",
+        "commit_subject": "bpf: Add UHMUL and SHMUL instructions"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "fs",
+        "symbol": "FILE_DEDUPE_RANGE_REPORT_PROGRESS",
+        "target_man_page": "man/man2/open.2",
+        "priority": "P1",
+        "introduced_commit": "cffe56e6a818f2b2d50fc8564b6398f8308ae9e8",
+        "commit_subject": "vfs: add FILE_DEDUPE_RANGE_REPORT_PROGRESS flag to FIDEDUPERANGE"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "stat",
+        "symbol": "STATX_ATTR_MULTIGRAIN_TIMESTAMP",
+        "target_man_page": "man/man2/statx.2",
+        "priority": "P1",
+        "introduced_commit": "6f635ec3f6eb5ff548d5359984bb1a4d06372360",
+        "commit_subject": "statx: add STATX_ATTR_MULTIGRAIN_TIMESTAMP"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "pidfd",
+        "symbol": "PIDFD_GET_EXE",
+        "target_man_page": "man/man2/pidfd_open.2",
+        "priority": "P1",
+        "introduced_commit": "a9deb044d54315498f3fbde1e14cd53eb7658722",
+        "commit_subject": "pidfd: Add task path ioctls"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "pidfd",
+        "symbol": "PIDFD_GET_CWD",
+        "target_man_page": "man/man2/pidfd_open.2",
+        "priority": "P1",
+        "introduced_commit": "a9deb044d54315498f3fbde1e14cd53eb7658722",
+        "commit_subject": "pidfd: Add task path ioctls"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "pidfd",
+        "symbol": "PIDFD_GET_ROOT",
+        "target_man_page": "man/man2/pidfd_open.2",
+        "priority": "P1",
+        "introduced_commit": "a9deb044d54315498f3fbde1e14cd53eb7658722",
+        "commit_subject": "pidfd: Add task path ioctls"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "vfio",
+        "symbol": "VFIO_DEVICE_FEATURE_ZPCI_FMB_ENABLE",
+        "target_man_page": "man/man2/ioctl.2",
+        "priority": "P2",
+        "introduced_commit": "93f65ac46921b0c2eb6261b940debd4ec8596d7b",
+        "commit_subject": "vfio-pci/zdev: Add VFIO FMB device features"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "vfio",
+        "symbol": "VFIO_DEVICE_FEATURE_ZPCI_FMB_READ",
+        "target_man_page": "man/man2/ioctl.2",
+        "priority": "P2",
+        "introduced_commit": "93f65ac46921b0c2eb6261b940debd4ec8596d7b",
+        "commit_subject": "vfio-pci/zdev: Add VFIO FMB device features"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "net",
+        "symbol": "IPPROTO_QUIC",
+        "target_man_page": "man/man7/ip.7",
+        "priority": "P2",
+        "introduced_commit": "9c70f91796fe175ff597a1811aec934a4be8ccf1",
+        "commit_subject": "net: define IPPROTO_QUIC and SOL_QUIC constants"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "kvm",
+        "symbol": "KVM_IOEVENTFD_FLAG_POST_WRITE",
+        "target_man_page": "man/man2/ioctl_kvm.2",
+        "priority": "P2",
+        "introduced_commit": "c1962eaba76cee1f87cbbb791dcea22668177729",
+        "commit_subject": "KVM: Add support for posting writes to userspace on ioeventfd writes"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "kvm",
+        "symbol": "KVM_CAP_IOEVENTFD_POST_WRITE",
+        "target_man_page": "man/man2/ioctl_kvm.2",
+        "priority": "P2",
+        "introduced_commit": "c1962eaba76cee1f87cbbb791dcea22668177729",
+        "commit_subject": "KVM: Add support for posting writes to userspace on ioeventfd writes"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "pidfd",
+        "symbol": "PIDFD_GETFD_NO_SHARED_FILES",
+        "target_man_page": "man/man2/pidfd_open.2",
+        "priority": "P1",
+        "introduced_commit": "53185181cd592ed20b709f61d8bc3296e302d011",
+        "commit_subject": "pidfd: add PIDFD_GETFD_NO_SHARED_FILES to pidfd_getfd()"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_NEWTIME",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_FS",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_FILES",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_NEWNS",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_SYSVSEM",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_NEWCGROUP",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_NEWUTS",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_NEWIPC",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_NEWUSER",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_NEWPID",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "sched",
+        "symbol": "UNSHARE_NEWNET",
+        "target_man_page": "man/man2/clone.2",
+        "priority": "P1",
+        "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
+        "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "fs",
+        "symbol": "BTRFS_LOGICAL_INO_ARGS_COMMIT_ROOT",
+        "target_man_page": "man/man2/ioctl_btrfs.2",
+        "priority": "P2",
+        "introduced_commit": "bbb399964b7158fbc3e80827672dea1c110ba930",
+        "commit_subject": "btrfs: add LOGICAL_INO_V2 flag for avoiding the tree modification log"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "input",
+        "symbol": "ABS_TWIST",
+        "target_man_page": "man/man4/input.4",
+        "priority": "P2",
+        "introduced_commit": "fa6de66d1c3309f15bb289d7bd6dc129f3827eaa",
+        "commit_subject": "Input: add ABS_TWIST event code"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "io_uring",
+        "symbol": "IORING_WAITID_MULTISHOT",
+        "target_man_page": "man/man7/io_uring.7",
+        "priority": "P2",
+        "introduced_commit": "b07f7d8440c77021a6632af22273d00658243f89",
+        "commit_subject": "io_uring/waitid: add multishot support"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "io_uring",
+        "symbol": "IORING_WAITID_CQE32",
+        "target_man_page": "man/man7/io_uring.7",
+        "priority": "P2",
+        "introduced_commit": "b07f7d8440c77021a6632af22273d00658243f89",
+        "commit_subject": "io_uring/waitid: add multishot support"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "io_uring",
+        "symbol": "IORING_WAITID_RUSAGE",
+        "target_man_page": "man/man7/io_uring.7",
+        "priority": "P2",
+        "introduced_commit": "a0a09fcc933359a84432da8942066ea827636cf1",
+        "commit_subject": "io_uring/waitid: add IORING_WAITID_RUSAGE"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "io_uring",
+        "symbol": "IORING_OP_COPY_FILE_RANGE",
+        "target_man_page": "man/man7/io_uring.7",
+        "priority": "P2",
+        "introduced_commit": "00ec376dcd6550794a92abf7fa47191cc6390f1d",
+        "commit_subject": "io_uring: add support for copy_file_range"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "fs",
+        "symbol": "KALLSYMS_QUERY_BY_NAME",
+        "target_man_page": "man/man2/open.2",
+        "priority": "P1",
+        "introduced_commit": "0b2ba454ba35fa00cd4c254718ab99947614167c",
+        "commit_subject": "kallsyms: Add KALLSYMS_QUERY_BY_NAME ioctl to /proc/kallsyms"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "fs",
+        "symbol": "KALLSYMS_QUERY_NAME_PREFIX",
+        "target_man_page": "man/man2/open.2",
+        "priority": "P1",
+        "introduced_commit": "0b2ba454ba35fa00cd4c254718ab99947614167c",
+        "commit_subject": "kallsyms: Add KALLSYMS_QUERY_BY_NAME ioctl to /proc/kallsyms"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "fs",
+        "symbol": "KALLSYMS_QUERY_BY_ADDR",
+        "target_man_page": "man/man2/open.2",
+        "priority": "P1",
+        "introduced_commit": "39cfbe8428b68df896b50fb8c6e0a4c973c785a1",
+        "commit_subject": "kallsyms: Add KALLSYMS_QUERY_BY_ADDR ioctl to /proc/kallsyms"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "fs",
+        "symbol": "FUSE_OPEN_ATOMIC",
+        "target_man_page": "man/man4/fuse.4",
+        "priority": "P2",
+        "introduced_commit": "65bea5d5c378aa1b8e34e03a226086f8ad015e63",
+        "commit_subject": "fuse: add FUSE_OPEN_ATOMIC"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "fs",
+        "symbol": "FUSE_OPEN_ATOMIC_OPENED",
+        "target_man_page": "man/man4/fuse.4",
+        "priority": "P2",
+        "introduced_commit": "65bea5d5c378aa1b8e34e03a226086f8ad015e63",
+        "commit_subject": "fuse: add FUSE_OPEN_ATOMIC"
+      },
+      {
+        "source": "linux_uapi",
+        "category": "fs",
+        "symbol": "FUSE_OPEN_ATOMIC_CREATED",
+        "target_man_page": "man/man4/fuse.4",
+        "priority": "P2",
+        "introduced_commit": "65bea5d5c378aa1b8e34e03a226086f8ad015e63",
+        "commit_subject": "fuse: add FUSE_OPEN_ATOMIC"
+      }
+    ]
+  },
+  "debian": {
+    "ok": true,
+    "project": "debian/manpages",
+    "default_branch": "debian/latest",
+    "last_activity_at": "2026-12-21T22:54:02.588Z",
+    "patches": [
+      "0001-fclose.3.patch",
+      "0002-getpwent.3.patch",
+      "0003-getpwnam.3.patch",
+      "0004-nl_langinfo.3.patch",
+      "0005-console_codes.4.patch",
+      "0006-dir_colors.5.patch",
+      "0007-motd.5.patch",
+      "0008-nsswitch.conf.5.patch",
+      "0009-resolv.conf.5.patch",
+      "0010-tzfile.5.patch",
+      "0013-rtnetlink.7.patch",
+      "0014-set-proper-installation-path.patch",
+      "0016-set-fhs-mansections.patch"
+    ],
+    "exclusions": [
+      "man1/diffman-git.1",
+      "man1/git-bisect-rebase.1",
+      "man1/grepc.1",
+      "man1/grepc_c.1",
+      "man1/mansect.1",
+      "man1/mansectf.1",
+      "man1/pdfman.1",
+      "man1/sortman.1",
+      "man1/time.1",
+      "man2/intro.2",
+      "man3/crypt.3",
+      "man3/crypt_r.3",
+      "man3/intro.3",
+      "man4/fd.4",
+      "man4/sk98lin.4",
+      "man5/ftpusers.5",
+      "man5/nscd.conf.5",
+      "man5/passwd.5",
+      "man8/nscd.8"
+    ]
+  },
+  "fedora": {
+    "ok": true,
+    "project": "rpms/man-pages",
+    "date_modified": "1772544776",
+    "patches": [
+      "man-pages-3.42-close.patch",
+      "additional-man-pages.patch",
+      "man-pages-add-copyright-notices.patch"
+    ],
+    "exclusions": [
+      "man1/diffman-git.1",
+      "man1/grepc.1",
+      "man1/grepc_c.1",
+      "man1/mansect.1",
+      "man1/mansectf.1",
+      "man1/pdfman.1",
+      "man1/sortman.1",
+      "man2/pciconfig_iobase.2",
+      "man2/pciconfig_read.2",
+      "man2/pciconfig_write.2",
+      "man3/btree.3",
+      "man3/crypt.3",
+      "man3/crypt_r.3",
+      "man3/db.3",
+      "man3/dbopen.3",
+      "man3/hash.3",
+      "man3/mpool.3",
+      "man3/recno.3",
+      "man7/boot.7",
+      "man7/man.7"
+    ]
+  },
+  "packaging_conflicts": {
+    "debian_exclusion_count": 19,
+    "fedora_exclusion_count": 20,
+    "verified_collisions": [],
+    "collision_count": 0
+  },
+  "bug_trackers": {
+    "kernel_bugzilla": {
+      "ok": true,
+      "count": 25,
+      "bugs": [
+        {
+          "id": 39652,
+          "status": "NEW",
+          "summary": "connect (2) under IPv6 has an incomplete list of returnable error numbers",
+          "last_change_time": "2020-08-03T19:54:30Z",
+          "man_refs": []
+        },
+        {
+          "id": 43249,
+          "status": "NEW",
+          "summary": "connect(2) changes INADDR_ANY meaning for UDP sockets",
+          "last_change_time": "2012-05-14T22:28:33Z",
+          "man_refs": [
+            "connect(2)"
+          ]
+        },
+        {
+          "id": 61511,
+          "status": "NEW",
+          "summary": "scanf man page is incomplete re out-of-range integer conversions",
+          "last_change_time": "2015-10-04T21:09:00Z",
+          "man_refs": []
+        },
+        {
+          "id": 67511,
+          "status": "NEW",
+          "summary": "tcp(7) does not include information about the TCP_MD5SIG socket option",
+          "last_change_time": "2013-12-22T15:03:12Z",
+          "man_refs": [
+            "tcp(7)"
+          ]
+        },
+        {
+          "id": 76851,
+          "status": "NEW",
+          "summary": "inotify_rm_watch(2) unspecified behavior",
+          "last_change_time": "2014-05-30T12:34:02Z",
+          "man_refs": [
+            "inotify_rm_watch(2)"
+          ]
+        },
+        {
+          "id": 79751,
+          "status": "NEW",
+          "summary": "snprintf and EOVERFLOW",
+          "last_change_time": "2014-07-09T19:40:02Z",
+          "man_refs": []
+        },
+        {
+          "id": 97511,
+          "status": "NEW",
+          "summary": "Document vm.overcommit_memory=2 interaction with mmap/mprotect/madvise",
+          "last_change_time": "2015-04-29T15:15:29Z",
+          "man_refs": []
+        },
+        {
+          "id": 104561,
+          "status": "NEW",
+          "summary": "Autobind in unix domain sockets always requires call to bind",
+          "last_change_time": "2015-09-15T07:45:12Z",
+          "man_refs": []
+        },
+        {
+          "id": 115721,
+          "status": "NEW",
+          "summary": "rtnetlink(7) / RTM_GETROUTE specifies incorrect structure",
+          "last_change_time": "2016-04-01T22:11:38Z",
+          "man_refs": [
+            "rtnetlink(7)"
+          ]
+        },
+        {
+          "id": 119351,
+          "status": "NEW",
+          "summary": "misleading information about buffer size limits in tcp(7)",
+          "last_change_time": "2016-05-31T17:55:26Z",
+          "man_refs": [
+            "tcp(7)"
+          ]
+        },
+        {
+          "id": 121211,
+          "status": "NEW",
+          "summary": "Please provide conventions for documenting subcommands in man-pages(7)",
+          "last_change_time": "2016-07-07T18:26:01Z",
+          "man_refs": [
+            "man-pages(7)"
+          ]
+        },
+        {
+          "id": 178241,
+          "status": "NEW",
+          "summary": "tcp.7 says SIOCOUTQ counts unsent bytes, but in actually counts unacknowledged bytes",
+          "last_change_time": "2016-10-18T14:20:27Z",
+          "man_refs": []
+        },
+        {
+          "id": 188121,
+          "status": "NEW",
+          "summary": "printf(3): was everything processed and written completely?",
+          "last_change_time": "2016-11-18T20:43:39Z",
+          "man_refs": [
+            "printf(3)"
+          ]
+        },
+        {
+          "id": 194593,
+          "status": "NEW",
+          "summary": "time unit wrong in Documentation/filesystems/proc.txt  desc  /proc/[pid]/stat",
+          "last_change_time": "2019-01-26T08:18:53Z",
+          "man_refs": []
+        },
+        {
+          "id": 194757,
+          "status": "NEW",
+          "summary": "fsync man page should mention that EIO and ENOSPC are cleared",
+          "last_change_time": "2020-08-30T05:43:29Z",
+          "man_refs": []
+        },
+        {
+          "id": 194881,
+          "status": "NEW",
+          "summary": "sendfile man page wrong regarding output file position w/ 2.6.33",
+          "last_change_time": "2017-03-14T14:38:49Z",
+          "man_refs": []
+        },
+        {
+          "id": 197891,
+          "status": "NEW",
+          "summary": "/proc/sys/fscache is not listed in the relevant documentation",
+          "last_change_time": "2018-11-05T10:13:05Z",
+          "man_refs": []
+        },
+        {
+          "id": 197905,
+          "status": "NEW",
+          "summary": "sigaction: SI_SIGIO is used again in starting from kernel 4.14",
+          "last_change_time": "2017-11-17T16:37:51Z",
+          "man_refs": []
+        },
+        {
+          "id": 198289,
+          "status": "NEW",
+          "summary": "Extend section for /proc/meminfo in proc(5)",
+          "last_change_time": "2017-12-27T16:50:51Z",
+          "man_refs": [
+            "proc(5)"
+          ]
+        },
+        {
+          "id": 198323,
+          "status": "NEW",
+          "summary": "Incorrect code in bpfc man page for filtering netlink messages",
+          "last_change_time": "2019-02-11T12:59:39Z",
+          "man_refs": []
+        },
+        {
+          "id": 198553,
+          "status": "NEW",
+          "summary": "nl_langinfo() and strftime() now supports alternative month names",
+          "last_change_time": "2018-02-02T19:18:35Z",
+          "man_refs": []
+        },
+        {
+          "id": 198693,
+          "status": "NEW",
+          "summary": "POSIX man pages use \u2212 instead of - for flags",
+          "last_change_time": "2019-10-18T14:41:41Z",
+          "man_refs": []
+        },
+        {
+          "id": 199001,
+          "status": "NEW",
+          "summary": "fopen(3) glibc extensions of mode, must be at end",
+          "last_change_time": "2018-03-05T04:45:49Z",
+          "man_refs": [
+            "fopen(3)"
+          ]
+        },
+        {
+          "id": 199131,
+          "status": "NEW",
+          "summary": "epoll(7) claims read never returns early",
+          "last_change_time": "2020-04-23T10:53:38Z",
+          "man_refs": [
+            "epoll(7)"
+          ]
+        },
+        {
+          "id": 199213,
+          "status": "NEW",
+          "summary": "wait4(2): Explain what is rusage set to",
+          "last_change_time": "2018-04-01T02:33:37Z",
+          "man_refs": [
+            "wait4(2)"
+          ]
+        }
+      ]
+    },
+    "redhat_bugzilla": {
+      "ok": true,
+      "count": 1,
+      "bugs": [
+        {
+          "id": 2603692,
+          "status": "NEW",
+          "summary": "man-pages-6.21 is available",
+          "last_change_time": "2026-12-20T01:02:39Z",
+          "man_refs": []
+        }
+      ]
+    },
+    "debian_bts": {
+      "ok": true,
+      "count": 25,
+      "bugs": [
+        {
+          "id": 651005,
+          "summary": "/usr/share/man/man3/pthread_cond_wait.3.gz: pthread_cond_wait documentation incorrect, does not allow for spurious wakeups",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=651005"
+        },
+        {
+          "id": 1009193,
+          "summary": "manpages-dev: wrong _POSIX_C_SOURCE value in unlocked_stdio(3), flockfile(3)",
+          "man_refs": [
+            "flockfile(3)",
+            "unlocked_stdio(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1009193"
+        },
+        {
+          "id": 1073300,
+          "summary": "execveat: please explain another reason to return ENOENT",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1073300"
+        },
+        {
+          "id": 232996,
+          "summary": "packet(7): wrong information about \"sending a packet using sendto\"",
+          "man_refs": [
+            "packet(7)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=232996"
+        },
+        {
+          "id": 588484,
+          "summary": "regex(7): incorrect semantics for backslash + ordinary character",
+          "man_refs": [
+            "regex(7)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=588484"
+        },
+        {
+          "id": 609991,
+          "summary": "regexec(3): silent about pmatch[0] and fails to refer to manpages-posix-dev",
+          "man_refs": [
+            "regexec(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=609991"
+        },
+        {
+          "id": 803731,
+          "summary": "tcp(7): tcp_ecn details out of date",
+          "man_refs": [
+            "tcp(7)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=803731"
+        },
+        {
+          "id": 806446,
+          "summary": "resolv.conf(5): single-request-reopen description misleading",
+          "man_refs": [
+            "resolv.conf(5)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=806446"
+        },
+        {
+          "id": 845172,
+          "summary": "manpages-dev: no function protypes in example from mbstowcs(3)",
+          "man_refs": [
+            "mbstowcs(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=845172"
+        },
+        {
+          "id": 846368,
+          "summary": "ipv6: binding to a link-local ipv6 address without sin6_scope_id return EINVAL",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=846368"
+        },
+        {
+          "id": 933000,
+          "summary": "resolv.conf(5): refers to MAXNS in <resolv.h>, but it's in res_state.h now",
+          "man_refs": [
+            "resolv.conf(5)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=933000"
+        },
+        {
+          "id": 935781,
+          "summary": "manpages: nsswitch.conf should document automount option",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=935781"
+        },
+        {
+          "id": 944388,
+          "summary": "tzfile(5): missing field charcnt in description of fields after the header",
+          "man_refs": [
+            "tzfile(5)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=944388"
+        },
+        {
+          "id": 976842,
+          "summary": "sem_init(3): misleading documentation of the pshared argument",
+          "man_refs": [
+            "sem_init(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=976842"
+        },
+        {
+          "id": 983731,
+          "summary": "manpages-dev: many pthread manpages missing (and this bug is not about those found in glibc-doc)",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=983731"
+        },
+        {
+          "id": 992377,
+          "summary": "manpages-dev: add_key(2) example program fails to build",
+          "man_refs": [
+            "add_key(2)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=992377"
+        },
+        {
+          "id": 993754,
+          "summary": "manpages-dev: 5.10 fails to upgrade due to conflict with manpages 4.10",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=993754"
+        },
+        {
+          "id": 1010811,
+          "summary": "Typo in resolver.3.po man-page",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1010811"
+        },
+        {
+          "id": 1014536,
+          "summary": "manpages: Hardware capabilities section would need updating to latest glibc",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1014536"
+        },
+        {
+          "id": 1021052,
+          "summary": "manpages: kernel_lockdown(7): Rule about \"unencrypted hibernation\" is unclear",
+          "man_refs": [
+            "kernel_lockdown(7)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1021052"
+        },
+        {
+          "id": 1022844,
+          "summary": "mandirs: man subsection directories are needed for mandoc(1)",
+          "man_refs": [
+            "mandoc(1)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1022844"
+        },
+        {
+          "id": 1023217,
+          "summary": "manpages: Wrongly sorted man pages",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1023217"
+        },
+        {
+          "id": 1034547,
+          "summary": "manpages-dev: *stat might return EOVERFLOW also for time related fields",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1034547"
+        },
+        {
+          "id": 1035465,
+          "summary": "tmpfs.5 refers to removed kernel option CONFIG_TRANSPARENT_HUGE_PAGECACHE",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1035465"
+        },
+        {
+          "id": 1037030,
+          "summary": "posix_spawn_file_actions_init(3) missing?",
+          "man_refs": [
+            "posix_spawn_file_actions_init(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1037030"
+        }
+      ]
+    }
+  }
+}
