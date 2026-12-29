@@ -1,0 +1,55 @@
+{
+  "item_id": 2,
+  "symbol": "getxattrat",
+  "source": "linux_syscall",
+  "category": "syscall",
+  "priority": "P0",
+  "target_path": "man/man2/getxattrat.2",
+  "is_new_page": true,
+  "introduced_commit": "6140be90ec70c39fa844741ca3cc807dd0866394",
+  "introduced_version": "Linux 6.13",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented the getxattrat(2) system call introduced in Linux 6.13 (including struct xattr_args, AT_EMPTY_PATH, and AT_SYMLINK_NOFOLLOW) and verified relative lookups, symlink handling, O_WRONLY AT_EMPTY_PATH reads, O_PATH EBADF, and EINVAL/ERANGE/ENODATA/ENOENT error cases.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 23,
+      "summary": "groff + mandoc + structure clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 18,
+      "summary": "Verified 1 symbol(s) against 4 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2824,
+      "summary": "Verified 6140be90ec70 -> Linux 6.13"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 177,
+      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 1496,
+      "summary": "PASS in 7.4.0 (1496 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 9,
+      "summary": "Checked 7 constant(s), 8 errno ref(s), 0 embedded example(s)"
+    }
+  ],
+  "qemu_output": "PASS: setxattrat succeeded with user.getxattrat_test\nPASS: getxattrat size query returned 22\nPASS: getxattrat relative to dirfd retrieved exact value\nPASS: getxattrat followed symlink and retrieved exact value\nPASS: getxattrat AT_SYMLINK_NOFOLLOW on symlink returned ENODATA\nPASS: getxattrat AT_EMPTY_PATH with empty string on O_WRONLY fd succeeded\nPASS: getxattrat AT_EMPTY_PATH with NULL on O_WRONLY fd succeeded\nPASS: getxattrat AT_EMPTY_PATH on O_PATH fd returned EBADF\nPASS: getxattrat small buffer returned ERANGE\nPASS: getxattrat invalid at_flags returned EINVAL\nPASS: getxattrat nonzero uargs.flags returned EINVAL\nPASS: getxattrat small usize returned EINVAL\nPASS: getxattrat nonexistent attribute returned ENODATA\nPASS: getxattrat nonexistent path returned ENOENT"
+}
