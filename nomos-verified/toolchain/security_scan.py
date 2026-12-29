@@ -146,7 +146,8 @@ def scan_c_file(
                 cmd.append("-D_GNU_SOURCE")
             if use_glibc_inc:
                 gcc_inc, gcc_fix = _gcc_system_inc_dirs()
-                assert glibc_inc is not None
+                if glibc_inc is None:
+                    raise RuntimeError("glibc_inc unexpectedly None")
                 cmd.extend(["-nostdinc", "-isystem", str(glibc_inc), "-isystem", gcc_inc, "-isystem", gcc_fix])
         if uapi_dir is not None and uapi_dir.is_dir():
             cmd.extend(["-isystem", str(uapi_dir)])
