@@ -1,0 +1,55 @@
+{
+  "item_id": 5,
+  "symbol": "removexattrat",
+  "source": "linux_syscall",
+  "category": "syscall",
+  "priority": "P0",
+  "target_path": "man/man2/removexattrat.2",
+  "is_new_page": true,
+  "introduced_commit": "6140be90ec70c39fa844741ca3cc807dd0866394",
+  "introduced_version": "Linux 6.13",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Drafted man/man2/removexattrat.2 documenting the Linux 6.13 removexattrat(2) syscall and added a C verification test covering dirfd-relative removal, AT_FDCWD, AT_EMPTY_PATH with empty string and NULL on a regular file descriptor, AT_SYMLINK_NOFOLLOW, and EBADF/EINVAL/ENODATA/ENOENT/ENOTDIR error paths.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 21,
+      "summary": "groff + mandoc + structure clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 19,
+      "summary": "Verified 1 symbol(s) against 3 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2836,
+      "summary": "Verified 6140be90ec70 -> Linux 6.13"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 197,
+      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 1357,
+      "summary": "PASS in 7.4.0 (1357 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 6,
+      "summary": "Checked 3 constant(s), 5 errno ref(s), 0 embedded example(s)"
+    }
+  ],
+  "qemu_output": "PASS: removexattrat removed user.test_rel via dirfd + relative pathname\nPASS: removexattrat removed user.test_cwd via AT_FDCWD + pathname\nPASS: removexattrat removed user.test_empty via fd + AT_EMPTY_PATH (\"\")\nPASS: removexattrat removed user.test_null via fd + AT_EMPTY_PATH (NULL)\nPASS: removexattrat honored AT_SYMLINK_NOFOLLOW and followed symlink when flags=0\nPASS: removexattrat rejected invalid at_flags with EINVAL\nPASS: removexattrat returned ENODATA for missing attribute\nPASS: removexattrat returned ENOENT for missing file and empty path without AT_EMPTY_PATH\nPASS: removexattrat returned EBADF for invalid dirfd\nPASS: removexattrat returned ENOTDIR for non-directory dirfd"
+}

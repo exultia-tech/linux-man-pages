@@ -1,0 +1,173 @@
+.\" Copyright, the authors of the Linux man-pages project
+.\"
+.\" SPDX-License-Identifier: Linux-man-pages-copyleft
+.\"
+.TH removexattrat 2 (date) "Linux man-pages (unreleased)"
+.SH NAME
+removexattrat \- remove an extended attribute
+.SH LIBRARY
+Standard C library
+.RI ( libc ,\~ \-lc )
+.SH SYNOPSIS
+.nf
+.BR "#define _GNU_SOURCE" "         /* See feature_test_macros(7) */"
+.BR "#include <fcntl.h>" "          /* Definition of " AT_* " constants */"
+.BR "#include <sys/syscall.h>" "    /* Definition of " SYS_* " constants */"
+.B #include <unistd.h>
+.fi
+.P
+.nf
+.BI "int syscall(SYS_removexattrat, int " dirfd ", const char *" pathname ,
+.BI "            unsigned int " at_flags ", const char *" name );
+.fi
+.P
+.IR Note :
+glibc provides no wrapper for
+.BR removexattrat (),
+necessitating the use of
+.BR syscall (2).
+.SH DESCRIPTION
+The
+.BR removexattrat ()
+system call removes the extended attribute identified by
+.I name
+and associated with the file specified by
+.IR dirfd ,
+.IR pathname ,
+and
+.IR at_flags .
+It operates in the same way as
+.BR removexattr (2),
+except for the differences described here.
+.P
+If
+.I pathname
+is relative,
+then it is interpreted relative to the directory referred to by the
+file descriptor
+.I dirfd
+(rather than relative to the current working directory of the calling process,
+as is done by
+.BR removexattr (2)
+for a relative pathname).
+This allows operating on extended attributes relative to a pinned directory
+without race conditions and without needing a
+.I /proc/pid/fd
+path on a mounted
+.BR proc (5)
+filesystem.
+.P
+If
+.I pathname
+is relative and
+.I dirfd
+is the special value
+.BR AT_FDCWD ,
+then
+.I pathname
+is interpreted relative to the current working directory of the calling process
+(like
+.BR removexattr (2)).
+.P
+If
+.I pathname
+is absolute,
+then
+.I dirfd
+is ignored.
+.P
+.I at_flags
+is a bit mask constructed by ORing zero or more of the following flags:
+.TP
+.B AT_EMPTY_PATH
+If
+.I pathname
+is an empty string ("") or NULL,
+operate on the file referred to by
+.I dirfd
+(as with
+.BR fremovexattr (2)).
+.TP
+.B AT_SYMLINK_NOFOLLOW
+If
+.I pathname
+is a symbolic link,
+do not dereference it:
+instead remove the extended attribute from the link itself
+(as with
+.BR lremovexattr (2)).
+.P
+See
+.BR openat (2)
+for an explanation of the need for
+.BR *at ()
+system calls,
+and
+.BR xattr (7)
+for details of extended attributes.
+.SH RETURN VALUE
+On success,
+.BR removexattrat ()
+returns 0.
+On error,
+\-1 is returned,
+and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+The same errors that occur for
+.BR removexattr (2)
+can also occur for
+.BR removexattrat ().
+The following additional errors can occur for
+.BR removexattrat ():
+.TP
+.B EBADF
+.I pathname
+is relative,
+but
+.I dirfd
+is neither
+.B AT_FDCWD
+nor a valid file descriptor;
+or
+.B AT_EMPTY_PATH
+was specified and
+.I dirfd
+is not a valid file descriptor for this operation.
+.TP
+.B EINVAL
+An invalid flag was specified in
+.IR at_flags .
+.TP
+.B ENODATA
+The named attribute does not exist.
+.TP
+.B ENOENT
+A component of
+.I pathname
+does not exist,
+or
+.I pathname
+is an empty string and
+.B AT_EMPTY_PATH
+was not specified in
+.IR at_flags .
+.TP
+.B ENOTDIR
+.I pathname
+is relative and
+.I dirfd
+is a file descriptor referring to a file other than a directory.
+.SH STANDARDS
+Linux.
+.SH HISTORY
+Linux 6.13.
+.SH SEE ALSO
+.BR getxattr (2),
+.BR listxattr (2),
+.BR openat (2),
+.BR removexattr (2),
+.BR setxattr (2),
+.BR syscall (2),
+.BR xattr (7)
