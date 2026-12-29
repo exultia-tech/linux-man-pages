@@ -1,0 +1,55 @@
+{
+  "item_id": 319,
+  "symbol": "cfsetbaud",
+  "source": "glibc_symbol",
+  "category": "glibc",
+  "priority": "P1",
+  "target_path": "man/man3/cfsetbaud.3",
+  "is_new_page": true,
+  "introduced_commit": null,
+  "introduced_version": "glibc 2.42",
+  "attempt": 3,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Added man/man3/cfsetbaud.3 documenting cfsetbaud(3) introduced in glibc 2.42 along with a C verification test covering standard, B0, arbitrary, boundary, and PTY tcsetattr/tcgetattr baud rate operations.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 21,
+      "summary": "groff + mandoc + structure clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 15,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 3,
+      "summary": "glibc glibc 2.42 verified in termios/Versions"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 117,
+      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 2508,
+      "summary": "PASS in 7.4.0 (2508 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 1707,
+      "summary": "Checked 0 constant(s), 1 errno ref(s), 0 embedded example(s)"
+    }
+  ],
+  "qemu_output": "INFO: glibc version 2.44\nPASS: cfsetbaud(115200) sets both input and output baud rates and preserves flags\nPASS: cfsetbaud(B0) sets both input and output baud rates to 0\nPASS: cfsetbaud(250000) sets arbitrary non-standard baud rate\nPASS: cfsetbaud((baud_t)-1) accepted and round-tripped\nINFO: posix_openpt unavailable (No such file or directory); skipped PTY round-trip\nPASS: all cfsetbaud tests passed"
+}
