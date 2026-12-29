@@ -84,6 +84,8 @@ Versions
 	<https://github.com/exultia-tech/linux-man-pages.git>
 
    Online man-pages
+	Automated GitHub Wiki catalog (all current & historical pages):
+             <https://github.com/exultia-tech/linux-man-pages/wiki>
 	Inline preview and direct .deb/.tar.xz downloads:
              <https://obol.exultia.tech/nomos>
 

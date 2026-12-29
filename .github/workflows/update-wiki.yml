@@ -1,0 +1,67 @@
+name: Update Wiki Catalog
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "man/**"
+      - "nomos-verified/**"
+      - "historical-archive/**"
+      - ".github/workflows/update-wiki.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: update-wiki-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-publish-wiki:
+    name: Generate & Publish Wiki Index
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate Wiki catalog pages
+        env:
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          python3 nomos-verified/toolchain/generate_wiki.py \
+            --repo-root . \
+            --out-dir /tmp/wiki-gen \
+            --repo-slug "${REPO_SLUG}"
+      - name: Upload Wiki catalog preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiki-catalog-preview
+          path: /tmp/wiki-gen/*.md
+      - name: Publish to GitHub Wiki git repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          WIKI_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO_SLUG}.wiki.git"
+          if ! GIT_TERMINAL_PROMPT=0 git ls-remote "${WIKI_URL}" >/dev/null 2>&1; then
+            echo "::warning::GitHub Wiki git backend (${REPO_SLUG}.wiki.git) is not initialized yet. Visit https://github.com/${REPO_SLUG}/wiki, click 'Create the first page' -> 'Save page' once, then re-run 'Update Wiki Catalog'."
+            exit 0
+          fi
+          rm -rf /tmp/wiki-repo
+          GIT_TERMINAL_PROMPT=0 git clone "${WIKI_URL}" /tmp/wiki-repo
+          find /tmp/wiki-repo -maxdepth 1 -name '*.md' -delete
+          cp -f /tmp/wiki-gen/*.md /tmp/wiki-repo/
+          git -C /tmp/wiki-repo config user.name "Exultia Nomos Bot"
+          git -C /tmp/wiki-repo config user.email "info@exultia.tech"
+          git -C /tmp/wiki-repo add -A
+          if git -C /tmp/wiki-repo diff --cached --quiet; then
+            echo "Wiki catalog already up to date (no changes)."
+            exit 0
+          fi
+          git -C /tmp/wiki-repo commit -m "wiki: refresh automated man-pages catalog"
+          GIT_TERMINAL_PROMPT=0 git -C /tmp/wiki-repo push origin HEAD

@@ -2,9 +2,11 @@
 
 [![CodeQL](https://github.com/exultia-tech/linux-man-pages/actions/workflows/codeql.yml/badge.svg)](https://github.com/exultia-tech/linux-man-pages/actions/workflows/codeql.yml)
 [![Security Scan](https://github.com/exultia-tech/linux-man-pages/actions/workflows/security-scan.yml/badge.svg)](https://github.com/exultia-tech/linux-man-pages/actions/workflows/security-scan.yml)
+[![Update Wiki](https://github.com/exultia-tech/linux-man-pages/actions/workflows/update-wiki.yml/badge.svg)](https://github.com/exultia-tech/linux-man-pages/actions/workflows/update-wiki.yml)
 
 Public, test-verified continuation of Linux kernel and glibc manual pages maintained by **William S. Strika (`@wstrika`) — Exultia Technologies, PBC** (`info@exultia.tech`).
 
+- **Wiki Catalog (browsable index of all current & historical pages):** https://github.com/exultia-tech/linux-man-pages/wiki
 - **Live Portal (inline previews, chronology, direct `.deb`/`.tar.xz`):** https://obol.exultia.tech/nomos
 - **Organization:** https://exultia.tech
 - **Issues & PRs:** https://github.com/exultia-tech/linux-man-pages/issues
