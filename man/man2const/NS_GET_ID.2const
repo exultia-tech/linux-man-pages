@@ -1,0 +1,92 @@
+.\" Copyright, the authors of the Linux man-pages project
+.\"
+.\" SPDX-License-Identifier: Linux-man-pages-copyleft
+.\"
+.TH NS_GET_ID 2const (date) "Linux man-pages (unreleased)"
+.SH NAME
+NS_GET_ID
+\-
+retrieve the unique identifier of a namespace
+.SH LIBRARY
+Standard C library
+.RI ( libc ,\~ \-lc )
+.SH SYNOPSIS
+.nf
+.BR "#include <linux/nsfs.h>" "  /* Definition of " NS_GET_ID " */"
+.B #include <linux/types.h>
+.B #include <sys/ioctl.h>
+.fi
+.P
+.SY int\~ioctl(
+.BI int\~ fd ,
+.B NS_GET_ID,
+.BI __u64\~* id );
+.YS
+.SH DESCRIPTION
+The
+.B NS_GET_ID
+.BR ioctl (2)
+operation retrieves the 64-bit unique identifier of the namespace
+referred to by the file descriptor
+.I fd
+and stores it in the unsigned 64-bit integer pointed to by
+.IR id .
+.P
+Unlike
+.BR NS_GET_MNTNS_ID ,
+which only supports mount namespaces and fails with
+.B EINVAL
+for other namespace types,
+.B NS_GET_ID
+supports all namespace types.
+.P
+The initial namespaces have fixed identifiers defined by
+.I enum init_ns_id
+in
+.IR <linux/nsfs.h> :
+.BR IPC_NS_INIT_ID ,
+.BR UTS_NS_INIT_ID ,
+.BR USER_NS_INIT_ID ,
+.BR PID_NS_INIT_ID ,
+.BR CGROUP_NS_INIT_ID ,
+.BR TIME_NS_INIT_ID ,
+.BR NET_NS_INIT_ID ,
+and
+.BR MNT_NS_INIT_ID .
+.SH RETURN VALUE
+On success,
+0 is returned.
+On error,
+\-1 is returned,
+and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EBADF
+.I fd
+is not a valid file descriptor.
+.TP
+.B EFAULT
+.I id
+is an invalid address.
+.TP
+.B ENOTTY
+.I fd
+does not refer to a namespace file.
+.SH FILES
+.TP
+.IR /proc/ pid /ns/*
+Namespace files on which
+.B NS_GET_ID
+can be invoked.
+.SH STANDARDS
+Linux.
+.SH HISTORY
+Linux 6.18.
+.SH SEE ALSO
+.BR ioctl (2),
+.BR ioctl_nsfs (2),
+.BR setns (2),
+.BR unshare (2),
+.BR namespaces (7)

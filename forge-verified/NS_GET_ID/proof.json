@@ -1,0 +1,55 @@
+{
+  "item_id": 130,
+  "symbol": "NS_GET_ID",
+  "source": "linux_uapi",
+  "category": "nsfs",
+  "priority": "P1",
+  "target_path": "man/man2const/NS_GET_ID.2const",
+  "is_new_page": true,
+  "introduced_commit": "f861225b9ee9cb2da1c7b2f5f921856cb8ca86bb",
+  "introduced_version": "Linux 6.18",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Added NS_GET_ID.2const documenting the Linux 6.18 generic namespace ID retrieval ioctl and a C verification test covering multi-namespace ID retrieval, unshare uniqueness, NS_GET_MNTNS_ID parity, and EFAULT/ENOTTY/EBADF error paths.",
+  "verified_uname": "Linux 7.4.0 #1 SMP PREEMPT_DYNAMIC Tue Dec 29 11:11:27 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 19,
+      "summary": "groff + mandoc + structure clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 11,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 1653,
+      "summary": "Verified f861225b9ee9 -> Linux 6.18"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 178,
+      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 1418,
+      "summary": "PASS in 7.4.0 (1418 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 6,
+      "summary": "Checked 2 constant(s), 4 errno ref(s), 0 embedded example(s)"
+    }
+  ],
+  "qemu_output": "PASS: mnt NS_GET_ID matches NS_GET_MNTNS_ID (8)\nPASS: mnt NS_GET_ID=8\nPASS: uts NS_GET_ID=2\nPASS: ipc NS_GET_ID=1\nPASS: user NS_GET_ID=3\nPASS: pid NS_GET_ID=4\nPASS: net NS_GET_ID=7\nPASS: cgroup NS_GET_ID=5\nPASS: time NS_GET_ID=6\nPASS: new UTS namespace NS_GET_ID=11 (parent=2)\nPASS: NS_GET_ID with NULL pointer returned EFAULT\nPASS: NS_GET_ID on /dev/null returned ENOTTY\nPASS: NS_GET_ID on invalid fd returned EBADF"
+}
