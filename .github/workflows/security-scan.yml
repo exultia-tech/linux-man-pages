@@ -23,6 +23,9 @@ jobs:
     name: C Tests, Matrix Probes, Man-Pages Lint & Roff SAST
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -71,6 +74,12 @@ jobs:
             --mandoc-ignore share/mk/lint/man/mandoc.ignore.grep \
             --json-out /tmp/manpages-security.json \
             --sarif-out /tmp/manpages-security.sarif
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: /tmp/manpages-security.sarif
+          category: nomos-security-scan
       - name: Run shellcheck on recorded build scripts
         run: shellcheck nomos-verified/toolchain/build_kernel.sh nomos-verified/toolchain/build_glibc.sh
       - name: Upload SARIF & JSON scan artifacts

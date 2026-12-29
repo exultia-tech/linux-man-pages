@@ -2,39 +2,49 @@ Name
        Contributing - instructions for contributing to the project
 
 Synopsis
-       Mailing list, patches, lint & check, style guide, bug reports,
-       and more.
+       GitHub Issues, Pull Requests, automated 6-gate verification,
+       security policy, and style guide.
 
 Description
-       The main discussions regarding development of the project,
-       patches, bugs, news, doubts, etc. happen on the mailing list.
-       To send an email to the project, send it to Alejandro and CC the
-       mailing list:
+       This repository is maintained by William S. Strika (@wstrika) and
+       Exultia Technologies, PBC (<info@exultia.tech>).
 
-           To: Alejandro Colomar <alx+linux-man@kernel.org>
-           Cc: <linux-man@vger.kernel.org>
+       Discussions, bug reports, and patches are handled through GitHub:
+
+           Issues: https://github.com/exultia-tech/linux-man-pages/issues
+           PRs:    https://github.com/exultia-tech/linux-man-pages/pulls
+           Email:  William S. Strika / Exultia Technologies, PBC <info@exultia.tech>
+
+       Every change is evaluated on deterministic verification (clean
+       groff/mandoc lint, header verification, git provenance, GCC
+       -fanalyzer compilation, live QEMU/KVM execution, and
+       anti-hallucination audits).  See CONTRIBUTING.d/ai for our
+       automation policy.
 
 Files
-   CONTRIBUTING.d/git
-       Instructions for configuring git(1).
-
-   CONTRIBUTING.d/mail
-       Instructions for sending emails to the project
-
-   CONTRIBUTING.d/patches/
-       Instructions for contributing patches
+   CONTRIBUTING.d/ai
+       Verification-first AI and automation policy
 
    CONTRIBUTING.d/bugs
        Instructions for reporting bugs
 
-   CONTRIBUTING.d/lint
-       Instructions for linting manual pages
-
    CONTRIBUTING.d/external_pages
        Pages imported or generated from other projects
 
-   CONTRIBUTING.d/style
-       Preferred layout of manual pages and style guide notes
+   CONTRIBUTING.d/git
+       Instructions for configuring git(1)
 
-See also
-       <https://www.kernel.org/doc/man-pages/missing_pages.html>
+   CONTRIBUTING.d/lint
+       Instructions for linting manual pages
+
+   CONTRIBUTING.d/mail
+       Instructions for contacting the maintainer
+
+   CONTRIBUTING.d/patches/
+       Instructions for contributing patches
+
+   CONTRIBUTING.d/security
+       Instructions for reporting security issues (see also SECURITY.md)
+
+   CONTRIBUTING.d/style/
+       Preferred layout of manual pages and style guide notes

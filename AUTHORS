@@ -1,3 +1,14 @@
+# Historical Upstream Contributors (1993–2026)
+#
+# This file is preserved verbatim as a historical record of the individuals
+# and organizations who contributed to upstream Linux man-pages prior to the
+# Exultia Nomos continuation fork (through man-pages-6.21, 2026-12-20).
+#
+# Current maintainer (2026–present):
+#   William S. Strika (@wstrika) — Exultia Technologies, PBC <info@exultia.tech>
+#   https://github.com/exultia-tech/linux-man-pages | https://obol.exultia.tech/nomos
+#
+
 A. Costa <agcosta@gis.net>
 Abhay Sachan <sachan.abhay@gmail.com>
 Abhijit Menon-Sen <ams@wiw.org>

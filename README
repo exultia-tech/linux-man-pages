@@ -17,8 +17,9 @@ Description
 
 Files
    AUTHORS
-	List of individuals and organizations that have contributed
-	content to the project.
+	Historical record of individuals and organizations that
+	contributed content to upstream Linux man-pages (1993–2026),
+	preserved verbatim.
 
    CONTRIBUTING
    CONTRIBUTING.d/*
@@ -27,12 +28,22 @@ Files
    INSTALL
 	Instructions for installing and uninstalling.
 
-   MAINTAINER_NOTES
-	Notes for maintainers.
-
    README
+   README.md
+   README.NOMOS.md
    README.d/*
 	Main information about the project and the repository.
+
+   SECURITY.md
+	Vulnerability reporting policy and active GitHub security scanning.
+
+   nomos-verified/*
+	Exultia Nomos 6-gate KVM-verified tests, compiler/toolchain
+	provenance, kernel configs, matrix probes, and proofs.
+
+   historical-archive/*
+	Deduplicated historical extracted manual pages archived for
+	chronology, auditing, and security scanning.
 
    RELEASE
 	Instructions for releasing and distributing new versions.
@@ -66,28 +77,29 @@ Files
 
 Versions
    Distribution
-	<https://kernel.org/pub/linux/docs/man-pages/>
-	<https://www.alejandro-colomar.es/share/dist/man-pages/>
+	<https://obol.exultia.tech/nomos>
+	<https://github.com/exultia-tech/linux-man-pages>
 
    Git
-	<https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/>
-	<https://www.alejandro-colomar.es/src/alx/linux/man-pages/man-pages.git/>
+	<https://github.com/exultia-tech/linux-man-pages.git>
 
    Online man-pages
-	PDF
-             <https://kernel.org/pub/linux/docs/man-pages/book/>
-             <https://www.alejandro-colomar.es/share/dist/man-pages/>
-	HTML
-             <https://man7.org/linux/man-pages/index.html>
+	Inline preview and direct .deb/.tar.xz downloads:
+             <https://obol.exultia.tech/nomos>
 
 History
    Tarballs
-	Tarballs of man-pages-1.* releases are available at:
+	Historical upstream tarballs of man-pages-1.* releases:
 	<https://www.win.tue.nl/~aeb/ftpdocs/linux-local/manpages.archive/>
 
-   Maintainers
-	Alejandro Colomar <alx@kernel.org> <https://www.alejandro-colomar.es/>
-		2020 - present (5.09 - HEAD)
+   Current Maintainer
+	William S. Strika (@wstrika) — Exultia Technologies, PBC
+		<info@exultia.tech> <https://exultia.tech>
+		2026 - present (Exultia Nomos continuation)
+
+   Historical Upstream Maintainers (1993 - 2026)
+	Alejandro Colomar <https://www.kernel.org/doc/man-pages/>
+		2020 - 2026    (5.09 - 6.21)
 	Michael Kerrisk <mtk.manpages@gmail.com> <https://man7.org/>
 		2004 - 2021    (2.00 - 5.13)
 	Andries Brouwer <aeb@cwi.nl> <https://www.win.tue.nl/~aeb>
@@ -110,7 +122,8 @@ See also
 	man-pages(7)
 
    Website
-	<https://www.kernel.org/doc/man-pages/index.html>.
+	<https://obol.exultia.tech/nomos>
+	<https://exultia.tech>
 
    Downstream packages
 	Arch man-pages

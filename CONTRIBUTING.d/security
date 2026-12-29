@@ -2,9 +2,11 @@ Name
 	Security - instructions for reporting security incidents
 
 Description
-	We prefer open discussion of issues, including security
-	incidents, but if you need to discuss anything containing
-	sensitive information, send encrypted mail to the maintainer.
+	See <SECURITY.md> for the full security policy.
 
-		To: Alejandro Colomar <alx+linux-man@kernel.org>
-		GPG Fingerprint: A9348594CE31283A826FBDD8D57633D441E25BB5
+	For sensitive reports, prefer GitHub Private Vulnerability Reporting:
+	<https://github.com/exultia-tech/linux-man-pages/security/advisories/new>
+
+	Or email the maintainer directly:
+
+		To: William S. Strika / Exultia Technologies, PBC <info@exultia.tech>

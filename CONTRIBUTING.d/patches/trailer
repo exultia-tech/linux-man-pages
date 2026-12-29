@@ -11,7 +11,7 @@ Description
 	can be added to the patch.  We use "Co-authored-by:" instead of
 	"Co-developed-by:".  Example:
 
-		Signed-off-by: Alejandro Colomar <alx@kernel.org>
+		Signed-off-by: William S. Strika <info@exultia.tech>
 
     Fixes
 	Add 'Fixes:' tags as necessary.  'Fixes:' trailer fields should
