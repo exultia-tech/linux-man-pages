@@ -436,16 +436,39 @@ def _strip_roff_fallback(roff: str) -> str:
     return _fence_block(body, "roff")
 
 
+_MR_LINE_RE = re.compile(r"^\.MR\s+(\S+)\s+(\S+)(?:\s+(.*))?$", re.MULTILINE)
+
+
+def _normalize_mr_macros(roff: str) -> str:
+    def _repl(m: re.Match[str]) -> str:
+        title = m.group(1).strip('"')
+        sec = m.group(2).strip('"')
+        tail = (m.group(3) or "").strip().strip('"')
+        return f".BR {title} ({sec}){tail}"
+    return _MR_LINE_RE.sub(_repl, roff)
+
+
 def render_roff_to_markdown(file_path: Path, mandoc_bin: str | None) -> str:
     """Render a roff manual page into clean GitHub-Flavored Markdown."""
     if mandoc_bin:
-        proc = subprocess.run(
-            [mandoc_bin, "-man", "-Thtml", "-O", "fragment", str(file_path)],
-            capture_output=True,
-            text=True,
-            errors="replace",
-            check=False,
-        )
+        raw_txt = file_path.read_text(encoding="utf-8", errors="replace")
+        if "\n.MR " in raw_txt or raw_txt.startswith(".MR "):
+            proc = subprocess.run(
+                [mandoc_bin, "-man", "-Thtml", "-O", "fragment"],
+                input=_normalize_mr_macros(raw_txt),
+                capture_output=True,
+                text=True,
+                errors="replace",
+                check=False,
+            )
+        else:
+            proc = subprocess.run(
+                [mandoc_bin, "-man", "-Thtml", "-O", "fragment", str(file_path)],
+                capture_output=True,
+                text=True,
+                errors="replace",
+                check=False,
+            )
         frag = proc.stdout or ""
         if frag.strip():
             parser = _MandocHtmlToMarkdown()
