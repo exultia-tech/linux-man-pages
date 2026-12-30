@@ -735,10 +735,42 @@ see
 .MR capabilities 7
 and
 .MR mount_namespaces 7 ).
-For the corresponding flag in
+.IP
+The corresponding flag for
+.MR unshare 2
+is
+.B UNSHARE_EMPTY_MNTNS
+(since Linux 7.1; defined in
+.IR <linux/sched.h> ).
+.B UNSHARE_EMPTY_MNTNS
+reuses the bit value of
+.BR CLONE_PARENT_SETTID ,
+which has no meaning for
 .MR unshare 2 ,
-see
-.BR UNSHARE_EMPTY_MNTNS .
+and applies only to
+.MR unshare 2
+(not to
+.BR clone ()
+or
+.BR clone3 ()).
+Like
+.BR CLONE_EMPTY_MNTNS ,
+.B UNSHARE_EMPTY_MNTNS
+implies
+.B CLONE_NEWNS
+(and consequently
+.B CLONE_FS
+in
+.MR unshare 2 ),
+resets the calling process's root directory and current working directory
+to the root directory of the newly cloned root mount,
+applies slave propagation if the user namespace changed,
+and requires
+.B CAP_SYS_ADMIN
+in the calling process's user namespace
+(failing with
+.B EPERM
+otherwise).
 .TP
 .BR CLONE_INTO_CGROUP " (since Linux 5.7)"
 .\" commit ef2c41cf38a7559bbf91af42d5b6a4429db8fc68
@@ -1909,6 +1941,9 @@ Linux.
 Linux 5.3.
 .TP
 .B CLONE_EMPTY_MNTNS
+Linux 7.1.
+.TP
+.B UNSHARE_EMPTY_MNTNS
 Linux 7.1.
 .\" There is no entry for
 .\" .BR clone ()
