@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import re
@@ -34,6 +35,279 @@ ENOSYS_RET0_RE = re.compile(r"ENOSYS[^\n;]{0,120}(?:return\s+0|_exit\s*\(\s*0\s*
 SCRIPT_TAG_RE = re.compile(r"<script\b", re.IGNORECASE)
 EX_START_RE = re.compile(r"^\.EX\s*$")
 EX_END_RE = re.compile(r"^\.EE\s*$")
+
+ALLOWED_MAN_MACROS = frozenset({
+    "TH", "SH", "SS", "PP", "TP", "IP",
+    "B", "I", "BR", "BI", "IR",
+    "EX", "EE", "RS", "RE",
+})
+STRICT_SH_ORDER = (
+    "NAME",
+    "SYNOPSIS",
+    "DESCRIPTION",
+    "OPTIONS",
+    "RETURN VALUE",
+    "EXIT STATUS",
+    "ERRORS",
+    "ENVIRONMENT",
+    "FILES",
+    "VERSIONS",
+    "STANDARDS",
+    "EXAMPLES",
+    "SEE ALSO",
+)
+_STRICT_SH_INDEX = {name: i for i, name in enumerate(STRICT_SH_ORDER)}
+TH_STRICT_RE = re.compile(
+    r'^\.TH\s+([A-Z0-9_.-]+)\s+([1-8])\s+"(\d{4}-\d{2}-\d{2})"\s+"([^"]+)"\s+"([^"]+)"$'
+)
+NAME_LINE_STRICT_RE = re.compile(
+    r"^([a-z0-9_.-]+(,\s*[a-z0-9_.-]+)*)\s+\\-\s+[^.]+$"
+)
+SEE_ALSO_ENTRY_RE = re.compile(
+    r'^\.BR\s+[A-Za-z0-9_.:\\-]+\s+"?\([1-8][a-z]{0,5}\)(,)?\"?$'
+)
+_MD_LINK_RE = re.compile(r"\[[^\]\n]*\]\([^)\n]*\)")
+_MD_FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
+_MD_BOLD_EX_RE = re.compile(r"\*\*[^\s*][^*]*\*\*")
+_CPP_MACRO_LINE_RE = re.compile(
+    r"^\.(?:B|BR|BI)\s+\"?#\s*(?:include|define|ifdef|ifndef|if|elif|else|endif|undef|pragma)\b"
+)
+_EX_BAD_HASH_RE = re.compile(
+    r"^\s*(?:#{2,}\s|#\s+(?!(?:include|define|ifdef|ifndef|if|elif|else|endif|undef|pragma|error)\b))"
+)
+_PROSE_BAD_HYPHEN_RE = re.compile(
+    r'(?<!\\)--|(?<!\\)->|(?:^|[\s(\["])-(?:[0-9]|[A-Za-z]\b)'
+)
+_TP_TAG_STRIP_RE = re.compile(r"^\.(?:B|BR|BI|I|IR)\s+")
+
+
+def is_strict_formatted_man_page(man_content: str) -> bool:
+    if not man_content:
+        return False
+    return bool(TH_STRICT_RE.match(man_content.split("\n", 1)[0].rstrip("\r")))
+
+
+def validate_strict_man_format(man_content: str, target_path: str = "") -> list[str]:
+    errors: list[str] = []
+    if not man_content or not man_content.strip():
+        return ["Strict format: empty man_content"]
+    if "\r" in man_content:
+        errors.append("Strict format Rule 4: CR/CRLF line endings forbidden; use LF (\\n) only")
+    if "\x00" in man_content or "\ufffd" in man_content:
+        errors.append("Strict format Rule 4: invalid UTF-8 or NUL byte detected")
+    if not man_content.endswith("\n"):
+        errors.append("Strict format Rule 4: missing trailing LF newline")
+    elif man_content.endswith("\n\n"):
+        errors.append("Strict format Rule 4: extra trailing blank line at EOF")
+
+    lines = man_content.splitlines()
+    if any(ln == "" for ln in lines):
+        blanks = [i + 1 for i, ln in enumerate(lines) if ln == ""]
+        errors.append(f"Strict format Rule 4: blank lines forbidden at {blanks[:10]}")
+    trailing = [i + 1 for i, ln in enumerate(lines) if ln.endswith((" ", "\t"))]
+    if trailing:
+        errors.append(f"Strict format Rule 4: trailing whitespace on lines {trailing[:10]}")
+
+    for idx, ln in enumerate(lines, 1):
+        if _MD_FENCE_RE.match(ln):
+            errors.append(f"Strict format Rule 5: Markdown code fence forbidden on line {idx}")
+            break
+
+    th_match = TH_STRICT_RE.match(lines[0])
+    sec_digit = ""
+    if not th_match:
+        errors.append(
+            "Strict format Rule 1: Line 1 must be '.TH <NAME_UPPER> <1-8> \"<YYYY-MM-DD>\" \"<VERSION>\" \"<MANUAL_TITLE>\"'"
+            f" (got {lines[0][:100]!r})"
+        )
+    else:
+        th_name, sec_digit, th_date, _th_ver, _th_title = th_match.groups()
+        try:
+            dt.date.fromisoformat(th_date)
+        except ValueError:
+            errors.append(f"Strict format Rule 1: invalid ISO date {th_date!r} in .TH header")
+        if target_path:
+            fname = Path(target_path).name
+            if "." in fname:
+                stem, ext = fname.rsplit(".", 1)
+                expected_name = stem.upper()
+                if th_name != expected_name:
+                    errors.append(
+                        f"Strict format Rule 1: .TH name {th_name!r} != expected {expected_name!r} for {fname}"
+                    )
+                ext_m = re.match(r"^([1-8])", ext)
+                if ext_m and sec_digit != ext_m.group(1):
+                    errors.append(
+                        f"Strict format Rule 1: .TH section {sec_digit!r} != expected {ext_m.group(1)!r} for {fname}"
+                    )
+    extra_th = [i + 1 for i, ln in enumerate(lines[1:], 1) if ln == ".TH" or ln.startswith(".TH ")]
+    if extra_th:
+        errors.append(f"Strict format Rule 1: extra .TH macro on lines {extra_th[:5]}")
+
+    if len(lines) < 4:
+        errors.append("Strict format Rule 3: page too short to satisfy NAME/SYNOPSIS header invariants")
+    else:
+        if lines[1] != ".SH NAME":
+            errors.append(f"Strict format Rule 3: Line 2 must be '.SH NAME' (got {lines[1]!r})")
+        if not NAME_LINE_STRICT_RE.match(lines[2]):
+            errors.append(
+                "Strict format Rule 3: Line 3 after .SH NAME must match "
+                r"^([a-z0-9_.-]+(,\s*[a-z0-9_.-]+)*)\s+\\-\s+[^.]+$"
+                f" (got {lines[2]!r})"
+            )
+        if lines[3] != ".SH SYNOPSIS":
+            errors.append(f"Strict format Rule 3: Line 4 must be '.SH SYNOPSIS' (got {lines[3]!r})")
+
+    in_ex = False
+    rs_depth = 0
+    after_tp = False
+    seen_sections: list[str] = []
+    section_bodies: dict[str, list[tuple[int, str]]] = {}
+    cur_section: str | None = None
+
+    for idx, ln in enumerate(lines, 1):
+        if ln.startswith((".", "'")):
+            if ln.startswith("'"):
+                errors.append(f"Strict format Rule 4: apostrophe control line forbidden on line {idx}: {ln[:60]!r}")
+                continue
+            mm = re.match(r"^\.([A-Za-z0-9]+)(?:\s|$)", ln)
+            if not mm or mm.group(1) not in ALLOWED_MAN_MACROS:
+                errors.append(f"Strict format Rule 4: disallowed macro on line {idx}: {ln[:60]!r}")
+                continue
+            mac = mm.group(1)
+            if mac == "EX":
+                if in_ex:
+                    errors.append(f"Strict format Rule 4: nested .EX on line {idx}")
+                in_ex = True
+                if cur_section is not None:
+                    section_bodies[cur_section].append((idx, ln))
+                after_tp = False
+                continue
+            if mac == "EE":
+                if not in_ex:
+                    errors.append(f"Strict format Rule 4: unmatched .EE on line {idx}")
+                in_ex = False
+                if cur_section is not None:
+                    section_bodies[cur_section].append((idx, ln))
+                after_tp = False
+                continue
+            if mac == "RS":
+                rs_depth += 1
+            elif mac == "RE":
+                rs_depth -= 1
+                if rs_depth < 0:
+                    errors.append(f"Strict format Rule 4: unmatched .RE on line {idx}")
+                    rs_depth = 0
+            elif mac == "SH" and not in_ex:
+                shm = re.match(r"^\.SH\s+([A-Z]+(?:\s+[A-Z]+)*)$", ln)
+                if not shm or shm.group(1) not in _STRICT_SH_INDEX:
+                    errors.append(f"Strict format Rule 2: invalid or disallowed .SH header on line {idx}: {ln!r}")
+                    cur_section = None
+                else:
+                    sname = shm.group(1)
+                    if sname in section_bodies:
+                        errors.append(f"Strict format Rule 2: duplicate .SH {sname} on line {idx}")
+                    else:
+                        if seen_sections and _STRICT_SH_INDEX[sname] <= _STRICT_SH_INDEX[seen_sections[-1]]:
+                            errors.append(
+                                f"Strict format Rule 2: .SH {sname} out of order after .SH {seen_sections[-1]} (line {idx})"
+                            )
+                        seen_sections.append(sname)
+                        section_bodies[sname] = []
+                    cur_section = sname
+                after_tp = False
+                continue
+        if cur_section is not None:
+            section_bodies[cur_section].append((idx, ln))
+
+        if "`" in ln:
+            errors.append(f"Strict format Rule 4: raw backtick forbidden on line {idx}")
+        if _MD_LINK_RE.search(ln):
+            errors.append(f"Strict format Rule 4: raw Markdown link forbidden on line {idx}")
+        if in_ex:
+            if _MD_BOLD_EX_RE.search(ln):
+                errors.append(f"Strict format Rule 4: raw Markdown bold forbidden inside .EX on line {idx}")
+            if _EX_BAD_HASH_RE.match(ln):
+                errors.append(f"Strict format Rule 4: raw Markdown heading '#' forbidden inside .EX on line {idx}")
+        else:
+            if "**" in ln:
+                errors.append(f"Strict format Rule 4: raw Markdown '**' forbidden on line {idx}")
+            if "#" in ln and not _CPP_MACRO_LINE_RE.match(ln):
+                errors.append(f"Strict format Rule 4: raw '#' forbidden outside .EX on line {idx}: {ln[:60]!r}")
+
+        if idx == 1:
+            after_tp = False
+            continue
+        if idx == 3:
+            sep_pos = ln.find(r" \- ")
+            if sep_pos != -1:
+                rhs = ln[sep_pos + 4 :]
+                if _PROSE_BAD_HYPHEN_RE.search(rhs):
+                    errors.append(f"Strict format Rule 4: unescaped hyphen in NAME summary on line {idx}: {rhs[:60]!r}")
+            after_tp = False
+            continue
+
+        is_tp_tag = after_tp
+        after_tp = (not in_ex) and (ln == ".TP" or ln.startswith(".TP "))
+        is_font_macro = bool(re.match(r"^\.(?:B|I|BR|BI|IR)(?:\s|$)", ln))
+        if (in_ex and ln != ".PP") or is_font_macro or is_tp_tag:
+            if re.search(r"(?<!\\)-", ln):
+                errors.append(f"Strict format Rule 4: unescaped '-' on line {idx}: {ln[:80]!r}")
+        elif not ln.startswith("."):
+            if _PROSE_BAD_HYPHEN_RE.search(ln):
+                errors.append(f"Strict format Rule 4: unescaped hyphen sequence on line {idx}: {ln[:80]!r}")
+
+    if in_ex:
+        errors.append("Strict format Rule 4: unclosed .EX block")
+    if rs_depth != 0:
+        errors.append(f"Strict format Rule 4: unbalanced .RS/.RE depth ({rs_depth})")
+
+    for req in ("NAME", "SYNOPSIS", "DESCRIPTION"):
+        if req not in section_bodies:
+            errors.append(f"Strict format Rule 2: missing required section .SH {req}")
+    if "RETURN VALUE" in section_bodies and "EXIT STATUS" in section_bodies:
+        errors.append("Strict format Rule 2: cannot contain both .SH RETURN VALUE and .SH EXIT STATUS")
+    if sec_digit in ("2", "3") and "ERRORS" not in section_bodies:
+        errors.append(f"Strict format Rule 2: section {sec_digit} page missing required .SH ERRORS")
+
+    if "OPTIONS" in section_bodies:
+        opt_keys: list[str] = []
+        expect_opt = False
+        for _ln_no, oln in section_bodies["OPTIONS"]:
+            if expect_opt:
+                raw_tag = _TP_TAG_STRIP_RE.sub("", oln).replace('"', "").strip()
+                first_tok = raw_tag.split()[0] if raw_tag else ""
+                sort_key = re.sub(r"^(?:\\-|-)+", "", first_tok).lower()
+                opt_keys.append(sort_key)
+                expect_opt = False
+            elif oln == ".TP" or oln.startswith(".TP "):
+                expect_opt = True
+        if not opt_keys:
+            errors.append("Strict format Rule 2: .SH OPTIONS must contain at least one .TP entry")
+        elif opt_keys != sorted(opt_keys):
+            errors.append(f"Strict format Rule 2: .SH OPTIONS entries not sorted alphabetically: {opt_keys}")
+
+    if "EXAMPLES" in section_bodies:
+        ex_body = [ln for _n, ln in section_bodies["EXAMPLES"]]
+        if ".EX" not in ex_body or ".EE" not in ex_body:
+            errors.append("Strict format Rule 2: .SH EXAMPLES must use .EX / .EE blocks")
+
+    if "SEE ALSO" in section_bodies:
+        sa_body = section_bodies["SEE ALSO"]
+        if not sa_body:
+            errors.append("Strict format Rule 2: .SH SEE ALSO is empty")
+        else:
+            for pos, (ln_no, sln) in enumerate(sa_body):
+                if not SEE_ALSO_ENTRY_RE.match(sln):
+                    errors.append(f"Strict format Rule 2: invalid .SH SEE ALSO entry on line {ln_no}: {sln!r}")
+                    continue
+                has_comma = sln.rstrip('"').endswith(",")
+                if pos < len(sa_body) - 1 and not has_comma:
+                    errors.append(f"Strict format Rule 2: .SH SEE ALSO entry missing trailing comma on line {ln_no}: {sln!r}")
+                elif pos == len(sa_body) - 1 and has_comma:
+                    errors.append(f"Strict format Rule 2: last .SH SEE ALSO entry must not end with comma on line {ln_no}: {sln!r}")
+
+    return errors
 
 MANDOC_DEFAULT_IGNORE = [
     r"STYLE: lower case character in document title",
@@ -392,6 +666,9 @@ def scan_verified_dir(
                         findings.append(_finding("mandoc-lint", "error", rel_man, 1, s))
 
             man_txt = man_fp.read_text(encoding="utf-8", errors="replace")
+            if bool(proof.get("is_new_page")) or is_strict_formatted_man_page(man_txt):
+                for fmt_err in validate_strict_man_format(man_txt, target_rel):
+                    findings.append(_finding("roff-strict-format", "error", rel_man, 1, fmt_err))
             m_lines = man_txt.splitlines()
             blank_lns = [i + 1 for i, ln in enumerate(m_lines) if ln == ""]
             if blank_lns:
