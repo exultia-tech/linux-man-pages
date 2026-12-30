@@ -97,10 +97,16 @@ def extract_c_examples(man_content: str) -> list[tuple[int, str]]:
                 .replace("\\(dq", '"')
                 .replace("\\&", "")
                 .replace("\\e", "\\")
+                .replace("\\[rs]", "\\")
+                .replace("\\(rs", "\\")
                 .replace("\\[aq]", "'")
                 .replace("\\(aq", "'")
+                .replace("\\[ha]", "^")
+                .replace("\\(ha", "^")
+                .replace("\\[ti]", "~")
+                .replace("\\(ti", "~")
             )
-            cleaned = re.sub(r"\\f[BIRP]", "", cleaned)
+            cleaned = re.sub(r"\\f(?:\[[^\]]*\]|[BIRP])", "", cleaned)
             if re.search(r"\bint\s+main\s*\(", cleaned) and "#include" in cleaned:
                 out.append((start_ln, cleaned))
             buf = []
@@ -154,6 +160,16 @@ def scan_c_file(
                 if glibc_inc is None:
                     raise RuntimeError("glibc_inc unexpectedly None")
                 cmd.extend(["-nostdinc", "-isystem", str(glibc_inc), "-isystem", gcc_inc, "-isystem", gcc_fix])
+        if "stdcountof.h" in text:
+            if tmp_dir_obj is None:
+                tmp_dir_obj = tempfile.TemporaryDirectory(prefix="manpages-compat-")
+            compat_inc = Path(tmp_dir_obj.name) / "compat_inc"
+            compat_inc.mkdir(exist_ok=True)
+            (compat_inc / "stdcountof.h").write_text(
+                "#ifndef countof\n#define countof(a) (sizeof(a) / sizeof((a)[0]))\n#endif\n",
+                encoding="utf-8",
+            )
+            cmd.extend(["-idirafter", str(compat_inc)])
         if uapi_dir is not None and uapi_dir.is_dir():
             cmd.extend(["-isystem", str(uapi_dir)])
         cmd.extend([str(target_src), "-o", "/dev/null"])

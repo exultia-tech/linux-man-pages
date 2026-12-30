@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-30T00:26:15Z",
+  "ran_at": "2026-12-30T04:16:28Z",
   "offline": false,
   "next_kernel_preview": {
     "stable_ref": "v7.4",
     "preview_ref": "refs/remotes/origin/master",
     "preview_kind": "merge_window",
     "preview_label": "v7.5-next",
-    "preview_sha": "ec4bfec84a86",
-    "commit_count": 22203,
+    "preview_sha": "f69035c81d74",
+    "commit_count": 22496,
     "discovered_count": 36,
     "by_source": {
       "linux_uapi": 36
