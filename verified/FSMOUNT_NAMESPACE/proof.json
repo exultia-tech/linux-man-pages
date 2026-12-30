@@ -1,0 +1,75 @@
+{
+  "item_id": 211,
+  "symbol": "FSMOUNT_NAMESPACE",
+  "source": "linux_uapi",
+  "category": "mount",
+  "priority": "P1",
+  "target_path": "man/man2/fsmount.2",
+  "is_new_page": false,
+  "introduced_commit": "5e8969bd192712419aae511dd5ba26855c2c78db",
+  "introduced_version": "Linux 7.1",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented the FSMOUNT_NAMESPACE flag (Linux 7.1) in fsmount(2), including its namespace file descriptor return semantics, CAP_SYS_ADMIN capability requirement in the current user namespace, ENOSPC/EPERM notes, and modernized .MR cross-references, with a C test verifying isolated namespace creation, FD_CLOEXEC, mount attributes, setns(2), and EINVAL/EBUSY/EPERM errors.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 68,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 12,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 1367,
+      "summary": "Verified 5e8969bd1927 -> Linux 7.1"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 544,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3496,
+      "summary": "PASS in 7.4.0 (3496 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 16,
+      "summary": "Checked 5 constant(s), 1 errno ref(s), 0 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: FSMOUNT_NAMESPACE creates isolated mount namespace (id=11) with FD_CLOEXEC, attr_flags, and setns()\nPASS: FSMOUNT_NAMESPACE applies MOUNT_ATTR_RDONLY, respects no-CLOEXEC, and resets fsfd (second call EBUSY)\nPASS: FSMOUNT_NAMESPACE rejects invalid flags, invalid attr_flags, and uncreated fsfd with EINVAL\nPASS: FSMOUNT_NAMESPACE requires CAP_SYS_ADMIN in current user namespace (EPERM)",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "ce6a44211c2ab38c3df05ca057817fbfcda6ad37ec1a365c3d56a65df2bfe326",
+    "man_sha256": "7d64b5d43506a44e19e6340fc8a617719444b49e0e1cb27dddddd60841efab6c"
+  }
+}

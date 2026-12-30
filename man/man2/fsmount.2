@@ -31,7 +31,12 @@ referenced by the filesystem context file descriptor
 .IR fsfd .
 A new file descriptor
 associated with the detached mount object
-is then returned.
+is then returned
+(or, if
+.B \%FSMOUNT_NAMESPACE
+is specified in
+.IR flags ,
+a mount namespace file descriptor).
 In order to create a mount object with
 .BR fsmount (),
 the calling process must have the
@@ -39,9 +44,9 @@ the calling process must have the
 capability.
 .P
 The filesystem context must have been created with a call to
-.BR fsopen (2)
+.MR fsopen 2
 and then had a filesystem instance instantiated with a call to
-.BR fsconfig (2)
+.MR fsconfig 2
 with
 .B \%FSCONFIG_CMD_CREATE
 or
@@ -51,7 +56,7 @@ for this operation
 (the "awaiting-mount" mode in kernel-developer parlance).
 .\" FS_CONTEXT_AWAITING_MOUNT is the term the kernel uses for this.
 Unlike
-.BR open_tree (2)
+.MR open_tree 2
 with
 .BR \%OPEN_TREE_CLONE ,
 .BR fsmount ()
@@ -59,24 +64,27 @@ can only be called once
 in the lifetime of a filesystem context
 to produce a mount object.
 .P
-As with file descriptors returned from
-.BR open_tree (2)
+Unless
+.B \%FSMOUNT_NAMESPACE
+is specified,
+as with file descriptors returned from
+.MR open_tree 2
 called with
-.BR OPEN_TREE_CLONE ,
+.BR \%OPEN_TREE_CLONE ,
 the returned file descriptor
 can then be used with
-.BR move_mount (2),
-.BR mount_setattr (2),
+.MR move_mount 2 ,
+.MR mount_setattr 2 ,
 or other such system calls to do further mount operations.
 This mount object will be unmounted and destroyed
 when the file descriptor is closed
 if it was not otherwise attached to a mount point
 by calling
-.BR move_mount (2).
+.MR move_mount 2 .
 (Note that the unmount operation on
-.BR close (2)
+.MR close 2
 is lazy\[em]akin to calling
-.BR umount2 (2)
+.MR umount2 2
 with
 .BR MNT_DETACH ;
 any existing open references to files
@@ -86,7 +94,7 @@ and the mount object will only be completely destroyed
 once it ceases to be busy.)
 The returned file descriptor
 also acts the same as one produced by
-.BR open (2)
+.MR open 2
 with
 .BR O_PATH ,
 meaning it can also be used as a
@@ -109,8 +117,34 @@ flag on the new file descriptor.
 See the description of the
 .B O_CLOEXEC
 flag in
-.BR open (2)
+.MR open 2
 for reasons why this may be useful.
+.TP
+.BR FSMOUNT_NAMESPACE " (since Linux 7.1)"
+Create a new mount namespace
+with the newly created mount object
+attached to a copy of the real rootfs,
+and return a mount namespace file descriptor
+instead of an
+.B O_PATH
+mount file descriptor
+(similar to
+.MR open_tree 2
+with
+.BR \%OPEN_TREE_NAMESPACE ).
+The calling process must have the
+.B \%CAP_SYS_ADMIN
+capability in its current user namespace.
+The returned file descriptor
+can be used with
+.MR setns 2
+or namespace
+.MR ioctl 2
+operations
+(see
+.MR ioctl_nsfs 2 ),
+rather than mount manipulation system calls such as
+.MR move_mount 2 .
 .RE
 .P
 .I attr_flags
@@ -120,7 +154,7 @@ in the form of
 .BI \%MOUNT_ATTR_ *
 flags.
 The flags are interpreted as though
-.BR mount_setattr (2)
+.MR mount_setattr 2
 was called with
 .I attr.attr_set
 set to the same value as
@@ -128,7 +162,7 @@ set to the same value as
 .BI \%MOUNT_ATTR_ *
 flags which would require
 specifying additional fields in
-.BR mount_attr (2type)
+.MR mount_attr 2type
 (such as
 .BR \%MOUNT_ATTR_IDMAP )
 are not valid flag values for
@@ -143,9 +177,9 @@ associated with the file descriptor
 is reset
 and placed into reconfiguration mode,
 as if it were just returned by
-.BR fspick (2).
+.MR fspick 2 .
 You may continue to use
-.BR fsconfig (2)
+.MR fsconfig 2
 with the now-reset filesystem context,
 including issuing the
 .B \%FSCONFIG_CMD_RECONFIGURE
@@ -181,23 +215,30 @@ The calling process has too many open files to create more.
 .B ENFILE
 The system has too many open files to create more.
 .TP
+.B ENOMEM
+The kernel could not allocate sufficient memory to complete the operation.
+.TP
 .B ENOSPC
-The "anonymous" mount namespace
+The mount namespace
+(either the "anonymous" mount namespace,
+or the new mount namespace requested by
+.BR \%FSMOUNT_NAMESPACE )
 necessary to contain the new mount object
 could not be allocated,
 as doing so would exceed
 the configured per-user limit on
 the number of mount namespaces in the current user namespace.
 (See also
-.BR namespaces (7).)
-.TP
-.B ENOMEM
-The kernel could not allocate sufficient memory to complete the operation.
+.MR namespaces 7 .)
 .TP
 .B EPERM
 The calling process does not have the required
 .B CAP_SYS_ADMIN
-capability.
+capability
+(in its current user namespace when
+.B \%FSMOUNT_NAMESPACE
+is specified,
+or in the user namespace owning its current mount namespace otherwise).
 .SH STANDARDS
 Linux.
 .SH HISTORY
@@ -205,6 +246,10 @@ Linux 5.2.
 .\" commit 93766fbd2696c2c4453dd8e1070977e9cd4e6b6d
 .\" commit 400913252d09f9cfb8cce33daee43167921fc343
 glibc 2.36.
+.TP
+.B FSMOUNT_NAMESPACE
+Linux 7.1.
+.\" commit 5e8969bd192712419aae511dd5ba26855c2c78db
 .SH EXAMPLES
 .in +4n
 .EX
@@ -224,11 +269,13 @@ move_mount(mntfd, "", AT_FDCWD, "/tmp", MOVE_MOUNT_F_EMPTY_PATH);
 .EE
 .in
 .SH SEE ALSO
-.BR fsconfig (2),
-.BR fsopen (2),
-.BR fspick (2),
-.BR mount (2),
-.BR mount_setattr (2),
-.BR move_mount (2),
-.BR open_tree (2),
-.BR mount_namespaces (7)
+.MR fsconfig 2 ,
+.MR fsopen 2 ,
+.MR fspick 2 ,
+.MR ioctl_nsfs 2 ,
+.MR mount 2 ,
+.MR mount_setattr 2 ,
+.MR move_mount 2 ,
+.MR open_tree 2 ,
+.MR setns 2 ,
+.MR mount_namespaces 7
