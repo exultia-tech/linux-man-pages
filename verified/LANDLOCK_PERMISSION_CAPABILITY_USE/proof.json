@@ -1,0 +1,75 @@
+{
+  "item_id": 274,
+  "symbol": "LANDLOCK_PERMISSION_CAPABILITY_USE",
+  "source": "linux_uapi",
+  "category": "landlock",
+  "priority": "P1",
+  "target_path": "man/man7/landlock.7",
+  "is_new_page": false,
+  "introduced_commit": "97c8386f1d744e9689cd3e72347f980d9af4f59f",
+  "introduced_version": "Linux 7.4",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented LANDLOCK_PERMISSION_CAPABILITY_USE, LANDLOCK_RULE_CAPABILITY, and struct landlock_capability_attr in man/man7/landlock.7 and added a runtime C test verifying rule validation errors (EINVAL, ENOMSG, EFAULT), deny-by-default and selective/stacked capability enforcement (EPERM), and unchanged capget(2) visibility.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 152,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 60,
+      "summary": "Verified 3 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 258,
+      "summary": "Verified 97c8386f1d74 -> Linux 7.4"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 493,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3579,
+      "summary": "PASS in 7.4.0 (3579 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 22,
+      "summary": "Checked 6 constant(s), 4 errno ref(s), 0 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: Landlock ABI version 12 >= 12\nPASS: baseline CAP_SYS_ADMIN and CAP_NET_RAW succeed\nPASS: unknown handled_permissions rejected with EINVAL\nPASS: NULL rule_attr rejected with EFAULT\nPASS: zero permissions and empty capability masks rejected with ENOMSG\nPASS: invalid permissions and LANDLOCK_ADD_RULE_QUIET rejected with EINVAL\nPASS: quiet-only and forward-compatible unknown capability bit rules accepted\nPASS: capability rule on unhandled ruleset rejected with EINVAL\nPASS: deny-all capability ruleset denies CAP_SYS_ADMIN and CAP_NET_RAW with EPERM while capget remains unchanged\nPASS: selective capability rule allows CAP_SYS_ADMIN and still denies quieted CAP_NET_RAW with EPERM\nPASS: stacked capability layers enforce flat per-layer intersection",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "ca88281bc644ef71160f15a0f73100f98c33ecc4618adcdc38cf1773e2d7ae8d",
+    "man_sha256": "84335cd62b217a4a047df1970db1317164b2ed3b1004765ded4dec31fc9e2b73"
+  }
+}

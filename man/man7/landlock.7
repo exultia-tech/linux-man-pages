@@ -531,6 +531,130 @@ the
 .B LANDLOCK_ADD_RULE_QUIET
 flag is rejected for
 .BR LANDLOCK_RULE_NAMESPACE .
+.TP
+.BR LANDLOCK_PERMISSION_CAPABILITY_USE "  (since Landlock ABI version 12)"
+Restrict the use of specific Linux capabilities
+(see
+.MR capabilities 7 ).
+A process in a Landlock domain that handles this permission in
+.I handled_permissions
+is denied
+.RB ( EPERM )
+from exercising capabilities that are not explicitly allowed by a
+.B LANDLOCK_RULE_CAPABILITY
+rule.
+This restriction is purely restrictive:
+it can deny capabilities that the kernel would otherwise grant,
+but it can never grant capabilities that the kernel already denied.
+.IP
+Enforcement occurs at capability exercise time rather than by modifying
+the credential's capability sets.
+A sandboxed process
+(for example, inside a user namespace)
+therefore still observes its credential capabilities via
+.MR capget 2 ,
+but receives
+.B EPERM
+when attempting to exercise a capability denied by any Landlock layer.
+The check is a flat per-layer allowed-capabilities test with no
+domain-ancestry bypass and no dependency on the target user namespace;
+capability and namespace restrictions are enforced independently
+(for example, creating a non-user namespace requires an allowed
+.B CAP_SYS_ADMIN
+even when combined with
+.B CLONE_NEWUSER
+in a single
+.MR unshare 2
+call).
+.P
+Rules for
+.B LANDLOCK_PERMISSION_CAPABILITY_USE
+are added with
+.MR landlock_add_rule 2
+using rule type
+.B LANDLOCK_RULE_CAPABILITY
+and a pointer to
+.IR "struct landlock_capability_attr" :
+.P
+.in +4n
+.EX
+struct landlock_capability_attr {
+    __u64 permissions;
+    __u64 allowed_capabilities;
+    __u64 quiet_capabilities;
+};
+.EE
+.in
+.P
+The fields of
+.I struct landlock_capability_attr
+are:
+.TP
+.I permissions
+Must be set to
+.BR LANDLOCK_PERMISSION_CAPABILITY_USE ,
+and the ruleset must handle
+.BR LANDLOCK_PERMISSION_CAPABILITY_USE .
+Setting
+.I permissions
+to 0 fails with
+.BR ENOMSG ;
+setting an invalid, unhandled, or mismatched permission bit fails with
+.BR EINVAL .
+.TP
+.I allowed_capabilities
+Bitmask of capabilities
+.RB ( "1ULL << CAP_*" )
+to allow under this rule.
+Bits above
+.B CAP_LAST_CAP
+are silently ignored for forward compatibility.
+.TP
+.I quiet_capabilities
+Bitmask of capabilities
+.RB ( "1ULL << CAP_*" )
+whose denial by this layer is suppressed from audit logging,
+even when
+.MR landlock_restrict_self 2
+enables audit logging.
+Only audit records attributed to this layer are suppressed;
+denial tracepoints still fire.
+Bits also set in
+.I allowed_capabilities
+have no effect,
+since an allowed capability is never denied.
+Bits above
+.B CAP_LAST_CAP
+are silently ignored.
+.P
+At least one of
+.I allowed_capabilities
+or
+.I quiet_capabilities
+must be nonzero;
+otherwise,
+.MR landlock_add_rule 2
+fails with
+.BR ENOMSG .
+This nonzero check is performed on the raw input before unknown-bit masking,
+so a rule setting only bits unknown to the running kernel
+(above
+.BR CAP_LAST_CAP )
+succeeds with no runtime effect.
+Passing a NULL
+.I rule_attr
+pointer fails with
+.BR EFAULT .
+Because audit suppression for capability rules is configured via
+.IR quiet_capabilities ,
+the
+.B LANDLOCK_ADD_RULE_QUIET
+flag
+(and any other nonzero flags)
+is rejected with
+.B EINVAL
+for
+.BR LANDLOCK_RULE_CAPABILITY .
 .\"
 .SS Filesystem actions
 These flags enable to restrict a sandboxed process to a
