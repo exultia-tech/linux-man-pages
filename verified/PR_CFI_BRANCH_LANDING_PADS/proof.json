@@ -1,0 +1,75 @@
+{
+  "item_id": 218,
+  "symbol": "PR_CFI_BRANCH_LANDING_PADS",
+  "source": "linux_uapi",
+  "category": "prctl",
+  "priority": "P1",
+  "target_path": "man/man2const/PR_CFI_BRANCH_LANDING_PADS.2const",
+  "is_new_page": true,
+  "introduced_commit": "08ee1559052be302f1d3752f48360b89517d9f8d",
+  "introduced_version": "Linux 7.0",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented PR_CFI_BRANCH_LANDING_PADS (with PR_GET_CFI, PR_SET_CFI, and PR_CFI_{ENABLE,DISABLE,LOCK}) introduced in Linux 7.0 and added a C test verifying the UAPI constants, runtime query/control behavior, and EINVAL argument validation paths.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 50,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 66,
+      "summary": "Verified 6 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 1172,
+      "summary": "Verified 08ee1559052b -> Linux 7.0"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 303,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3510,
+      "summary": "PASS in 7.4.0 (3510 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 21,
+      "summary": "Checked 6 constant(s), 2 errno ref(s), 0 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: UAPI constants verified (PR_GET_CFI=80, PR_SET_CFI=81, PR_CFI_BRANCH_LANDING_PADS=0)\nPASS: PR_GET_CFI(PR_CFI_BRANCH_LANDING_PADS) returned documented EINVAL (not supported by this architecture/CPU)\nPASS: PR_GET_CFI invalid variant failed with EINVAL\nPASS: PR_GET_CFI nonzero arg4 failed with EINVAL\nPASS: PR_GET_CFI nonzero arg5 failed with EINVAL\nPASS: PR_SET_CFI invalid variant failed with EINVAL\nPASS: PR_SET_CFI nonzero arg4 failed with EINVAL\nPASS: PR_SET_CFI nonzero arg5 failed with EINVAL\nPASS: PR_SET_CFI empty status failed with EINVAL\nPASS: PR_SET_CFI conflicting ENABLE|DISABLE failed with EINVAL\nPASS: PR_SET_CFI unknown reserved bits failed with EINVAL\nPASS: PR_SET_CFI enable on unsupported CPU/arch failed with EINVAL\nPASS: PR_SET_CFI disable on unsupported CPU/arch failed with EINVAL\nPASS: all PR_CFI_BRANCH_LANDING_PADS tests passed",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "b58961eb675cfdff576701b18e315cffbb7e0b8e27945f64f128fefcbb607532",
+    "man_sha256": "5c856f3866f98d108f238d88be6860250b8d2fe6d70c7e5b4c65aba8c849bbe1"
+  }
+}

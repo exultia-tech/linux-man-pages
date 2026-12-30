@@ -1,0 +1,132 @@
+.TH PR_CFI_BRANCH_LANDING_PADS 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_cfi_branch_landing_pads \- get or set branch landing pad control flow integrity state
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>  /* Definition of PR_* constants */
+#include <sys/prctl.h>
+.PP
+int prctl(PR_GET_CFI, PR_CFI_BRANCH_LANDING_PADS,
+          unsigned long *status, 0L, 0L);
+int prctl(PR_SET_CFI, PR_CFI_BRANCH_LANDING_PADS,
+          unsigned long status, 0L, 0L);
+.EE
+.SH DESCRIPTION
+.B PR_CFI_BRANCH_LANDING_PADS
+is passed as the second argument to
+.BR prctl (2)
+with the
+.B PR_GET_CFI
+or
+.B PR_SET_CFI
+operation to monitor or control per-thread indirect branch tracking
+(forward-edge control flow integrity using branch landing pads).
+.PP
+These operations are architecture-agnostic and fail with
+.B EINVAL
+if the underlying hardware or architecture does not support branch landing
+pads (for example, RISC-V
+.I zicfilp
+indirect branch tracking).
+Other control flow integrity mechanisms, such as ARM64 BTI and shadow
+stacks, are controlled through separate
+.BR prctl (2)
+operations.
+The unused fourth and fifth arguments to
+.BR prctl (2)
+must be zero.
+.SS PR_GET_CFI
+Returns the current indirect branch tracking state of the calling thread
+as a bitmask stored at the location pointed to by
+.IR status .
+The returned bitmask contains either
+.B PR_CFI_ENABLE
+(if indirect branch tracking is enabled) or
+.B PR_CFI_DISABLE
+(if indirect branch tracking is disabled).
+If the state is locked,
+.B PR_CFI_LOCK
+is also set in the bitmask.
+.SS PR_SET_CFI
+Sets the indirect branch tracking state of the calling thread according
+to the bitmask specified in
+.IR status .
+Exactly one of
+.B PR_CFI_ENABLE
+or
+.B PR_CFI_DISABLE
+must be set in
+.IR status ,
+and no unknown or reserved bits may be set.
+.PP
+The following bits are defined for
+.IR status :
+.TP
+.B PR_CFI_ENABLE
+Enable indirect branch tracking for the calling thread if supported by
+the CPU.
+A dynamic loader can issue this operation once it has determined that
+all objects loaded in the address space support indirect branch tracking.
+.TP
+.B PR_CFI_DISABLE
+Disable indirect branch tracking for the calling thread, provided that
+the state has not previously been enabled and locked.
+A dynamic loader can issue this operation when loading via
+.BR dlopen (3)
+an object that was not compiled with indirect branch tracking support.
+.TP
+.B PR_CFI_LOCK
+Lock the indirect branch tracking state once enabled, preventing the
+calling thread from subsequently disabling or modifying it.
+Specify together with
+.B PR_CFI_ENABLE
+to enable and lock indirect branch tracking.
+This is intended for environments running with a strict security posture
+that disallow loading objects without indirect branch tracking support.
+.SH RETURN VALUE
+On success, 0 is returned.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+For
+.BR PR_GET_CFI ,
+.I status
+points to an invalid address.
+.TP
+.B EINVAL
+The underlying branch landing pad functionality is not supported by the
+architecture or CPU.
+.TP
+.B EINVAL
+An unsupported CFI variant (other than
+.BR PR_CFI_BRANCH_LANDING_PADS )
+was passed as the second argument, or the unused fourth or fifth argument
+was nonzero.
+.TP
+.B EINVAL
+For
+.BR PR_SET_CFI ,
+indirect branch tracking state is already locked, neither
+.B PR_CFI_ENABLE
+nor
+.B PR_CFI_DISABLE
+was specified in
+.IR status ,
+both
+.B PR_CFI_ENABLE
+and
+.B PR_CFI_DISABLE
+were specified simultaneously, or unknown bits were set in
+.IR status .
+.SH VERSIONS
+Added in Linux 7.0.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR prctl (2),
+.BR dlopen (3)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
