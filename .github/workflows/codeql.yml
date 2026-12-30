@@ -26,14 +26,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install gcc, make, rsync
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends gcc make rsync
       - name: Cache Linux v7.4 UAPI headers
         id: uapi-cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: /tmp/uapi-v7.4
           key: linux-uapi-v7.4-x86
@@ -44,7 +44,7 @@ jobs:
           make -C /tmp/linux-v7.4 ARCH=x86 INSTALL_HDR_PATH=/tmp/uapi-v7.4 headers_install
           rm -rf /tmp/linux-v7.4
       - name: Initialize CodeQL (c-cpp)
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: c-cpp
           build-mode: manual
@@ -69,7 +69,7 @@ jobs:
           echo "Compiled ${COUNT} in-repo C files for CodeQL tracing"
           test "${COUNT}" -ge 30
       - name: Perform CodeQL Analysis (c-cpp)
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           category: /language:c-cpp
 
@@ -82,13 +82,13 @@ jobs:
       matrix:
         language: [python, actions]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Initialize CodeQL (${{ matrix.language }})
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: ${{ matrix.language }}
           build-mode: none
       - name: Perform CodeQL Analysis (${{ matrix.language }})
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           category: /language:${{ matrix.language }}
