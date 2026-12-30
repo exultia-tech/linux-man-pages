@@ -1,31 +1,18 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH getxattrat 2 (date) "Linux man-pages (unreleased)"
+.TH GETXATTRAT 2 "2026-12-29" "Linux 6.13" "Linux System Calls Manual"
 .SH NAME
 getxattrat \- retrieve an extended attribute value relative to a directory file descriptor
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.BR "#include <fcntl.h>" "        /* Definition of " AT_* " constants */"
-.BR "#include <linux/xattr.h>" "  /* Definition of " "struct xattr_args" " */"
-.BR "#include <sys/syscall.h>" "  /* Definition of " SYS_* " constants */"
-.B #include <unistd.h>
-.fi
-.P
-.SY ssize_t\~syscall(
-.B SYS_getxattrat,
-.BI int\~ dirfd ,
-.BI const\~char\~* pathname ,
-.BI unsigned\~int\~ at_flags ,
-.BI const\~char\~* name ,
-.BI struct\~xattr_args\~* uargs ,
-.BI size_t\~ usize );
-.YS
-.P
+.EX
+#include <fcntl.h>
+#include <linux/xattr.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+.PP
+ssize_t syscall(SYS_getxattrat, int dirfd, const char *pathname,
+                unsigned int at_flags, const char *name,
+                struct xattr_args *uargs, size_t usize);
+.EE
+.PP
 .IR Note :
 glibc provides no wrapper for
 .BR getxattrat (),
@@ -43,12 +30,12 @@ and
 .IR at_flags .
 The attribute value is placed in the buffer described by
 .IR uargs .
-.P
+.PP
 .BR getxattrat ()
 operates like
 .BR getxattr (2),
 except for the differences described here.
-.P
+.PP
 If the pathname given in
 .I pathname
 is relative,
@@ -60,7 +47,7 @@ the calling process,
 as is done by
 .BR getxattr (2)
 for a relative pathname).
-.P
+.PP
 If
 .I pathname
 is relative and
@@ -73,14 +60,14 @@ is interpreted relative to the current working directory of the
 calling process
 (like
 .BR getxattr (2)).
-.P
+.PP
 If
 .I pathname
 is absolute,
 then
 .I dirfd
 is ignored.
-.P
+.PP
 See
 .BR openat (2)
 for an explanation of the need for
@@ -95,8 +82,7 @@ of the following flags:
 .B AT_EMPTY_PATH
 If
 .I pathname
-is an empty string
-.RB ( "" )
+is an empty string ("")
 or NULL,
 operate on the file referred to by
 .I dirfd
@@ -122,17 +108,14 @@ structure,
 defined in
 .I <linux/xattr.h>
 as follows:
-.P
-.in +4n
 .EX
 struct xattr_args {
-    __aligned_u64 value;  /* User-space buffer for attribute value */
+    __aligned_u64 value;  /* User\-space buffer for value */
     __u32         size;   /* Size of buffer in bytes */
     __u32         flags;  /* Must be 0 for getxattrat() */
 };
 .EE
-.in
-.P
+.PP
 The
 .I usize
 argument specifies the size of the structure passed in
@@ -140,7 +123,7 @@ argument specifies the size of the structure passed in
 (typically
 .IR "sizeof(struct xattr_args)" )
 to allow future extensibility.
-.P
+.PP
 The fields of
 .I struct xattr_args
 are as follows:
@@ -178,6 +161,22 @@ this field must be 0;
 otherwise,
 the call fails with
 .BR EINVAL .
+.PP
+.BR getxattrat ()
+was added alongside
+.BR setxattrat (2),
+.BR listxattrat (2),
+and
+.BR removexattrat (2)
+to allow operating on extended attributes
+(such as security labels)
+relative to a pinned directory file descriptor
+or directly on a file descriptor without read access,
+avoiding a
+.IR /proc/ pid /fd/ fd
+detour that requires a mounted
+.BR proc (5)
+filesystem.
 .SH RETURN VALUE
 On success,
 .BR getxattrat ()
@@ -225,14 +224,14 @@ it was opened with
 .IR name ,
 .IR uargs ,
 or
-.I uargs->value
+.I uargs\->value
 points outside the caller's accessible address space.
 .TP
 .B EINVAL
 An invalid flag was specified in
 .IR at_flags ;
 or
-.I uargs->flags
+.I uargs\->flags
 is nonzero;
 or
 .I usize
@@ -264,28 +263,12 @@ or are disabled.
 .TP
 .B ERANGE
 The size of the buffer specified by
-.I uargs->size
+.I uargs\->size
 is too small to hold the attribute value.
+.SH VERSIONS
+Added in Linux 6.13.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 6.13.
-.SH NOTES
-.BR getxattrat ()
-was added alongside
-.BR setxattrat (2),
-.BR listxattrat (2),
-and
-.BR removexattrat (2)
-to allow operating on extended attributes
-(such as security labels)
-relative to a pinned directory file descriptor
-or directly on a file descriptor without read access,
-avoiding a
-.IR /proc/ pid /fd/ fd
-detour that requires a mounted
-.BR proc (5)
-filesystem.
 .SH SEE ALSO
 .BR getxattr (2),
 .BR listxattrat (2),

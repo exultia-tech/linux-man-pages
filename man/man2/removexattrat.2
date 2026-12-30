@@ -1,26 +1,17 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH removexattrat 2 (date) "Linux man-pages (unreleased)"
+.TH REMOVEXATTRAT 2 "2026-12-29" "Linux 6.13" "Linux System Calls Manual"
 .SH NAME
 removexattrat \- remove an extended attribute
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.BR "#define _GNU_SOURCE" "         /* See feature_test_macros(7) */"
-.BR "#include <fcntl.h>" "          /* Definition of " AT_* " constants */"
-.BR "#include <sys/syscall.h>" "    /* Definition of " SYS_* " constants */"
-.B #include <unistd.h>
-.fi
-.P
-.nf
-.BI "int syscall(SYS_removexattrat, int " dirfd ", const char *" pathname ,
-.BI "            unsigned int " at_flags ", const char *" name );
-.fi
-.P
+.EX
+#define _GNU_SOURCE
+#include <fcntl.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+.PP
+int syscall(SYS_removexattrat, int dirfd, const char *pathname,
+            unsigned int at_flags, const char *name);
+.EE
+.PP
 .IR Note :
 glibc provides no wrapper for
 .BR removexattrat (),
@@ -39,7 +30,7 @@ and
 It operates in the same way as
 .BR removexattr (2),
 except for the differences described here.
-.P
+.PP
 If
 .I pathname
 is relative,
@@ -56,7 +47,7 @@ without race conditions and without needing a
 path on a mounted
 .BR proc (5)
 filesystem.
-.P
+.PP
 If
 .I pathname
 is relative and
@@ -68,14 +59,14 @@ then
 is interpreted relative to the current working directory of the calling process
 (like
 .BR removexattr (2)).
-.P
+.PP
 If
 .I pathname
 is absolute,
 then
 .I dirfd
 is ignored.
-.P
+.PP
 .I at_flags
 is a bit mask constructed by ORing zero or more of the following flags:
 .TP
@@ -96,7 +87,7 @@ do not dereference it:
 instead remove the extended attribute from the link itself
 (as with
 .BR lremovexattr (2)).
-.P
+.PP
 See
 .BR openat (2)
 for an explanation of the need for
@@ -159,10 +150,10 @@ was not specified in
 is relative and
 .I dirfd
 is a file descriptor referring to a file other than a directory.
+.SH VERSIONS
+Added in Linux 6.13.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 6.13.
 .SH SEE ALSO
 .BR getxattr (2),
 .BR listxattr (2),

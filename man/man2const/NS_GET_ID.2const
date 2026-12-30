@@ -1,27 +1,14 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH NS_GET_ID 2const (date) "Linux man-pages (unreleased)"
+.TH NS_GET_ID 2 "2026-12-29" "Linux 6.18" "Linux System Calls Manual"
 .SH NAME
-NS_GET_ID
-\-
-retrieve the unique identifier of a namespace
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
+ns_get_id \- retrieve the unique identifier of a namespace
 .SH SYNOPSIS
-.nf
-.BR "#include <linux/nsfs.h>" "  /* Definition of " NS_GET_ID " */"
-.B #include <linux/types.h>
-.B #include <sys/ioctl.h>
-.fi
-.P
-.SY int\~ioctl(
-.BI int\~ fd ,
-.B NS_GET_ID,
-.BI __u64\~* id );
-.YS
+.EX
+#include <linux/nsfs.h>
+#include <linux/types.h>
+#include <sys/ioctl.h>
+.PP
+int ioctl(int fd, NS_GET_ID, __u64 *id);
+.EE
 .SH DESCRIPTION
 The
 .B NS_GET_ID
@@ -31,7 +18,7 @@ referred to by the file descriptor
 .I fd
 and stores it in the unsigned 64-bit integer pointed to by
 .IR id .
-.P
+.PP
 Unlike
 .BR NS_GET_MNTNS_ID ,
 which only supports mount namespaces and fails with
@@ -39,7 +26,7 @@ which only supports mount namespaces and fails with
 for other namespace types,
 .B NS_GET_ID
 supports all namespace types.
-.P
+.PP
 The initial namespaces have fixed identifiers defined by
 .I enum init_ns_id
 in
@@ -80,10 +67,10 @@ does not refer to a namespace file.
 Namespace files on which
 .B NS_GET_ID
 can be invoked.
+.SH VERSIONS
+Added in Linux 6.18.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 6.18.
 .SH SEE ALSO
 .BR ioctl (2),
 .BR ioctl_nsfs (2),

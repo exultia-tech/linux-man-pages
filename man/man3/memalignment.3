@@ -1,41 +1,33 @@
-.\" Copyright (c) 2026 Linux man-pages contributors
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH memalignment 3 (date) "Linux man-pages (unreleased)"
+.TH MEMALIGNMENT 3 "2026-12-29" "glibc 2.43" "Linux Library Functions Manual"
 .SH NAME
 memalignment \- determine the byte alignment of a pointer
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.B #include <stdlib.h>
-.P
-.BI "size_t memalignment(const void *" p );
-.fi
-.P
-.RS -4
+.EX
+#define _ISOC23_SOURCE
+#include <stdlib.h>
+.PP
+size_t memalignment(const void *p);
+.EE
+.PP
 Feature Test Macro Requirements for glibc (see
 .BR feature_test_macros (7)):
-.RE
-.P
+.PP
 .BR memalignment ():
-.nf
-    _ISOC23_SOURCE
-.fi
+.RS 4
+.B _ISOC23_SOURCE
+.RE
 .SH DESCRIPTION
 The
 .BR memalignment ()
 function determines the byte alignment of the pointer
 .IR p .
-.P
+.PP
 If
 .I p
 is a null pointer,
 .BR memalignment ()
 returns 0.
-.P
+.PP
 If
 .I p
 is not a null pointer,
@@ -45,9 +37,10 @@ representing the byte alignment of the address in
 .IR p .
 For a pointer to an object of type
 .IR T ,
-the returned value is at least the alignment requirement of
-.I T
-.RB ( _Alignof ).
+the returned value is at least the
+.B _Alignof
+alignment requirement of
+.IR T .
 .SH RETURN VALUE
 If
 .I p
@@ -62,10 +55,9 @@ giving the byte alignment of
 No errors are defined.
 This function does not modify
 .IR errno .
+.SH VERSIONS
+Added in glibc 2.43, C23.
 .SH STANDARDS
-C23.
-.SH HISTORY
-glibc 2.43.
 C23.
 .SH SEE ALSO
 .BR aligned_alloc (3),

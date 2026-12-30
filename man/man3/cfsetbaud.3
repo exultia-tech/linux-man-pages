@@ -1,30 +1,22 @@
-.\" Copyright (c) 2026 Linux man-pages contributors
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH cfsetbaud 3 (date) "Linux man-pages (unreleased)"
+.TH CFSETBAUD 3 "2026-12-29" "glibc 2.42" "Linux Library Functions Manual"
 .SH NAME
 cfsetbaud \- set input and output baud rates in a termios structure
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.B #include <termios.h>
-.P
-.BI "int cfsetbaud(struct termios *" termios_p ", baud_t " baud );
-.fi
-.P
-.RS -4
+.EX
+#define _GNU_SOURCE
+#include <termios.h>
+.PP
+int cfsetbaud(struct termios *termios_p, baud_t baud);
+.EE
+.PP
 Feature Test Macro Requirements for glibc (see
 .BR feature_test_macros (7)):
-.RE
-.P
+.PP
 .BR cfsetbaud ():
-.nf
-    Since glibc 2.42:
-        _GNU_SOURCE
-.fi
+.RS 4
+Since glibc 2.42:
+.B _GNU_SOURCE
+.RE
 .SH DESCRIPTION
 .BR cfsetbaud ()
 sets both the input and output baud rates stored in the
@@ -33,7 +25,7 @@ structure pointed to by
 .I termios_p
 to
 .IR baud .
-.P
+.PP
 The
 .I baud
 argument has type
@@ -41,7 +33,7 @@ argument has type
 and specifies the numeric baud rate value
 (including
 .BR B0 ).
-.P
+.PP
 Updating the baud rates in
 .I *termios_p
 does not immediately change the settings of any terminal device;
@@ -50,7 +42,7 @@ pass
 .I termios_p
 to
 .BR tcsetattr (3).
-.P
+.PP
 The companion functions
 .BR cfsetobaud ()
 and
@@ -75,10 +67,10 @@ is set to indicate the error.
 The
 .I baud
 value is invalid or not supported.
+.SH VERSIONS
+Added in glibc 2.42.
 .SH STANDARDS
 GNU.
-.SH HISTORY
-glibc 2.42.
 .SH SEE ALSO
 .BR cfgetispeed (3),
 .BR cfgetospeed (3),
@@ -87,4 +79,4 @@ glibc 2.42.
 .BR cfsetspeed (3),
 .BR tcgetattr (3),
 .BR tcsetattr (3),
-.BR termios (3)
+.BR termios (7)

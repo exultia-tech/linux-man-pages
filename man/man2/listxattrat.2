@@ -1,25 +1,16 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH listxattrat 2 (date) "Linux man-pages (unreleased)"
+.TH LISTXATTRAT 2 "2026-12-29" "Linux 6.13" "Linux System Calls Manual"
 .SH NAME
 listxattrat \- list extended attribute names relative to a directory file descriptor
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.BR "#include <fcntl.h>" "            /* Definition of " AT_* " constants */"
-.BR "#include <sys/syscall.h>" "      /* Definition of " SYS_* " constants */"
-.B #include <unistd.h>
-.fi
-.P
-.nf
-.BI "ssize_t syscall(SYS_listxattrat, int " dirfd ", const char *" pathname ,
-.BI "                unsigned int " at_flags ", char *" list ", size_t " size );
-.fi
-.P
+.EX
+#include <fcntl.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+.PP
+ssize_t syscall(SYS_listxattrat, int dirfd, const char *pathname,
+                unsigned int at_flags, char *list, size_t size);
+.EE
+.PP
 .IR Note :
 glibc provides no wrapper for
 .BR listxattrat (),
@@ -31,7 +22,7 @@ The
 system call operates in the same way as
 .BR listxattr (2),
 except for the differences described here.
-.P
+.PP
 .BR listxattrat ()
 retrieves the list of extended attribute names associated with the file
 specified by
@@ -48,7 +39,7 @@ one after the other.
 Names of extended attributes to which the calling process does not have access
 may be omitted from the list.
 The length of the attribute name list is returned.
-.P
+.PP
 If
 .I size
 is specified as zero,
@@ -59,7 +50,7 @@ returns the current size of the list of extended attribute names
 unchanged).
 This can be used to determine the size of the buffer
 that should be supplied in a subsequent call.
-.P
+.PP
 If the pathname given in
 .I pathname
 is relative,
@@ -70,7 +61,7 @@ referred to by the file descriptor
 as is done by
 .BR listxattr (2)
 for a relative pathname).
-.P
+.PP
 If
 .I pathname
 is relative and
@@ -82,14 +73,14 @@ then
 is interpreted relative to the current working directory of the calling process
 (like
 .BR listxattr (2)).
-.P
+.PP
 If
 .I pathname
 is absolute,
 then
 .I dirfd
 is ignored.
-.P
+.PP
 .I at_flags
 is a bit mask containing zero or more of the following flags:
 .TP
@@ -123,16 +114,30 @@ like
 dereferences symbolic links,
 like
 .BR listxattr (2).)
-.P
+.PP
 See
 .BR openat (2)
 for an explanation of the need for
 .BR listxattrat ().
+.PP
+.BR listxattrat ()
+was added alongside
+.BR setxattrat (2),
+.BR getxattrat (2),
+and
+.BR removexattrat (2)
+to allow operating on extended attributes relative to a pinned directory
+or on a file descriptor without read access,
+avoiding race conditions and avoiding the need for a
+.IR /proc/ pid /fd/ fd
+detour requiring a mounted
+.BR proc (5)
+filesystem.
 .SH RETURN VALUE
 On success,
 a nonnegative number is returned indicating the size (in bytes)
 of the extended attribute name list.
-.P
+.PP
 On failure,
 \-1 is returned and
 .I errno
@@ -159,7 +164,7 @@ The
 of the
 .I list
 buffer is too small to hold the result.
-.P
+.PP
 The following additional errors can occur for
 .BR listxattrat ():
 .TP
@@ -187,24 +192,10 @@ An invalid flag was specified in
 is relative and
 .I dirfd
 is a file descriptor referring to a file other than a directory.
+.SH VERSIONS
+Added in Linux 6.13.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 6.13.
-.SH NOTES
-.BR listxattrat ()
-was added alongside
-.BR setxattrat (2),
-.BR getxattrat (2),
-and
-.BR removexattrat (2)
-to allow operating on extended attributes relative to a pinned directory
-or on a file descriptor without read access,
-avoiding race conditions and avoiding the need for a
-.IR /proc/ pid /fd/ fd
-detour requiring a mounted
-.BR proc (5)
-filesystem.
 .SH SEE ALSO
 .BR getxattr (2),
 .BR getxattrat (2),

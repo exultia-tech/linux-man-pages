@@ -1,21 +1,14 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH rseq_slice_yield 2 (date) "Linux man-pages (unreleased)"
+.TH RSEQ_SLICE_YIELD 2 "2026-12-29" "Linux 7.0" "Linux System Calls Manual"
 .SH NAME
 rseq_slice_yield \- yield the CPU at the end of an rseq time slice extension
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.BR "#include <sys/syscall.h>" "      /* Definition of " SYS_* " constants */"
-.B #include <unistd.h>
-.P
-.B long syscall(SYS_rseq_slice_yield);
-.fi
-.P
+.EX
+#include <sys/syscall.h>
+#include <unistd.h>
+.PP
+long syscall(SYS_rseq_slice_yield);
+.EE
+.PP
 .IR Note :
 glibc provides no wrapper for
 .BR rseq_slice_yield (),
@@ -27,14 +20,14 @@ The
 system call yields the current processor without side effects
 when a thread that was granted an rseq time slice extension
 has finished its critical work before being forced out.
-.P
+.PP
 The system call itself does not invoke the scheduler directly;
 system call entry work immediately relinquishes the CPU
 and schedules if required.
 Invoking
 .BR rseq_slice_yield ()
 also clears the calling thread's recorded yield indicator.
-.P
+.PP
 .BR sched_yield (2)
 is not suitable for ending a time slice extension
 because it unconditionally schedules,
@@ -62,7 +55,7 @@ or was revoked
 invoking a system call other than
 .BR rseq_slice_yield (),
 or being scheduled out earlier due to a subsequent interrupt).
-.P
+.PP
 On error,
 \-1 is returned,
 and
@@ -74,10 +67,10 @@ is set to indicate the error.
 This system call is not implemented by the running kernel
 (for example, the kernel was built without support for
 .BR rseq_slice_yield ()).
+.SH VERSIONS
+Added in Linux 7.0.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 7.0.
 .SH SEE ALSO
 .BR sched_yield (2),
 .BR syscall (2)

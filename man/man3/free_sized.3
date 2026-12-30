@@ -1,23 +1,17 @@
-.\" Copyright (C) 2026 Linux man-pages contributors
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH free_sized 3 (date) "Linux man-pages (unreleased)"
+.TH FREE_SIZED 3 "2026-12-29" "glibc 2.43" "Linux Library Functions Manual"
 .SH NAME
 free_sized \- free dynamic memory with an explicit size
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.B #include <stdlib.h>
-.P
-.BI "void free_sized(void *" ptr ", size_t " size );
-.fi
-.P
+.EX
+#define _ISOC23_SOURCE
+#include <stdlib.h>
+.PP
+void free_sized(void *ptr, size_t size);
+.EE
+.PP
 Feature Test Macro Requirements for glibc (see
 .BR feature_test_macros (7)):
-.P
+.PP
 .BR free_sized ():
 .RS 4
 .B _ISOC23_SOURCE
@@ -33,12 +27,12 @@ which must have been returned by a previous call to
 .BR calloc (3),
 or
 .BR realloc (3).
-.P
+.PP
 If
 .I ptr
 is NULL,
 no operation is performed.
-.P
+.PP
 The
 .I size
 argument must be equal to the original requested size provided to
@@ -52,7 +46,7 @@ For a block allocated by
 must be equal to
 .I nmemb
 multiplied by the element size in bytes.
-.P
+.PP
 .BR free_sized ()
 must not be used to free blocks allocated by
 .BR aligned_alloc (3),
@@ -70,7 +64,7 @@ with an explicit alignment and size,
 use
 .BR free_aligned_sized (3)
 instead.
-.P
+.PP
 It is also forbidden to call
 .BR free_sized ()
 for allocations that the caller did not directly allocate
@@ -82,7 +76,7 @@ or
 continue using
 .BR free (3)
 for those cases.
-.P
+.PP
 If
 .I ptr
 was not returned by a compatible allocation function,
@@ -93,18 +87,7 @@ or if
 .I ptr
 has already been freed,
 undefined behavior occurs.
-.SH RETURN VALUE
-The
-.BR free_sized ()
-function returns no value.
-.SH ERRORS
-No errors are defined.
-.SH STANDARDS
-C23.
-.SH HISTORY
-glibc 2.43,
-C23.
-.SH NOTES
+.PP
 In glibc,
 .BR free_sized ()
 is defined as a weak symbol that forwards directly to
@@ -116,6 +99,16 @@ leaving size validation to sanitizers
 and allowing existing
 .BR malloc (3)
 replacements to continue to work.
+.SH RETURN VALUE
+The
+.BR free_sized ()
+function returns no value.
+.SH ERRORS
+No errors are defined.
+.SH VERSIONS
+Added in glibc 2.43, C23.
+.SH STANDARDS
+C23.
 .SH SEE ALSO
 .BR aligned_alloc (3),
 .BR calloc (3),

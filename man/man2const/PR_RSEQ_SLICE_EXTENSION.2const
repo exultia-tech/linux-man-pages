@@ -1,27 +1,18 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH PR_RSEQ_SLICE_EXTENSION 2const (date) "Linux man-pages (unreleased)"
+.TH PR_RSEQ_SLICE_EXTENSION 2 "2026-12-29" "Linux 7.0" "Linux System Calls Manual"
 .SH NAME
-PR_RSEQ_SLICE_EXTENSION
-\-
-get or set rseq time slice extension enablement
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
+pr_rseq_slice_extension \- get or set rseq time slice extension enablement
 .SH SYNOPSIS
-.nf
-.BR "#include <linux/prctl.h>" "  /* Definition of " PR_* " constants */"
-.B #include <sys/prctl.h>
-.P
-.BI "int prctl(PR_RSEQ_SLICE_EXTENSION, unsigned long " op ,
-.BI "          unsigned long " flags ", 0L, 0L);"
-.fi
+.EX
+#include <linux/prctl.h>
+#include <sys/prctl.h>
+.PP
+int prctl(PR_RSEQ_SLICE_EXTENSION, unsigned long op,
+          unsigned long flags, 0L, 0L);
+.EE
 .SH DESCRIPTION
 Get or set whether the calling thread may request
 restartable sequence (rseq) time slice extensions.
-.P
+.PP
 The
 .I op
 argument specifies the operation:
@@ -78,10 +69,10 @@ No rseq pointer is registered for the calling thread during
 .TP
 .B EOPNOTSUPP
 Time slice extensions are disabled or the registered rseq ABI is not v2.
+.SH VERSIONS
+Added in Linux 7.0.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 7.0.
 .SH SEE ALSO
-.MR prctl 2 ,
-.MR rseq_slice_yield 2
+.BR prctl (2),
+.BR rseq_slice_yield (2)

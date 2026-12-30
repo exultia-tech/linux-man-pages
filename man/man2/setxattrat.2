@@ -1,26 +1,18 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH setxattrat 2 (date) "Linux man-pages (unreleased)"
+.TH SETXATTRAT 2 "2026-12-29" "Linux 6.13" "Linux System Calls Manual"
 .SH NAME
 setxattrat \- set an extended attribute value
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.BR "#include <fcntl.h>" "          /* Definition of " AT_* " constants */"
-.BR "#include <linux/xattr.h>" "    /* Definition of " "struct xattr_args" " and"
-.BR "" "                             " XATTR_* " constants */"
-.BR "#include <sys/syscall.h>" "    /* Definition of " SYS_* " constants */"
-.B #include <unistd.h>
-.fi
-.P
-.BI "int syscall(SYS_setxattrat, int " dirfd ", const char *" pathname ,
-.BI "            unsigned int " at_flags ", const char *" name ,
-.BI "            const struct xattr_args *" args ", size_t " size );
-.P
+.EX
+#include <fcntl.h>
+#include <linux/xattr.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+.PP
+int syscall(SYS_setxattrat, int dirfd, const char *pathname,
+            unsigned int at_flags, const char *name,
+            const struct xattr_args *args, size_t size);
+.EE
+.PP
 .IR Note :
 glibc provides no wrapper for
 .BR setxattrat (),
@@ -39,7 +31,7 @@ and
 .BR fsetxattr (2)
 with the ability to resolve relative pathnames against a directory file descriptor
 or operate directly on an open file descriptor.
-.P
+.PP
 If the pathname given in
 .I pathname
 is relative,
@@ -51,7 +43,7 @@ the calling process,
 as is done by
 .BR setxattr (2)
 for a relative pathname).
-.P
+.PP
 If
 .I pathname
 is relative and
@@ -63,14 +55,14 @@ then
 is interpreted relative to the current working directory of the
 calling process (like
 .BR setxattr (2)).
-.P
+.PP
 If
 .I pathname
 is absolute,
 then
 .I dirfd
 is ignored.
-.P
+.PP
 The
 .I at_flags
 argument is a bit mask containing zero or more of the following flags:
@@ -92,7 +84,7 @@ do not dereference it;
 instead operate on the symbolic link itself
 (like
 .BR lsetxattr (2)).
-.P
+.PP
 The extended attribute value,
 its size,
 and operation flags are passed via the
@@ -102,8 +94,6 @@ whose size in bytes is specified in
 .I size
 (normally
 .IR "sizeof(struct xattr_args)" ):
-.P
-.in +4n
 .EX
 struct xattr_args {
     __aligned_u64 value;
@@ -111,8 +101,7 @@ struct xattr_args {
     __u32         flags;
 };
 .EE
-.in
-.P
+.PP
 The fields of
 .I struct xattr_args
 are as follows:
@@ -250,10 +239,10 @@ or the caller lacks permission to set the attribute
 setting a
 .I user.*
 attribute on a symbolic link).
+.SH VERSIONS
+Added in Linux 6.13.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 6.13.
 .SH SEE ALSO
 .BR getxattr (2),
 .BR listxattr (2),

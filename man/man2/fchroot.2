@@ -1,21 +1,14 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH fchroot 2 (date) "Linux man-pages (unreleased)"
+.TH FCHROOT 2 "2026-12-29" "Linux 7.3" "Linux System Calls Manual"
 .SH NAME
 fchroot \- change root directory
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.BR "#include <sys/syscall.h>" "      /* Definition of " SYS_* " constants */"
-.B #include <unistd.h>
-.P
-.BI "int syscall(SYS_fchroot, int " fd ", unsigned int " flags );
-.fi
-.P
+.EX
+#include <sys/syscall.h>
+#include <unistd.h>
+.PP
+int syscall(SYS_fchroot, int fd, unsigned int flags);
+.EE
+.PP
 .IR Note :
 glibc provides no wrapper for
 .BR fchroot (),
@@ -29,7 +22,7 @@ referred to by the open file descriptor
 This directory will be used for pathnames beginning with
 .IR / .
 The root directory is inherited by all children of the calling process.
-.P
+.PP
 Only a privileged process
 (Linux: one with the
 .B CAP_SYS_CHROOT
@@ -37,7 +30,7 @@ capability in its user namespace)
 may call
 .BR fchroot ()
 on a directory file descriptor.
-.P
+.PP
 This call changes an ingredient in the pathname resolution process
 and does nothing else.
 In particular,
@@ -50,11 +43,20 @@ so that after the call
 .I .
 can be outside the tree rooted at
 .IR / .
-.P
+.PP
 The
 .I flags
 argument is reserved for future extensions
 and must currently be specified as 0.
+.PP
+.BR fchroot ()
+provides a file-descriptor-based counterpart to
+.BR chroot (2),
+analogous to the relationship between
+.BR fchdir (2)
+and
+.BR chdir (2),
+avoiding pathname resolution races when changing the root directory.
 .SH RETURN VALUE
 On success,
 zero is returned.
@@ -83,19 +85,10 @@ does not refer to a directory.
 .TP
 .B EPERM
 The caller has insufficient privilege.
+.SH VERSIONS
+Added in Linux 7.3.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 7.3.
-.SH NOTES
-.BR fchroot ()
-provides a file-descriptor-based counterpart to
-.BR chroot (2),
-analogous to the relationship between
-.BR fchdir (2)
-and
-.BR chdir (2),
-avoiding pathname resolution races when changing the root directory.
 .SH SEE ALSO
 .BR chdir (2),
 .BR chroot (2),

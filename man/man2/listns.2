@@ -1,29 +1,18 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH listns 2 (date) "Linux man-pages (unreleased)"
+.TH LISTNS 2 "2026-12-29" "Linux 6.19" "Linux System Calls Manual"
 .SH NAME
 listns \- list active namespaces
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.B #include <linux/nsfs.h>
-.B #include <stddef.h>
-.B #include <stdint.h>
-.B #include <sys/syscall.h>
-.B #include <unistd.h>
-.fi
-.P
-.SY ssize_t\~listns(
-.BI const\~struct\~ns_id_req\~* req ,
-.BI uint64_t\~* ns_ids ,
-.BI size_t\~ nr_ns_ids ,
-.BI unsigned\~int\~ flags );
-.YS
-.P
+.EX
+#include <linux/nsfs.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+.PP
+ssize_t listns(const struct ns_id_req *req, uint64_t *ns_ids,
+               size_t nr_ns_ids, unsigned int flags);
+.EE
+.PP
 .IR Note :
 glibc provides no wrapper for
 .BR listns (),
@@ -37,7 +26,7 @@ storing up to
 .I nr_ns_ids
 nonzero 64-bit namespace IDs in the buffer pointed to by
 .IR ns_ids .
-.P
+.PP
 The
 .I req
 argument points to a
@@ -75,11 +64,11 @@ Reserved; must be set to 0.
 .I user_ns_id
 A user namespace ID used to scope the listing,
 or 0 for a global listing.
-.P
+.PP
 The
 .I flags
 argument must currently be 0.
-.P
+.PP
 Namespace IDs returned by
 .BR listns ()
 are nonzero and can be used with
@@ -118,10 +107,10 @@ or a nonzero reserved field),
 or
 .I flags
 is nonzero.
+.SH VERSIONS
+Added in Linux 6.19.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 6.19.
 .SH SEE ALSO
 .BR ioctl (2),
 .BR open_by_handle_at (2),

@@ -1,29 +1,22 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH free_aligned_sized 3 (date) "Linux man-pages (unreleased)"
+.TH FREE_ALIGNED_SIZED 3 "2026-12-29" "glibc 2.43" "Linux Library Functions Manual"
 .SH NAME
 free_aligned_sized \- free aligned dynamic memory with known alignment and size
-.SH LIBRARY
-Standard C library
-.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
-.nf
-.B #include <stdlib.h>
-.P
-.BI "void free_aligned_sized(void *" ptr ", size_t " alignment ", size_t " size );
-.fi
-.P
-.RS -4
+.EX
+#define _ISOC23_SOURCE
+#include <stdlib.h>
+.PP
+void free_aligned_sized(void *ptr, size_t alignment, size_t size);
+.EE
+.PP
 Feature Test Macro Requirements for glibc (see
 .BR feature_test_macros (7)):
-.RE
-.P
+.PP
 .BR free_aligned_sized ():
-.nf
-    _ISOC23_SOURCE (or ISO C23 mode)
-.fi
+.RS 4
+.B _ISOC23_SOURCE
+(or ISO C23 mode)
+.RE
 .SH DESCRIPTION
 The
 .BR free_aligned_sized ()
@@ -34,7 +27,7 @@ which must have been returned by a previous call to
 .BR memalign (3),
 or
 .BR posix_memalign (3).
-.P
+.PP
 The
 .I alignment
 and
@@ -47,12 +40,12 @@ or
 .BR posix_memalign (3)
 when allocating
 .IR ptr .
-.P
+.PP
 If
 .I ptr
 is NULL,
 no operation is performed.
-.P
+.PP
 Otherwise,
 if
 .I ptr
@@ -75,11 +68,10 @@ The
 function returns no value.
 .SH ERRORS
 No errors are defined.
+.SH VERSIONS
+Added in glibc 2.43, C23.
 .SH STANDARDS
 C23.
-.SH HISTORY
-C23,
-glibc 2.43.
 .SH SEE ALSO
 .BR aligned_alloc (3),
 .BR free (3),

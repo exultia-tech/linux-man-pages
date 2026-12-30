@@ -1,39 +1,44 @@
-.\" Copyright, the authors of the Linux man-pages project
-.\"
-.\" SPDX-License-Identifier: Linux-man-pages-copyleft
-.\"
-.TH mseal 2 (date) "Linux man-pages (unreleased)"
+.TH MSEAL 2 "2026-12-29" "Linux 6.10" "Linux System Calls Manual"
 .SH NAME
 mseal \- seal memory mappings
-.SH LIBRARY
-Standard C library
-.RI ( libc ", " \-lc )
 .SH SYNOPSIS
-.nf
-.B #define _GNU_SOURCE
-.B #include <sys/mman.h>
-.P
-.BI "int mseal(void *" addr ", size_t " len ", unsigned long " flags );
-.fi
+.EX
+#define _GNU_SOURCE
+#include <sys/mman.h>
+.PP
+int mseal(void *addr, size_t len, unsigned long flags);
+.EE
 .SH DESCRIPTION
 .BR mseal ()
 seals the memory mappings in the address range
-.RI [ addr ", " addr " + " len ),
+[
+.I addr
+,
+.I addr
++
+.I len
+),
 preventing subsequent modifications to the sealed mappings
 such as changing memory protections with
 .BR mprotect (2)
 or unmapping them with
 .BR munmap (2).
-.P
+.PP
 .I addr
 must be aligned to the system page size.
 The entire range
-.RI [ addr ", " addr " + " len )
+[
+.I addr
+,
+.I addr
++
+.I len
+)
 must be mapped.
-.P
+.PP
 .I flags
 is reserved for future use and must be specified as 0.
-.P
+.PP
 Applying
 .BR mseal ()
 to an already-sealed memory range is idempotent and succeeds.
@@ -64,7 +69,13 @@ or the specified address range is invalid.
 .TP
 .B ENOMEM
 The address range
-.RI [ addr ", " addr " + " len )
+[
+.I addr
+,
+.I addr
++
+.I len
+)
 contains unmapped memory.
 .TP
 .B ENOSYS
@@ -74,10 +85,10 @@ system call.
 .TP
 .B EPERM
 The kernel does not permit memory sealing in this environment.
+.SH VERSIONS
+Linux 6.10, glibc 2.43.
 .SH STANDARDS
 Linux.
-.SH HISTORY
-Linux 6.10, glibc 2.43.
 .SH SEE ALSO
 .BR mmap (2),
 .BR mprotect (2),
