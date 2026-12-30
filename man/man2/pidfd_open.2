@@ -25,7 +25,7 @@ Standard C library
 glibc provides no wrapper for
 .BR pidfd_open (),
 necessitating the use of
-.BR syscall (2).
+.MR syscall 2 .
 .SH DESCRIPTION
 The
 .BR pidfd_open ()
@@ -44,7 +44,7 @@ argument either has the value 0, or contains the following flags:
 Return a nonblocking file descriptor.
 If the task referred to by the file descriptor has not yet terminated,
 then an attempt to wait on the file descriptor using
-.BR waitid (2)
+.MR waitid 2
 will immediately return the error
 .B EAGAIN
 rather than blocking.
@@ -78,7 +78,7 @@ The per-process limit on the number of open file descriptors has been reached
 (see the description of
 .B RLIMIT_NOFILE
 in
-.BR getrlimit (2)).
+.MR getrlimit 2 ).
 .TP
 .B ENFILE
 The system-wide limit on the total number of open files has been reached.
@@ -97,10 +97,23 @@ does not exist.
 Linux.
 .SH HISTORY
 Linux 5.3.
+.TP
+.B PIDFD_NONBLOCK
+Linux 5.10.
+.TP
+.B PIDFD_THREAD
+Linux 6.9.
+.TP
+.B PIDFD_INFO_COREDUMP_SIGNAL
+Linux 6.19.
+.TP
+.B PIDFD_INFO_COREDUMP_CODE
+.\" commit 701f7f4fbabbf4989ba6fbf033b160dd943221d5
+Linux 7.1.
 .SH NOTES
 The following code sequence can be used to obtain a file descriptor
 for the child of
-.BR fork (2):
+.MR fork 2 :
 .P
 .in +4n
 .EX
@@ -124,7 +137,7 @@ the disposition of
 has not been explicitly set to
 .B SIG_IGN
 (see
-.BR sigaction (2));
+.MR sigaction 2 );
 .IP \[bu]
 the
 .B SA_NOCLDWAIT
@@ -133,18 +146,18 @@ flag was not specified while establishing a handler for
 or while setting the disposition of that signal to
 .B SIG_DFL
 (see
-.BR sigaction (2));
+.MR sigaction 2 );
 and
 .IP \[bu]
 the zombie process was not reaped elsewhere in the program
 (e.g., either by an asynchronously executed signal handler or by
-.BR wait (2)
+.MR wait 2
 or similar in another thread).
 .P
 If any of these conditions does not hold,
 then the child process (along with a PID file descriptor that refers to it)
 should instead be created using
-.BR clone (2)
+.MR clone 2
 with the
 .B CLONE_PIDFD
 flag.
@@ -153,21 +166,21 @@ flag.
 A PID file descriptor returned by
 .BR pidfd_open ()
 (or by
-.BR clone (2)
+.MR clone 2
 with the
 .B CLONE_PID
 flag) can be used for the following purposes:
 .IP \[bu] 3
 The
-.BR pidfd_send_signal (2)
+.MR pidfd_send_signal 2
 system call can be used to send a signal to the process referred to by
 a PID file descriptor.
 .IP \[bu]
 A PID file descriptor can be monitored using
-.BR poll (2),
-.BR select (2),
+.MR poll 2 ,
+.MR select 2 ,
 and
-.BR epoll (7).
+.MR epoll 7 .
 .IP
 When the task that it refers to terminates and becomes a zombie,
 these interfaces indicate the file descriptor as readable
@@ -177,10 +190,10 @@ When the task is reaped, these interfaces produce a hangup event
 .RB ( EPOLLHUP ).
 .IP
 Note, however, that in the current implementation,
-nothing can be read from the file descriptor
-.RB ( read (2)
+nothing can be read from the file descriptor;
+.MR read 2
 on the file descriptor fails with the error
-.BR EINVAL ).
+.BR EINVAL .
 The polling behavior depends on whether
 .B PIDFD_THREAD
 flag was used when obtaining the file descriptor:
@@ -200,20 +213,20 @@ only when the last thread in the thread group exits.
 .IP \[bu]
 If the PID file descriptor refers to a child of the calling process,
 then it can be waited on using
-.BR waitid (2).
+.MR waitid 2 .
 .IP \[bu]
 The
-.BR pidfd_getfd (2)
+.MR pidfd_getfd 2
 system call can be used to obtain a duplicate of a file descriptor
 of another process referred to by a PID file descriptor.
 .IP \[bu]
 A PID file descriptor can be used as the argument of
-.BR setns (2)
+.MR setns 2
 in order to move into one or more of the same namespaces as the process
 referred to by the file descriptor.
 .IP \[bu]
 A PID file descriptor can be used as the argument of
-.BR process_madvise (2)
+.MR process_madvise 2
 in order to provide advice on the memory usage patterns of the process
 referred to by the file descriptor.
 .IP \[bu]
@@ -221,7 +234,7 @@ The
 .B PIDFD_GET_INFO
 .MR ioctl 2
 operation queries metadata about the target task in
-.IR "struct pidfd_info"
+.I "struct pidfd_info"
 (defined in
 .IR <linux/pidfd.h> ).
 Passing a NULL
@@ -229,7 +242,11 @@ Passing a NULL
 pointer fails with
 .BR EINVAL ;
 an invalid user pointer with a non-NULL address fails with
-.BR EFAULT .
+.BR EFAULT ;
+and an ioctl command whose encoded structure size is smaller than
+.B PIDFD_INFO_SIZE_VER0
+fails with
+.BR ENOTTY .
 Since Linux 6.19,
 the
 .B PIDFD_INFO_COREDUMP_SIGNAL
@@ -237,10 +254,50 @@ flag (paired with the
 .I coredump_signal
 field of
 .IR "struct pidfd_info" )
-exposes the signal that caused a coredump before the process is reaped
+exposes the signal number
+.RI ( si_signo )
+that caused a coredump before the process is reaped
 and is returned whenever
 .B PIDFD_INFO_COREDUMP
 is requested on a coredumped task.
+Since Linux 7.1,
+the
+.B PIDFD_INFO_COREDUMP_CODE
+flag (paired with the
+.I coredump_code
+field of
+.IR "struct pidfd_info" ,
+expanding the structure to
+.BR PIDFD_INFO_SIZE_VER3 )
+exposes the signal code
+.RI ( si_code ,
+such as
+.B SEGV_ACCERR
+for
+.BR SIGSEGV )
+that caused the coredump
+and is always returned in
+.I mask
+alongside
+.B PIDFD_INFO_COREDUMP_SIGNAL
+whenever
+.B PIDFD_INFO_COREDUMP
+is requested on a coredumped task
+and the caller's structure is large enough to hold the field.
+When
+.B PIDFD_INFO_SUPPORTED_MASK
+is requested in
+.IR mask ,
+the kernel sets
+.B PIDFD_INFO_COREDUMP_CODE
+in
+.I supported_mask
+to indicate support for this field.
+Fields that do not fit within the structure size encoded in the
+.MR ioctl 2
+command are neither reported in
+.I mask
+nor written.
 .P
 The
 .BR pidfd_open ()
@@ -250,17 +307,17 @@ The alternative is to obtain a file descriptor by opening a
 .IR /proc/ pid
 directory.
 However, the latter technique is possible only if the
-.BR proc (5)
+.MR proc 5
 filesystem is mounted;
 furthermore, the file descriptor obtained in this way is
 .I not
 pollable and can't be waited on with
-.BR waitid (2).
+.MR waitid 2 .
 .SH EXAMPLES
 The program below opens a PID file descriptor for the
 process whose PID is specified as its command-line argument.
 It then uses
-.BR poll (2)
+.MR poll 2
 to monitor the file descriptor for process exit, as indicated by an
 .B EPOLLIN
 event.
@@ -317,13 +374,14 @@ main(int argc, char *argv[])
 .EE
 .\" SRC END
 .SH SEE ALSO
-.BR clone (2),
-.BR kill (2),
-.BR pidfd_getfd (2),
-.BR pidfd_send_signal (2),
-.BR poll (2),
-.BR process_madvise (2),
-.BR select (2),
-.BR setns (2),
-.BR waitid (2),
-.BR epoll (7)
+.MR clone 2 ,
+.MR ioctl 2 ,
+.MR kill 2 ,
+.MR pidfd_getfd 2 ,
+.MR pidfd_send_signal 2 ,
+.MR poll 2 ,
+.MR process_madvise 2 ,
+.MR select 2 ,
+.MR setns 2 ,
+.MR waitid 2 ,
+.MR epoll 7

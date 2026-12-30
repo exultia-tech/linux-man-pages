@@ -1,0 +1,75 @@
+{
+  "item_id": 214,
+  "symbol": "PIDFD_INFO_COREDUMP_CODE",
+  "source": "linux_uapi",
+  "category": "pidfd",
+  "priority": "P1",
+  "target_path": "man/man2/pidfd_open.2",
+  "is_new_page": false,
+  "introduced_commit": "701f7f4fbabbf4989ba6fbf033b160dd943221d5",
+  "introduced_version": "Linux 7.1",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Document PIDFD_INFO_COREDUMP_CODE (and struct pidfd_info.coredump_code / PIDFD_INFO_SIZE_VER3, added in Linux 7.1) in pidfd_open(2), modernize cross-references to .MR, and verify runtime coredump si_code reporting, supported_mask advertisement, VER0 size compatibility, and EINVAL/EFAULT/ENOTTY error handling.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 97,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 14,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 1471,
+      "summary": "Verified 701f7f4fbabb -> Linux 7.1"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 429,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3718,
+      "summary": "PASS in 7.4.0 (3718 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 1407,
+      "summary": "Checked 9 constant(s), 3 errno ref(s), 1 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: PIDFD_INFO_SUPPORTED_MASK reports PIDFD_INFO_COREDUMP_CODE (supported_mask=0xff)\nPASS: PIDFD_INFO_COREDUMP_CODE returned coredump_signal=11 (SIGSEGV) coredump_code=2 (SEGV_ACCERR)\nPASS: PIDFD_INFO_SIZE_VER0 leaves PIDFD_INFO_COREDUMP_CODE unset and untouched\nPASS: PIDFD_GET_INFO with NULL arg returns EINVAL\nPASS: PIDFD_GET_INFO with invalid pointer returns EFAULT\nPASS: PIDFD_GET_INFO with undersized struct returns ENOTTY",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "8d4d7ec2aa6b8baabf570519603136ade566061ebb224168e7c8ea95fd86c6dd",
+    "man_sha256": "84b2ccdb4acfece7a331df23c0f811eac05f3785c92402d22cfcb44b12d8d0b0"
+  }
+}
