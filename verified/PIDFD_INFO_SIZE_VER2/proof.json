@@ -1,0 +1,75 @@
+{
+  "item_id": 142,
+  "symbol": "PIDFD_INFO_SIZE_VER2",
+  "source": "linux_uapi",
+  "category": "pidfd",
+  "priority": "P1",
+  "target_path": "man/man2/pidfd_open.2",
+  "is_new_page": false,
+  "introduced_commit": "dfd78546c95330db2252e0d7e937a15ab5eddb4e",
+  "introduced_version": "Linux 6.19",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Document PIDFD_INFO_SIZE_VER2 (80 bytes), PIDFD_INFO_SUPPORTED_MASK, and struct pidfd_info.supported_mask introduced in Linux 6.19 in man/man2/pidfd_open.2, and verify the VER2 ioctl size boundary, supported_mask reporting, and EINVAL/EFAULT/ENOTTY error handling at runtime.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 84,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 25,
+      "summary": "Verified 2 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 1660,
+      "summary": "Verified dfd78546c953 -> Linux 6.19"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 232,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3369,
+      "summary": "PASS in 7.4.0 (3369 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 95,
+      "summary": "Checked 8 constant(s), 0 errno ref(s), 1 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: PIDFD_INFO_SIZE_VER2 == 80 (sizeof(struct pidfd_info) == 88)\nPASS: PIDFD_GET_INFO returned supported_mask=0xff\nPASS: PIDFD_INFO_SUPPORTED_MASK omitted when not requested\nPASS: PIDFD_INFO_SIZE_VER2 ioctl succeeded and respected 80-byte boundary\nPASS: VER2 ioctl with NULL arg failed with EINVAL\nPASS: VER2 ioctl with inaccessible pointer failed with EFAULT\nPASS: undersized PIDFD_GET_INFO ioctl failed with ENOTTY",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "6c4c5e8cf7e1f329eae85385ec2f81bda28c9772ba0bdce00900197b0fd1eff9",
+    "man_sha256": "ac72184d47e790aa05d831bbb5efc5f53e634595821f806644bd8ad6a2ef717c"
+  }
+}
