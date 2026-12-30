@@ -1,36 +1,30 @@
 Name
-       Release - automated Exultia Nomos release process
+       Release - automated Exultia release process
 
 Synopsis
-       Verify, apply-fork, record-security, publish, scan, and release.
+       Verify, apply, record provenance, publish, scan, and release.
 
 Description
        Releases of the Exultia Linux man-pages continuation are produced
-       by Exultia Nomos and maintained by William S. Strika (@wstrika) /
+       automatically and maintained by William S. Strika (@wstrika) /
        Exultia Technologies, PBC (<info@exultia.tech>).
 
    Steps
-       (1)  Verify & apply to fork
-            Run the 6-gate Exultia Nomos pipeline (`groff_mandoc_lint`,
+       (1)  Verify & apply to repository
+            Run the 6-gate Exultia verification pipeline (`groff_mandoc_lint`,
             `uapi_header_verify`, `git_provenance`, `test_compile` with
             `-fanalyzer`, `qemu_vm_exec` on live Linux KVM, and
-            `anti_hallucination_audit`), then commit verified pages and
-            proofs with:
-
-                $ ./bin/nomos apply-fork --fork-dir <linux-man-pages>
+            `anti_hallucination_audit`), then commit verified pages,
+            `test.c`, and `proof.json` artifacts under `verified/`.
 
        (2)  Record compiler/toolchain provenance & historical archive
             Snapshot `toolchain-manifest.json`, kernel `.config` files,
             matrix C probes, `proof.json` SHA-256 digests, and
-            `historical-archive/`:
-
-                $ ./bin/nomos record-security --fork-dir <linux-man-pages>
+            `historical-archive/`.
 
        (3)  Build portal artifacts (.deb, .tar.xz, inline previews)
             Generate direct-download packages and pre-rendered sanitized
-            HTML previews published to <https://obol.exultia.tech/nomos>:
-
-                $ ./bin/nomos publish --fork-dir <linux-man-pages>
+            HTML previews published to <https://obol.exultia.tech/man>.
 
        (4)  Update lsm (when cutting a named release)
             Update `Version` and `Entered-date` in <lsm>.
@@ -42,7 +36,7 @@ Description
             zero open CodeQL alerts.
 
 Files
-   nomos-verified/
+   verified/
        Verified C tests, proof.json records, matrix probes, and toolchain
        provenance.
 

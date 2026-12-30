@@ -37,8 +37,8 @@ int main(void)
         return 0;
     }
 
-    const char *dir = "/tmp/nomos_matrix_fchroot";
-    const char *marker = "/tmp/nomos_matrix_fchroot/marker";
+    const char *dir = "/tmp/kvm_matrix_fchroot";
+    const char *marker = "/tmp/kvm_matrix_fchroot/marker";
     (void)mkdir(dir, 0755);
     int mfd = open(marker, O_CREAT | O_WRONLY | O_TRUNC, 0644);
     if (mfd >= 0) {

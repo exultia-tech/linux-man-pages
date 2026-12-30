@@ -86,7 +86,7 @@ make -C "${LINUX_SRC}" O="${KBUILD}" defconfig kvm_guest.config
     -d DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT \
     -d MODULES
 
-if [[ "${NOMOS_KASAN:-0}" == "1" ]]; then
+if [[ "${ENABLE_KASAN:-0}" == "1" ]]; then
     "${LINUX_SRC}/scripts/config" --file "${KBUILD}/.config" \
         -e KASAN \
         -e UBSAN \

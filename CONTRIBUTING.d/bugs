@@ -8,7 +8,7 @@ Description
            <https://github.com/exultia-tech/linux-man-pages/issues>
 
        Pull requests accompanied by a minimal reproducible C test case
-       (and updated proof metadata when modifying nomos-verified/ pages)
+       (and updated proof metadata when modifying verified/ pages)
        are welcome.
 
        If you are unsure whether a bug is in the manual page or in the

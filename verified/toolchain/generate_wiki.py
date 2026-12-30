@@ -673,7 +673,7 @@ def _load_current_pages(repo_root: Path) -> list[dict[str, Any]]:
 
 
 def _load_verified_proofs(repo_root: Path) -> list[dict[str, Any]]:
-    vdir = repo_root / "nomos-verified"
+    vdir = repo_root / "verified"
     if not vdir.is_dir():
         return []
     proofs: list[dict[str, Any]] = []
@@ -798,9 +798,9 @@ def _render_verified_page(
     slug_by_full_rel: dict[str, str],
 ) -> str:
     lines = [
-        "# Nomos Verified Pages",
+        "# KVM Verified Pages",
         "",
-        f"Every page below passed all **6 deterministic Exultia Nomos gates** (including live QEMU/KVM execution) and is browsable inline at {portal_url}.",
+        f"Every page below passed all **6 deterministic Exultia verification gates** (including live QEMU/KVM execution) and is browsable inline at {portal_url}.",
         "",
         f"**Total verified symbols:** `{len(proofs)}`",
         "",
@@ -836,8 +836,8 @@ def _render_verified_page(
                 c_cell = "—"
             links = [
                 f"[man]({_blob_url(repo_slug, branch, tgt)})",
-                f"[test.c]({_blob_url(repo_slug, branch, f'nomos-verified/{sym}/test.c')})",
-                f"[proof.json]({_blob_url(repo_slug, branch, f'nomos-verified/{sym}/proof.json')})",
+                f"[test.c]({_blob_url(repo_slug, branch, f'verified/{sym}/test.c')})",
+                f"[proof.json]({_blob_url(repo_slug, branch, f'verified/{sym}/proof.json')})",
             ]
             lines.append(
                 f"| {md_code(sym)} | {ver} | {tgt_lbl} | `{q_ms} ms` | {c_cell} | {' · '.join(links)} |"
@@ -847,7 +847,7 @@ def _render_verified_page(
 
 
 def _render_matrix_page(repo_root: Path, repo_slug: str, branch: str) -> str:
-    mp = repo_root / "nomos-verified" / "matrix-results.json"
+    mp = repo_root / "verified" / "matrix-results.json"
     lines = [
         "# KVM Verification Matrix",
         "",
@@ -855,7 +855,7 @@ def _render_matrix_page(repo_root: Path, repo_slug: str, branch: str) -> str:
         "",
     ]
     if not mp.is_file():
-        lines.append("_Matrix results file (`nomos-verified/matrix-results.json`) not present._")
+        lines.append("_Matrix results file (`verified/matrix-results.json`) not present._")
         return "\n".join(lines) + "\n"
 
     data = json.loads(mp.read_text(encoding="utf-8"))
@@ -868,7 +868,7 @@ def _render_matrix_page(repo_root: Path, repo_slug: str, branch: str) -> str:
     for slug in sorted(results.keys()):
         res = results[slug]
         cells_by_id = {c.get("kernel_id"): c for c in (res.get("cells") or [])}
-        probe_rel = f"nomos-verified/matrix-probes/{slug}_probe.c"
+        probe_rel = f"verified/matrix-probes/{slug}_probe.c"
         row = [
             md_code(slug),
             md_cell(str(res.get("feature_label") or "")),
@@ -888,24 +888,24 @@ def _render_matrix_page(repo_root: Path, repo_slug: str, branch: str) -> str:
         lines.append("| " + " | ".join(row) + " |")
 
     lines.extend(["", "## Probes & Raw Matrix Data", ""])
-    lines.append(f"- Full results JSON: [`nomos-verified/matrix-results.json`]({_blob_url(repo_slug, branch, 'nomos-verified/matrix-results.json')})")
+    lines.append(f"- Full results JSON: [`verified/matrix-results.json`]({_blob_url(repo_slug, branch, 'verified/matrix-results.json')})")
     for slug in sorted(results.keys()):
         res = results[slug]
         doc = str(res.get("verified_doc_page") or "")
         doc_note = f" — documented in [`{doc}`]({_blob_url(repo_slug, branch, doc)})" if doc else ""
         lines.append(
-            f"- [`{slug}_probe.c`]({_blob_url(repo_slug, branch, f'nomos-verified/matrix-probes/{slug}_probe.c')}) (`{res.get('feature_label')}`){doc_note}"
+            f"- [`{slug}_probe.c`]({_blob_url(repo_slug, branch, f'verified/matrix-probes/{slug}_probe.c')}) (`{res.get('feature_label')}`){doc_note}"
         )
     lines.append("")
     return "\n".join(lines)
 
 
 def _render_toolchain_page(repo_root: Path, repo_slug: str, branch: str) -> str:
-    mf_path = repo_root / "nomos-verified" / "toolchain" / "toolchain-manifest.json"
+    mf_path = repo_root / "verified" / "toolchain" / "toolchain-manifest.json"
     lines = [
         "# Toolchain & Security Scanning",
         "",
-        f"Snapshot of the compiler, linker, QEMU, linter, kernel `.config`, and security scanning stack recorded in [`nomos-verified/toolchain/`]({_blob_url(repo_slug, branch, 'nomos-verified/toolchain')}).",
+        f"Snapshot of the compiler, linker, QEMU, linter, kernel `.config`, and security scanning stack recorded in [`verified/toolchain/`]({_blob_url(repo_slug, branch, 'verified/toolchain')}).",
         "",
     ]
     if not mf_path.is_file():
@@ -945,7 +945,7 @@ def _render_toolchain_page(repo_root: Path, repo_slug: str, branch: str) -> str:
         "## Automated Security Scanning",
         "",
         f"- **GitHub CodeQL** (`c-cpp`, `python`, `actions`): [`codeql.yml`]({_blob_url(repo_slug, branch, '.github/workflows/codeql.yml')})",
-        f"- **Nomos Security Scan (SARIF v2.1.0)**: [`security-scan.yml`]({_blob_url(repo_slug, branch, '.github/workflows/security-scan.yml')}) — `gcc -fanalyzer -Wall -Wextra -Werror`, `cppcheck`, column-0 roff unsafe-macro auditing (excluding `.EX/.EE`), `proof.json` SHA-256 checks, `groff`/`mandoc` lint, `shellcheck`, and MIT `gitleaks`",
+        f"- **Exultia Security Scan (SARIF v2.1.0)**: [`security-scan.yml`]({_blob_url(repo_slug, branch, '.github/workflows/security-scan.yml')}) — `gcc -fanalyzer -Wall -Wextra -Werror`, `cppcheck`, column-0 roff unsafe-macro auditing (excluding `.EX/.EE`), `proof.json` SHA-256 checks, `groff`/`mandoc` lint, `shellcheck`, and MIT `gitleaks`",
         f"- **Automated Wiki Catalog & Full Pages**: [`update-wiki.yml`]({_blob_url(repo_slug, branch, '.github/workflows/update-wiki.yml')})",
         f"- **Dependabot**: [`dependabot.yml`]({_blob_url(repo_slug, branch, '.github/dependabot.yml')})",
         f"- **Security Policy**: [`SECURITY.md`]({_blob_url(repo_slug, branch, 'SECURITY.md')})",
@@ -1021,12 +1021,12 @@ def _render_full_wiki_page(
         vlinks = []
         for sym in sorted(set(verified_syms)):
             vlinks.append(
-                f"`{sym}` ([proof.json]({_blob_url(repo_slug, branch, f'nomos-verified/{sym}/proof.json')}), "
-                f"[test.c]({_blob_url(repo_slug, branch, f'nomos-verified/{sym}/test.c')}))"
+                f"`{sym}` ([proof.json]({_blob_url(repo_slug, branch, f'verified/{sym}/proof.json')}), "
+                f"[test.c]({_blob_url(repo_slug, branch, f'verified/{sym}/test.c')}))"
             )
-        nav_bits.append("**6/6 Nomos-Verified:** " + ", ".join(vlinks))
+        nav_bits.append("**6/6 KVM-Verified:** " + ", ".join(vlinks))
     nav_bits.append(f"[Raw roff source]({_blob_url(repo_slug, branch, entry['full_rel'])})")
-    nav_bits.append(f"[Obol /nomos]({portal_url})")
+    nav_bits.append(f"[Obol /man]({portal_url})")
 
     lines = [f"# {title}", "", " · ".join(nav_bits)]
     if aliases:
@@ -1040,7 +1040,7 @@ def generate_wiki(
     repo_root: Path,
     out_dir: Path,
     repo_slug: str = "exultia-tech/linux-man-pages",
-    portal_url: str = "https://obol.exultia.tech/nomos",
+    portal_url: str = "https://obol.exultia.tech/man",
     branch: str = "main",
     render_full_pages: bool = True,
 ) -> dict[str, Any]:
@@ -1065,7 +1065,7 @@ def generate_wiki(
         "Home",
         "_Sidebar",
         "_Footer",
-        "Nomos-Verified-Pages",
+        "KVM-Verified-Pages",
         "KVM-Verification-Matrix",
         "Section-1-Commands",
         "Section-2-System-Calls",
@@ -1247,7 +1247,7 @@ def generate_wiki(
         "Deprecated & Obsolete Current Pages",
         "Current `man/` pages flagged by the 5-rule deterministic deprecation classifier (`unimplemented`, `obsolete`, `deprecated`, or `removed`).",
     )
-    pages["Nomos-Verified-Pages"] = _render_verified_page(proofs, repo_slug, branch, portal_url, slug_by_full_rel)
+    pages["KVM-Verified-Pages"] = _render_verified_page(proofs, repo_slug, branch, portal_url, slug_by_full_rel)
     pages["KVM-Verification-Matrix"] = _render_matrix_page(repo_root, repo_slug, branch)
     pages["Toolchain-and-Security"] = _render_toolchain_page(repo_root, repo_slug, branch)
 
@@ -1336,11 +1336,11 @@ def generate_wiki(
         f"| Active current pages | `{active_current}` |",
         f"| Deprecated / obsolete current pages | `{len(deprecated_current)}` |",
         f"| Historical archived pages | `{len(hist_entries)}` |",
-        f"| 6-gate Nomos verified symbols | `{len(proofs)}` |",
+        f"| 6-gate KVM verified symbols | `{len(proofs)}` |",
         "",
         "## Verification & Toolchain",
         "",
-        f"- {_wiki_link('Nomos Verified Pages', 'Nomos-Verified-Pages')} (`{len(proofs)}` symbols with `test.c` & `proof.json`)",
+        f"- {_wiki_link('KVM Verified Pages', 'KVM-Verified-Pages')} (`{len(proofs)}` symbols with `test.c` & `proof.json`)",
         f"- {_wiki_link('KVM Verification Matrix', 'KVM-Verification-Matrix')} (4 kernels × 5 showcases)",
         f"- {_wiki_link('Toolchain & Security Scanning', 'Toolchain-and-Security')} (CodeQL, SARIF, digests)",
         "",
@@ -1378,7 +1378,7 @@ def generate_wiki(
         f"- [Live Portal]({portal_url})",
         "",
         "**Verification**",
-        f"- {_wiki_link('Nomos Verified Pages', 'Nomos-Verified-Pages')}",
+        f"- {_wiki_link('KVM Verified Pages', 'KVM-Verified-Pages')}",
         f"- {_wiki_link('KVM Matrix', 'KVM-Verification-Matrix')}",
         f"- {_wiki_link('Toolchain & Security', 'Toolchain-and-Security')}",
         "",
@@ -1413,7 +1413,7 @@ def generate_wiki(
 
     pages["_Footer"] = (
         "Maintained by **William S. Strika (`@wstrika`) — Exultia Technologies, PBC** · "
-        f"Auto-cataloged & rendered by `nomos-verified/toolchain/generate_wiki.py` · [Obol /nomos]({portal_url})\n"
+        f"Auto-cataloged & rendered by `verified/toolchain/generate_wiki.py` · [Obol /man]({portal_url})\n"
     )
 
     for slug, content in sorted(pages.items()):
@@ -1435,7 +1435,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo-root", default=".")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--repo-slug", default="exultia-tech/linux-man-pages")
-    ap.add_argument("--portal-url", default="https://obol.exultia.tech/nomos")
+    ap.add_argument("--portal-url", default="https://obol.exultia.tech/man")
     ap.add_argument("--branch", default="main")
     ap.add_argument("--index-only", action="store_true")
     args = ap.parse_args(argv)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Portable stdlib-only security scanner for Exultia Nomos & linux-man-pages (JSON + SARIF v2.1.0)."""
+"""Portable stdlib-only security scanner for Exultia linux-man-pages (JSON + SARIF v2.1.0)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-TOOL_NAME = "exultia-nomos-security-scan"
+TOOL_NAME = "exultia-manpages-security-scan"
 TOOL_VERSION = "1.0.0"
 
 GNU_SOURCE_DEF_RE = re.compile(r"^\s*#\s*define\s+_GNU_SOURCE\b", re.MULTILINE)
@@ -140,7 +140,7 @@ def scan_c_file(
         if use_compat:
             # Ensure _GNU_SOURCE is active before -include compat_header pulls <features.h>,
             # while commenting the source line in-place to preserve exact line numbers.
-            tmp_dir_obj = tempfile.TemporaryDirectory(prefix="nomos-compat-")
+            tmp_dir_obj = tempfile.TemporaryDirectory(prefix="manpages-compat-")
             target_src = Path(tmp_dir_obj.name) / c_path.name
             patched = GNU_SOURCE_DEF_RE.sub("/* _GNU_SOURCE */", text)
             patched = ISOC23_SOURCE_DEF_RE.sub("/* _ISOC23_SOURCE */", patched)
@@ -286,7 +286,7 @@ def scan_verified_dir(
     has_groff = shutil.which("groff") is not None
     has_mandoc = shutil.which("mandoc") is not None
 
-    with tempfile.TemporaryDirectory(prefix="nomos-exscan-") as td:
+    with tempfile.TemporaryDirectory(prefix="manpages-exscan-") as td:
         td_path = Path(td)
         for proof_path in sorted(verified_dir.glob("*/proof.json")):
             checked_proofs += 1
@@ -447,7 +447,7 @@ def build_sarif(findings: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Portable security scanner for Nomos & linux-man-pages")
+    ap = argparse.ArgumentParser(description="Portable security scanner for Exultia linux-man-pages")
     ap.add_argument("--repo-root", default=".")
     ap.add_argument("--uapi-dir", default=None)
     ap.add_argument("--glibc-inc", default=None)

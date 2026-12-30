@@ -11,7 +11,7 @@ Description
 	or human produced the initial draft.
 
     Mandatory Verification Standards
-	Every new or updated manual page merged via Exultia Nomos must
+	Every new or updated manual page merged by Exultia must
 	pass all 6 deterministic verification gates:
 
 	1.  groff_mandoc_lint      — clean groff -t -man -ww and mandoc

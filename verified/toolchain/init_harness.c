@@ -84,7 +84,7 @@ static int cmdline_has_unpriv(void) {
         return 0;
     }
     buf[n] = '\0';
-    return strstr(buf, "nomos.unpriv=1") != NULL;
+    return strstr(buf, "kvm.unpriv=1") != NULL;
 }
 
 int main(void) {

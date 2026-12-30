@@ -11,7 +11,7 @@ SYSROOT_DIR="${ROOT}/vm/glibc-sysroot/${VER}"
 UAPI_INC="${ROOT}/vm/uapi-headers/v7.4/include"
 
 if [[ ! -d "${GLIBC_REPO}/.git" ]]; then
-    echo "ERROR: ${GLIBC_REPO} not found. Run ./bin/nomos sync first." >&2
+    echo "ERROR: ${GLIBC_REPO} not found. Clone sourceware glibc repository first." >&2
     exit 1
 fi
 if [[ ! -d "${UAPI_INC}" ]]; then

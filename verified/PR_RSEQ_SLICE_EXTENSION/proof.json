@@ -9,7 +9,7 @@
   "introduced_commit": "28621ec2d46c6adf7d33a6facbd83e2fa566bd34",
   "introduced_version": "Linux 7.0",
   "attempt": 5,
-  "backend": "nomos-remediation",
+  "backend": "manual-remediation",
   "model": "primary-source-grounded",
   "summary": "Add man/man2const/PR_RSEQ_SLICE_EXTENSION.2const (Linux 7.0) and verify EINVAL argument validation, GET=0 default, and SET=ENXIO without registered rseq.",
   "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",

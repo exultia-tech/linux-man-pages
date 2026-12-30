@@ -2,13 +2,13 @@
   "artifacts": {
     "vm/build_glibc.sh": {
       "path": "vm/build_glibc.sh",
-      "sha256": "f764cb4f7729ff92adb970cd14f4dd8c55eaa7b696e48cecb22dac169917d84a",
-      "size_bytes": 1898
+      "sha256": "7140234651b6d0b49d9c4712a05a70af3aaffd7950253f5a9639a4b31ec57f47",
+      "size_bytes": 1911
     },
     "vm/build_kernel.sh": {
       "path": "vm/build_kernel.sh",
-      "sha256": "56b3a576659114a09f9018066e10ef1017226017b666b9494fcfd6fad526906e",
-      "size_bytes": 2812
+      "sha256": "518a367249b5c1ebef18c2783dddc9aae5fa7df9517c20bb9890133508790012",
+      "size_bytes": 2813
     },
     "vm/build_musl.sh": {
       "path": "vm/build_musl.sh",
@@ -17,8 +17,8 @@
     },
     "vm/ci-glibc-2.44-compat.h": {
       "path": "vm/ci-glibc-2.44-compat.h",
-      "sha256": "adffdb2dd3996453fb9f793b8814e5caf0d4c6e0e0e1eb61b82798fae85fd9ba",
-      "size_bytes": 1259
+      "sha256": "d0aa347473f2164216e2a91aa5141682df4ac93d1491be079a6c480ed1413fb1",
+      "size_bytes": 1265
     },
     "vm/configs/kernel-v6.12.config": {
       "path": "vm/configs/kernel-v6.12.config",
@@ -47,8 +47,8 @@
     },
     "vm/init_harness.c": {
       "path": "vm/init_harness.c",
-      "sha256": "d1a4aa47550e37e092d043d79b97ebab5b456f9c4b7cd9eee47641a650f88ef3",
-      "size_bytes": 6209
+      "sha256": "4f0d2165551ac1856d3addc2ae0f8d6d38045ba2e5d2de640c3c23e937699a8e",
+      "size_bytes": 6207
     },
     "vm/kernels/bzImage-v6.12": {
       "path": "vm/kernels/bzImage-v6.12",

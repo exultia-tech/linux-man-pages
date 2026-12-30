@@ -42,8 +42,8 @@ int main(void)
     }
 
     /* Feature: O_EMPTYPATH reopening an O_PATH fd via openat(opath_fd, "", O_RDONLY|O_EMPTYPATH) */
-    const char *path = "/tmp/nomos_matrix_open";
-    const char payload[] = "nomos-o-emptypath";
+    const char *path = "/tmp/kvm_matrix_open";
+    const char payload[] = "kvm-o-emptypath";
     int fd = (int)syscall(__NR_openat, AT_FDCWD, path, O_CREAT | O_RDWR | O_TRUNC, 0600);
     if (fd < 0) {
         printf("FEATURE=FAIL\nERRNO=%s\nDETAIL=create temp file failed: %d\n", err_name(errno), errno);

@@ -54,14 +54,14 @@ jobs:
           mkdir -p /tmp/codeql-obj
           COUNT=0
           for f in \
-            "${GITHUB_WORKSPACE}/nomos-verified/toolchain/init_harness.c" \
-            "${GITHUB_WORKSPACE}"/nomos-verified/matrix-probes/*.c \
-            "${GITHUB_WORKSPACE}"/nomos-verified/*/test.c; do
+            "${GITHUB_WORKSPACE}/verified/toolchain/init_harness.c" \
+            "${GITHUB_WORKSPACE}"/verified/matrix-probes/*.c \
+            "${GITHUB_WORKSPACE}"/verified/*/test.c; do
             [ -f "$f" ] || continue
             out="/tmp/codeql-obj/$(basename "$(dirname "$f")")_$(basename "$f").o"
             gcc -c \
               -D_GNU_SOURCE -D_ISOC23_SOURCE \
-              -include "${GITHUB_WORKSPACE}/nomos-verified/toolchain/ci-glibc-2.44-compat.h" \
+              -include "${GITHUB_WORKSPACE}/verified/toolchain/ci-glibc-2.44-compat.h" \
               -isystem /tmp/uapi-v7.4/include \
               "$f" -o "$out"
             COUNT=$((COUNT + 1))

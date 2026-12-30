@@ -1,5 +1,5 @@
-#ifndef NOMOS_CI_GLIBC_244_COMPAT_H
-#define NOMOS_CI_GLIBC_244_COMPAT_H
+#ifndef EXULTIA_CI_GLIBC_244_COMPAT_H
+#define EXULTIA_CI_GLIBC_244_COMPAT_H
 
 /*
  * CI static-analysis compatibility declarations for glibc 2.42-2.44 APIs.
@@ -42,4 +42,4 @@ int mseal(void *addr, size_t len, unsigned long flags);
 #endif
 
 #endif /* __GLIBC_PREREQ */
-#endif /* NOMOS_CI_GLIBC_244_COMPAT_H */
+#endif /* EXULTIA_CI_GLIBC_244_COMPAT_H */

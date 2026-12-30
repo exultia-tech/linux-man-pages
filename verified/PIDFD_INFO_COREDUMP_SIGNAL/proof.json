@@ -9,7 +9,7 @@
   "introduced_commit": "036375522be8425874e9e0f907c7127e315c7a52",
   "introduced_version": "Linux 6.19",
   "attempt": 5,
-  "backend": "nomos-remediation",
+  "backend": "manual-remediation",
   "model": "primary-source-grounded",
   "summary": "Document PIDFD_INFO_COREDUMP_SIGNAL (Linux 6.19) and PIDFD_GET_INFO NULL (EINVAL) vs unmapped pointer (EFAULT) semantics in pidfd_open(2).",
   "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
