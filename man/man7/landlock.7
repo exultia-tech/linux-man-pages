@@ -43,10 +43,30 @@ it must be enabled at boot time.
 A ruleset can restrict access to kernel-defined permission categories
 by setting bits in the
 .I handled_permissions
-field of
+field
+.RB ( __u64 )
+of
 .I struct landlock_ruleset_attr
 passed to
 .MR landlock_create_ruleset 2 .
+Unknown bits in
+.I handled_permissions
+are rejected by
+.MR landlock_create_ruleset 2
+with
+.BR EINVAL .
+Denials for handled permissions fail with
+.BR EPERM ,
+and rules added with
+.MR landlock_add_rule 2
+must specify permissions that are handled by the ruleset's
+.I handled_permissions
+mask
+(otherwise
+.MR landlock_add_rule 2
+fails with
+.BR EINVAL ).
+.P
 Handled permissions apply deny-by-default enforcement across the category
 until rules are added with
 .MR landlock_add_rule 2 .
@@ -1470,6 +1490,9 @@ Full working code can be found in
 .TP
 .B LANDLOCK_RESTRICT_SELF_NO_NEW_PRIVS
 Linux 7.3 (Landlock ABI version 11).
+.TP
+.I struct landlock_ruleset_attr.handled_permissions
+Linux 7.4 (Landlock ABI version 12).
 .TP
 .B LANDLOCK_RULE_NAMESPACE
 Linux 7.4 (Landlock ABI version 12).
