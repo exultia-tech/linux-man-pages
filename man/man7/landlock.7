@@ -39,6 +39,136 @@ To be able to use these system calls,
 the running kernel must support Landlock and
 it must be enabled at boot time.
 .\"
+.SS Permission flags
+A ruleset can restrict access to kernel-defined permission categories
+by setting bits in the
+.I handled_permissions
+field of
+.I struct landlock_ruleset_attr
+passed to
+.MR landlock_create_ruleset 2 .
+Handled permissions apply deny-by-default enforcement across the category
+until rules are added with
+.MR landlock_add_rule 2 .
+Denials of handled permissions fail with
+.B EPERM
+(matching Landlock scope denials rather than filesystem
+.B EACCES
+denials).
+.TP
+.BR LANDLOCK_PERMISSION_NAMESPACE_USE "  (since Landlock ABI version 12)"
+Restrict which namespace types
+.RB ( CLONE_NEW*
+flags)
+a sandboxed thread can create,
+join,
+or acquire a file descriptor for.
+This covers namespace creation via
+.MR clone 2 ,
+.MR unshare 2 ,
+.MR open_tree 2 ,
+and
+.MR fsmount 2 ,
+as well as joining an existing namespace via
+.MR setns 2 .
+.IP
+Enforcement uses a flat per-layer allowed-types bitmask
+with no domain-ancestry bypass and no namespace-creator tracking;
+every enclosing Landlock layer that handles
+.B LANDLOCK_PERMISSION_NAMESPACE_USE
+must allow the requested namespace type.
+Creating a user namespace
+.RB ( CLONE_NEWUSER )
+does not require capabilities
+and can be restricted directly by Landlock.
+Non-user namespace types require
+.B CAP_SYS_ADMIN
+before the Landlock namespace check is reached;
+when
+.B LANDLOCK_PERMISSION_CAPABILITY_USE
+is also handled,
+both permissions must allow the operation.
+.IP
+Allowed and quieted namespace types are configured by calling
+.MR landlock_add_rule 2
+with
+.B LANDLOCK_RULE_NAMESPACE
+and a
+.I struct landlock_namespace_attr
+structure:
+.IP
+.in +4n
+.EX
+struct landlock_namespace_attr {
+    __u64 permissions;
+    __u64 allowed_namespace_types;
+    __u64 quiet_namespace_types;
+};
+.EE
+.in
+.IP
+The fields are interpreted as follows:
+.RS
+.TP
+.I permissions
+Must be set to
+.BR LANDLOCK_PERMISSION_NAMESPACE_USE .
+Setting this field to 0 fails with
+.BR ENOMSG .
+Setting any other bit,
+or adding a rule when the ruleset does not handle
+.BR LANDLOCK_PERMISSION_NAMESPACE_USE ,
+fails with
+.BR EINVAL .
+.TP
+.I allowed_namespace_types
+Bitmask of namespace types
+.RB ( CLONE_NEW*
+flags)
+to allow under this rule.
+Unknown bits are silently ignored for forward compatibility.
+.TP
+.I quiet_namespace_types
+Bitmask of namespace types
+.RB ( CLONE_NEW*
+flags)
+whose denial by this layer is not submitted to audit,
+even when
+.MR landlock_restrict_self 2
+enables audit logging.
+Only audit records attributed to the youngest denying layer are suppressed;
+denial tracepoints still fire.
+Bits also set in
+.I allowed_namespace_types
+have no effect.
+Unknown bits are silently ignored.
+.RE
+.IP
+At least one of
+.I allowed_namespace_types
+or
+.I quiet_namespace_types
+must be nonzero,
+otherwise
+.MR landlock_add_rule 2
+fails with
+.BR ENOMSG .
+This check runs before unknown bits are masked,
+so a rule setting only unknown bits succeeds with no runtime effect.
+The
+.I flags
+argument to
+.MR landlock_add_rule 2
+must be 0;
+flags such as
+.B LANDLOCK_ADD_RULE_QUIET
+are rejected with
+.BR EINVAL .
+Passing a NULL
+.I rule_attr
+pointer fails with
+.BR EFAULT .
+.\"
 .SS Restricting a thread
 Enforcing a ruleset with
 .BR landlock_restrict_self (2)
