@@ -43,92 +43,204 @@ value and then test whether the call failed with
 .BR EINVAL ,
 indicating that the kernel does not recognize this value.
 .SS Duplicating a file descriptor
-.TP
-.BR F_DUPFD (2const)
-.TQ
-.BR F_DUPFD_CLOEXEC (2const)
+See
+.MR F_DUPFD 2const
+and
+.MR F_DUPFD_CLOEXEC 2const .
 .SS File descriptor flags
-.TP
-.BR F_GETFD (2const)
-.TQ
-.BR F_SETFD (2const)
+See
+.MR F_GETFD 2const
+and
+.MR F_SETFD 2const .
 .SS File status flags
-.TP
-.BR F_GETFL (2const)
-.TQ
-.BR F_SETFL (2const)
+See
+.MR F_GETFL 2const
+and
+.MR F_SETFL 2const .
 .SS Advisory record locking
-.TP
-.BR F_SETLK (2const)
-.TQ
-.BR F_SETLKW (2const)
-.TQ
-.BR F_GETLK (2const)
+See
+.MR F_SETLK 2const ,
+.MR F_SETLKW 2const ,
+and
+.MR F_GETLK 2const .
 .SS Open file description locks (non-POSIX)
-.TP
-.BR F_OFD_SETLK (2const)
-.TQ
-.BR F_OFD_SETLKW (2const)
-.TQ
-.BR F_OFD_GETLK (2const)
+See
+.MR F_OFD_SETLK 2const ,
+.MR F_OFD_SETLKW 2const ,
+and
+.MR F_OFD_GETLK 2const .
 .SS Managing signals
-.TP
-.BR F_GETOWN (2const)
-.TQ
-.BR F_SETOWN (2const)
-.TQ
-.BR F_GETOWN_EX (2const)
-.TQ
-.BR F_SETOWN_EX (2const)
-.TQ
-.BR F_GETSIG (2const)
-.TQ
-.BR F_SETSIG (2const)
+See
+.MR F_GETOWN 2const ,
+.MR F_SETOWN 2const ,
+.MR F_GETOWN_EX 2const ,
+.MR F_SETOWN_EX 2const ,
+.MR F_GETSIG 2const ,
+and
+.MR F_SETSIG 2const .
 .SS Leases
-.TP
-.BR F_SETLEASE (2const)
-.TQ
-.BR F_GETLEASE (2const)
+See
+.MR F_SETLEASE 2const
+and
+.MR F_GETLEASE 2const .
 .SS Delegations
-.TP
-.BR F_SETDELEG (2const)
-.TQ
-.BR F_GETDELEG (2const)
+See
+.MR F_SETDELEG 2const
+and
+.MR F_GETDELEG 2const .
 .SS File and directory change notification (dnotify)
-.TP
-.BR F_NOTIFY (2const)
+See
+.MR F_NOTIFY 2const .
 .SS Changing the capacity of a pipe
-.TP
-.BR F_SETPIPE_SZ (2const)
-.TQ
-.BR F_GETPIPE_SZ (2const)
+See
+.MR F_SETPIPE_SZ 2const
+and
+.MR F_GETPIPE_SZ 2const .
 .SS File Sealing
-.TP
-.BR F_ADD_SEALS (2const)
-.TQ
-.BR F_GET_SEALS (2const)
+See
+.MR F_ADD_SEALS 2const
+and
+.MR F_GET_SEALS 2const .
 .SS File read/write hints
-.TP
-.BR F_GET_RW_HINT (2const)
-.TQ
-.BR F_SET_RW_HINT (2const)
-.TQ
-.BR F_GET_FILE_RW_HINT (2const)
-.TQ
-.BR F_SET_FILE_RW_HINT (2const)
+See
+.MR F_GET_RW_HINT 2const ,
+.MR F_SET_RW_HINT 2const ,
+.MR F_GET_FILE_RW_HINT 2const ,
+and
+.MR F_SET_FILE_RW_HINT 2const .
 .SS Open file description queries
-.TP
-.BR F_DUPFD_QUERY (2const)
-.TQ
-.BR F_CREATED_QUERY (2const)
+See
+.MR F_DUPFD_QUERY 2const
+and
+.MR F_CREATED_QUERY 2const .
 .SS Open flags
-Open flags such as
-.B O_EMPTYPATH
-(since Linux 7.2)
-are defined in
+The
 .I <fcntl.h>
-and documented in
-.MR open 2 .
+header (and the Linux UAPI header
+.IR <asm-generic/fcntl.h> )
+also defines file open flags used with
+.MR openat 2
+and
+.MR openat2 2 .
+.TP
+.BR O_EMPTYPATH " (since Linux 7.2)"
+Allow the pathname argument of
+.MR openat 2
+or
+.MR openat2 2
+to be an empty string (""),
+so that path resolution operates directly on the file referred to by
+the directory file descriptor argument.
+This enables obtaining an operable file descriptor from an
+.B O_PATH
+file descriptor without reopening it through
+.IR /proc/ pid /fd/ nr ,
+removing the dependency on a mounted
+.MR proc 5
+filesystem.
+.IP
+.B O_EMPTYPATH
+is permitted in combination with
+.B O_PATH
+(alongside
+.BR O_DIRECTORY ,
+.BR O_NOFOLLOW ,
+and
+.BR O_CLOEXEC ).
+Without
+.BR O_EMPTYPATH ,
+passing an empty pathname to
+.MR openat 2
+or
+.MR openat2 2
+fails with
+.BR ENOENT .
+On kernels that do not support
+.BR O_EMPTYPATH ,
+passing it to
+.MR openat2 2
+fails with
+.BR EINVAL .
+.IP
+Note that because
+.B O_EMPTYPATH
+allows reopening an
+.B O_PATH
+file descriptor directly,
+preventing
+.MR proc 5
+from being mounted
+(for example, inside a container without
+.I /proc
+mounted and with
+.B CAP_SYS_ADMIN
+dropped)
+can no longer be relied upon to prevent
+.B O_PATH
+file descriptors from being reopened read-write.
+.SS Special file descriptor sentinels
+The Linux UAPI header
+.I <linux/fcntl.h>
+defines special negative file descriptor sentinel values,
+including
+.BR FD_PIDFS_ROOT ,
+.BR FD_NSFS_ROOT ,
+and
+.BR FD_FAILFS_ROOT .
+.TP
+.BR FD_FAILFS_ROOT " (since Linux 7.3)"
+A file descriptor sentinel
+(\-10004)
+referring to the root of the
+.I failfs
+filesystem.
+Calling
+.MR fchdir 2
+with
+.B FD_FAILFS_ROOT
+moves the calling process's working directory into
+.I failfs
+and returns 0.
+No privileges are required.
+.IP
+Once the working directory is in
+.IR failfs ,
+every
+.BR AT_FDCWD -relative
+lookup fails with
+.BR EOPNOTSUPP ,
+including
+.I .
+and
+.IR .. ,
+and attempts to open
+.I /proc/self/cwd
+also fail with
+.BR EOPNOTSUPP .
+The
+.BR getcwd ()
+system call
+(see
+.MR getcwd 3 )
+reports the working directory as unreachable
+from the process root by returning a path prefixed with "(unreachable)".
+Lookups relative to explicit directory file descriptors are unaffected,
+and the working directory does not confine
+.I ..
+resolution.
+.IP
+Because
+.B FD_FAILFS_ROOT
+is a sentinel rather than an open file descriptor,
+passing it to
+.BR fcntl ()
+fails with
+.B EBADF
+(and on kernels prior to Linux 7.3,
+passing it to
+.MR fchdir 2
+fails with
+.BR EBADF ).
 .SH RETURN VALUE
 For a successful call, the return value depends on the operation.
 .P
@@ -147,6 +259,10 @@ another process.
 .B EBADF
 .I fd
 is not an open file descriptor
+(including special sentinel values such as
+.B FD_FAILFS_ROOT
+passed to
+.BR fcntl ()).
 .TP
 .B EINVAL
 The value specified in
@@ -155,11 +271,27 @@ is not recognized by this kernel.
 .TP
 .B ENOENT
 For
-.BR openat (2)
+.MR openat 2
 and
-.BR openat2 (2),
+.MR openat2 2 ,
 an empty pathname was specified without
 .BR O_EMPTYPATH .
+.TP
+.B EOPNOTSUPP
+After changing the working directory with
+.MR fchdir 2
+using
+.BR FD_FAILFS_ROOT ,
+an
+.BR AT_FDCWD -relative
+lookup
+(including
+.I .
+and
+.IR .. )
+or an attempt to open
+.I /proc/self/cwd
+was performed.
 .SH VERSIONS
 POSIX.1-2024 specifies
 .B FD_CLOFORK
@@ -171,6 +303,9 @@ POSIX.1-2024.
 .TP
 .B O_EMPTYPATH
 Linux.
+.TP
+.B FD_FAILFS_ROOT
+Linux.
 .\" .P
 .\" SVr4 documents additional EIO, ENOLINK and EOVERFLOW error conditions.
 .SH HISTORY
@@ -180,14 +315,19 @@ POSIX.1-1988.
 .TP
 .B O_EMPTYPATH
 Linux 7.2.
+.TP
+.B FD_FAILFS_ROOT
+Linux 7.3.
 .SH SEE ALSO
-.BR dup2 (2),
-.BR flock (2),
-.BR open (2),
-.BR openat2 (2),
-.BR socket (2),
-.BR lockf (3),
-.BR proc (5),
-.BR capabilities (7),
-.BR feature_test_macros (7),
-.BR lslocks (8)
+.MR chdir 2 ,
+.MR dup2 2 ,
+.MR flock 2 ,
+.MR open 2 ,
+.MR openat2 2 ,
+.MR socket 2 ,
+.MR getcwd 3 ,
+.MR lockf 3 ,
+.MR proc 5 ,
+.MR capabilities 7 ,
+.MR feature_test_macros 7 ,
+.MR lslocks 8

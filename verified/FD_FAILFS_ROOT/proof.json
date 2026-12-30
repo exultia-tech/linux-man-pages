@@ -1,0 +1,75 @@
+{
+  "item_id": 249,
+  "symbol": "FD_FAILFS_ROOT",
+  "source": "linux_uapi",
+  "category": "fcntl",
+  "priority": "P1",
+  "target_path": "man/man2/fcntl.2",
+  "is_new_page": false,
+  "introduced_commit": "cdf930a00949af72fbe9a22da2a8efa77981baa7",
+  "introduced_version": "Linux 7.3",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented FD_FAILFS_ROOT (since Linux 7.3) in man/man2/fcntl.2 with clean .MR cross-references and added an executable C test verifying fchdir(FD_FAILFS_ROOT), unreachable getcwd(), EOPNOTSUPP on AT_FDCWD and /proc/self/cwd lookups, unaffected explicit dirfd lookups, unprivileged usage, and EBADF on fcntl().",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 82,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 13,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 766,
+      "summary": "Verified cdf930a00949 -> Linux 7.3"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 261,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3276,
+      "summary": "PASS in 7.4.0 (3276 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 16,
+      "summary": "Checked 37 constant(s), 2 errno ref(s), 0 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: fcntl(FD_FAILFS_ROOT, F_GETFD) failed with EBADF\nPASS: fchdir(FD_FAILFS_ROOT) succeeded\nPASS: getcwd returned unreachable path: (unreachable)/\nPASS: AT_FDCWD-relative lookups (foo, ., .., O_CREAT) failed with EOPNOTSUPP\nPASS: opening /proc/self/cwd with O_PATH failed with EOPNOTSUPP\nPASS: lookup relative to explicit directory fd succeeded\nPASS: recovered working directory via fchdir(tmp_dirfd): /tmp\nPASS: unprivileged process entered failfs via fchdir(FD_FAILFS_ROOT)\nPASS: all FD_FAILFS_ROOT checks passed",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "34125fffbe782e049562ed295ee3b8c1a899af11281f2bb19c40f947c9a6805f",
+    "man_sha256": "75566964980b0c9adbf5f45d87e5edf3db5fdfdcd6ef2742d44bdc5877e75fac"
+  }
+}
