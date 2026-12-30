@@ -1,4 +1,4 @@
-pkgbase = man-pages-exultia-extra
+pkgbase = xul-man-pages-extra
 	pkgdesc = Supplemental BSD-3-Clause Linux 6.13-7.4 and glibc 2.42-2.44 manual pages (zero conflicts)
 	pkgver = 7.4.20261230
 	pkgrel = 1
@@ -6,7 +6,7 @@ pkgbase = man-pages-exultia-extra
 	arch = any
 	license = BSD-3-Clause
 	optdepends = man-pages: upstream base manual pages
-	source = https://obol.exultia.tech/man-data/downloads/exultia-linux-man-pages-extra-7.4.20261230.tar.xz
-	sha256sums = a5933ac1052f670438fcbc07c6c458e1d331f4aa72c4b97691002edf10c73e5a
+	source = https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20261230.tar.xz
+	sha256sums = 85aca3b3291a6e704bd0aeee8f37c6022245fd10886eb3a679fc4d57ebda1899
 
-pkgname = man-pages-exultia-extra
+pkgname = xul-man-pages-extra

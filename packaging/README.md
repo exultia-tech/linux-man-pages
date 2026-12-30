@@ -1,14 +1,16 @@
-# Supplemental Distro Packaging (`exultia-linux-man-pages-extra`)
+# Distro Packaging (`xul-man-pages` / `xul-man-pages-extra`)
 
 Zero-conflict **`BSD-3-Clause`** manual page supplement for Linux 6.13–7.4 and glibc 2.42–2.44 (https://obol.exultia.tech/man).
-Installs **only** newly authored pages absent from upstream `man-pages`, Debian `manpages-dev`, and Fedora `man-pages`.
+Install `xul-man-pages` for the full `/usr/local/share/man` overlay, or `xul-man-pages-extra` for **only** newly authored pages absent from upstream `man-pages`, Debian `manpages-dev`, and Fedora `man-pages` under `/usr/share/man`.
 
 ## Debian / Ubuntu (Signed APT Repository)
 
 ```sh
-curl -fsSL https://man.exultia.tech/apt/exultia-manpages.gpg | sudo tee /usr/share/keyrings/exultia-manpages.gpg >/dev/null
-echo 'deb [signed-by=/usr/share/keyrings/exultia-manpages.gpg] https://man.exultia.tech/apt stable main' | sudo tee /etc/apt/sources.list.d/exultia-manpages.list
-sudo apt update && sudo apt install exultia-linux-man-pages-extra
+curl -fsSL https://man.exultia.tech/apt/xul-man-pages.gpg | sudo tee /usr/share/keyrings/xul-man-pages.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/xul-man-pages.gpg] https://man.exultia.tech/apt stable main' | sudo tee /etc/apt/sources.list.d/xul-man-pages.list
+sudo apt update && sudo apt install xul-man-pages
+# Or zero-conflict BSD-3-Clause /usr/share/man supplement only:
+sudo apt install xul-man-pages-extra
 ```
 
 ## Arch Linux (AUR)
@@ -17,13 +19,13 @@ Copy `aur/PKGBUILD` (and `aur/.SRCINFO`) to build with `makepkg -si`.
 
 ## Fedora / RHEL (COPR / RPM)
 
-Build `noarch` RPM using `rpm/exultia-linux-man-pages-extra.spec`.
+Build `noarch` RPM using `rpm/xul-man-pages-extra.spec`.
 
 ## Alpine Linux
 
 Build using `alpine/APKBUILD` (`abuild -r`).
 
-## Included Pages
+## Included Pages (`xul-man-pages-extra`)
 
 - `man/man2/fchroot.2`
 - `man/man2/getxattrat.2`

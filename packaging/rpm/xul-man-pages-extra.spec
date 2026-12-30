@@ -1,10 +1,10 @@
-Name:           exultia-linux-man-pages-extra
+Name:           xul-man-pages-extra
 Version:        7.4.20261230
 Release:        1%{?dist}
 Summary:        Supplemental BSD-3-Clause Linux 6.13-7.4 and glibc 2.42-2.44 manual pages
 License:        BSD-3-Clause
 URL:            https://obol.exultia.tech/man
-Source0:        https://obol.exultia.tech/man-data/downloads/exultia-linux-man-pages-extra-7.4.20261230.tar.xz
+Source0:        https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20261230.tar.xz
 BuildArch:      noarch
 
 %description

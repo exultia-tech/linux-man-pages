@@ -2,4 +2,4 @@ Types: deb
 URIs: https://man.exultia.tech/apt
 Suites: stable
 Components: main
-Signed-By: /usr/share/keyrings/exultia-manpages.gpg
+Signed-By: /usr/share/keyrings/xul-man-pages.gpg
