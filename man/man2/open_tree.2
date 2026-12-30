@@ -19,7 +19,7 @@ Standard C library
 .BI int\~ dirfd ,
 .BI const\~char\~* path ,
 .BI unsigned\~int\~ flags );
-.YS .
+.YS
 .P
 .nf
 .BR "#include <sys/syscall.h>" "    /* Definition of " SYS_* " constants */"
@@ -40,7 +40,7 @@ Standard C library
 glibc provides no wrapper for
 .BR open_tree_attr (),
 necessitating the use of
-.BR syscall (2).
+.MR syscall 2 .
 .SH DESCRIPTION
 The
 .BR open_tree ()
@@ -61,27 +61,27 @@ associated with the detached mount object
 is then returned.
 The mount object is equivalent to a bind-mount
 that would be created by
-.BR mount (2)
+.MR mount 2
 called with
 .BR \%MS_BIND ,
 except that it is tied to a file descriptor
 and is not mounted onto the filesystem.
 .IP
 As with file descriptors returned from
-.BR fsmount (2),
+.MR fsmount 2 ,
 the resultant file descriptor can then be used with
-.BR move_mount (2),
-.BR mount_setattr (2),
+.MR move_mount 2 ,
+.MR mount_setattr 2 ,
 or other such system calls to do further mount operations.
 .IP
 This mount object will be unmounted and destroyed
 when the file descriptor is closed
 if it was not otherwise attached to a mount point
 by calling
-.BR move_mount (2).
+.MR move_mount 2 .
 This implicit unmount operation is lazy\[em]\c
 akin to calling
-.BR umount2 (2)
+.MR umount2 2
 with
 .BR \%MNT_DETACH ;
 thus,
@@ -90,7 +90,7 @@ from the mount object
 will continue to work,
 and the mount object will only be completely destroyed
 once it ceases to be busy.
-.IP \[bu]
+.IP \[bu] 3
 If
 .I flags
 does not contain
@@ -99,7 +99,7 @@ does not contain
 returns a file descriptor
 that is exactly equivalent to
 one produced by
-.BR openat (2)
+.MR openat 2
 when called with the same
 .I dirfd
 and
@@ -107,7 +107,7 @@ and
 .P
 In either case, the resultant file descriptor
 acts the same as one produced by
-.BR open (2)
+.MR open 2
 with
 .BR O_PATH ,
 meaning it can also be used as a
@@ -116,7 +116,7 @@ argument to
 "*at()" system calls.
 However,
 unlike
-.BR open (2)
+.MR open 2
 called with
 .BR O_PATH ,
 automounts will
@@ -141,7 +141,7 @@ If the pathname given in
 is absolute, then
 .I dirfd
 is ignored.
-.IP \[bu]
+.IP \[bu] 3
 If the pathname given in
 .I path
 is relative and
@@ -153,8 +153,8 @@ then
 is interpreted relative to
 the current working directory
 of the calling process (like
-.BR open (2)).
-.IP \[bu]
+.MR open 2 ).
+.IP \[bu] 3
 If the pathname given in
 .I path
 is relative,
@@ -165,7 +165,7 @@ the directory referred to by the file descriptor
 the current working directory
 of the calling process,
 as is done by
-.BR open (2)
+.MR open 2
 for a relative pathname).
 In this case,
 .I dirfd
@@ -175,7 +175,7 @@ that was opened for reading
 or using the
 .B O_PATH
 flag.
-.IP \[bu]
+.IP \[bu] 3
 If
 .I path
 is an empty string,
@@ -192,7 +192,7 @@ may refer to any type of file,
 not just a directory.
 .P
 See
-.BR openat (2)
+.MR openat 2
 for an explanation of why the
 .I dirfd
 argument is useful.
@@ -212,8 +212,8 @@ If
 is an empty string, operate on the file referred to by
 .I dirfd
 (which may have been obtained from
-.BR open (2),
-.BR fsmount (2),
+.MR open 2 ,
+.MR fsmount 2 ,
 or from another
 .BR open_tree ()
 call).
@@ -252,7 +252,7 @@ instead,
 create either a handle to the link itself
 or a bind-mount of it.
 The resultant file descriptor is indistinguishable from one produced by
-.BR openat (2)
+.MR openat 2
 with
 .BR \%O_PATH | O_NOFOLLLOW .
 .TP
@@ -263,12 +263,12 @@ flag on the new file descriptor.
 See the description of the
 .B O_CLOEXEC
 flag in
-.BR open (2)
+.MR open 2
 for reasons why this may be useful.
 .TP
 .B \%OPEN_TREE_CLONE
 Rather than creating an
-.BR openat (2)-style
+.MR openat 2 -style
 .B O_PATH
 file descriptor,
 create a bind-mount of
@@ -313,13 +313,56 @@ and may be combined with
 to recursively clone the mount tree
 (mounts of mount namespace files are not copied over).
 .TP
+.BR \%OPEN_TREE_DROP_MNTNS_MOUNTS " (since Linux 7.4)"
+When cloning a mount tree recursively with
+.B \%OPEN_TREE_CLONE
+and
+.BR \%AT_RECURSIVE ,
+drop any
+.I nsfs
+mounts of pinned mount namespaces
+(including locked ones)
+from the cloned mount tree.
+Without this flag,
+a recursive
+.B \%OPEN_TREE_CLONE
+copies such mounts,
+which causes a subsequent
+.MR move_mount 2
+into a mount namespace younger than a pinned mount namespace
+to fail with
+.B ELOOP
+in order to prevent mount namespace reference loops.
+.IP
+This flag requires
+.B \%AT_RECURSIVE
+together with either
+.B \%OPEN_TREE_CLONE
+or
+.BR \%OPEN_TREE_NAMESPACE ;
+otherwise,
+.BR open_tree ()
+fails with
+.BR EINVAL .
+When used with
+.B \%OPEN_TREE_NAMESPACE
+and
+.BR \%AT_RECURSIVE ,
+this flag is a no-op,
+since
+.B \%OPEN_TREE_NAMESPACE
+never copies mounts of pinned mount namespaces.
+.TP
 .B \%AT_RECURSIVE
 Create a recursive bind-mount of the path
 (akin to
 .IR \%mount\~\-\-rbind )
 as a detached mount object.
 This flag is only permitted in conjunction with
-.BR \%OPEN_TREE_CLONE .
+.B \%OPEN_TREE_CLONE
+or
+.BR \%OPEN_TREE_NAMESPACE .
+.RE
 .SS open_tree_attr()
 The
 .BR open_tree_attr ()
@@ -334,12 +377,12 @@ will apply the mount attribute changes described in
 .I attr
 to the file descriptor before it is returned.
 (See
-.BR mount_attr (2type)
+.MR mount_attr 2type
 for a description of the
 .I \%mount_attr
 structure.
 As described in
-.BR mount_setattr (2),
+.MR mount_setattr 2 ,
 .I size
 must be set to
 .I \%sizeof(struct mount_attr)
@@ -362,11 +405,11 @@ The application of
 .I attr
 to the resultant file descriptor
 has identical semantics to
-.BR mount_setattr (2),
+.MR mount_setattr 2 ,
 except for the following extensions and general caveats:
 .IP \[bu] 3
 Unlike
-.BR mount_setattr (2)
+.MR mount_setattr 2
 called with a regular
 .B OPEN_TREE_CLONE
 detached mount object from
@@ -390,7 +433,7 @@ will configure the mount object to have the ID-mapping defined by
 the user namespace referenced by the file descriptor
 .IR \%attr.userns_fd .
 (The semantics of which are identical to when
-.BR mount_setattr (2)
+.MR mount_setattr 2
 is used to configure
 .BR \%MOUNT_ATTR_IDMAP .)
 .IP
@@ -406,7 +449,7 @@ including
 .\"  existing detached mount objects without setting OPEN_TREE_CLONE, but a
 .\"  patch to fix it has been slated for 6.18 and will be backported to 6.15+.
 .\"  <https://lore.kernel.org/r/20250808-open_tree_attr-bugfix-idmap-v1-0-0ec7bc05646c@cyphar.com/>
-.IP \[bu]
+.IP \[bu] 3
 If
 .I flags
 contains
@@ -415,7 +458,7 @@ then the attributes described in
 .I attr
 are applied recursively
 (just as when
-.BR mount_setattr (2)
+.MR mount_setattr 2
 is called with
 .BR \%AT_RECURSIVE ).
 However, this applies in addition to the
@@ -439,7 +482,7 @@ the path described by
 and
 .IR path .
 As with
-.BR mount_setattr (2),
+.MR mount_setattr 2 ,
 if said path is not a mount point,
 .BR open_tree_attr ()
 will return an error.
@@ -455,7 +498,7 @@ Search permission is denied for one of the directories
 in the path prefix of
 .IR path .
 (See also
-.BR path_resolution (7).)
+.MR path_resolution 7 .)
 .TP
 .B EBADF
 .I path
@@ -474,6 +517,17 @@ outside the calling process's accessible address space.
 .B EINVAL
 Invalid flag specified in
 .IR flags .
+.TP
+.B EINVAL
+.I flags
+contains
+.B \%OPEN_TREE_DROP_MNTNS_MOUNTS
+without
+.B \%AT_RECURSIVE
+or without either
+.B \%OPEN_TREE_CLONE
+or
+.BR \%OPEN_TREE_NAMESPACE .
 .TP
 .B ELOOP
 Too many symbolic links encountered when resolving
@@ -521,7 +575,7 @@ as doing so would exceed
 the configured per-user limit on
 the number of mount namespaces in the current user namespace.
 (See also
-.BR namespaces (7).)
+.MR namespaces 7 .)
 .TP
 .B ENOMEM
 The kernel could not allocate sufficient memory to complete the operation.
@@ -547,6 +601,10 @@ glibc 2.36.
 Linux 6.15.
 .\" commit c4a16820d90199409c9bf01c4f794e1e9e8d8fd8
 .\" commit 7a54947e727b6df840780a66c970395ed9734ebe
+.TP
+.B \%OPEN_TREE_DROP_MNTNS_MOUNTS
+Linux 7.4.
+.\" commit 73b40395c71c510b82fd6104416ecde1e5ac6418
 .SH NOTES
 .SS Mount propagation
 The bind-mount mount objects created by
@@ -561,14 +619,14 @@ associated with the calling process.
 .P
 One of the side-effects of this is that
 (unlike bind-mounts created with
-.BR mount (2)),
+.MR mount 2 ),
 mount propagation
 (as described in
-.BR mount_namespaces (7))
+.MR mount_namespaces 7 )
 will not be applied to bind-mounts created by
 .BR open_tree ()
 until the bind-mount is attached with
-.BR move_mount (2),
+.MR move_mount 2 ,
 at which point the mount object
 will be associated with the mount namespace
 where it was attached
@@ -583,7 +641,7 @@ even after it is attached.
 The following examples show how
 .BR open_tree ()
 can be used in place of more traditional
-.BR mount (2)
+.MR mount 2
 calls with
 .BR MS_BIND .
 .P
@@ -603,7 +661,7 @@ and associated with the file descriptor
 Then, the mount object is attached to
 .I /mnt
 using
-.BR move_mount (2)
+.MR move_mount 2
 with
 .B \%MOVE_MOUNT_F_EMPTY_PATH
 to request that the detached mount object
@@ -614,7 +672,7 @@ be moved (and thus attached) to
 .P
 The above procedure is functionally equivalent to
 the following mount operation using
-.BR mount (2):
+.MR mount 2 :
 .P
 .in +4n
 .EX
@@ -639,7 +697,7 @@ move_mount(srcfd, "", AT_FDCWD, "/mnt", MOVE_MOUNT_F_EMPTY_PATH);
 .P
 The above procedure is functionally equivalent to
 the following mount operation using
-.BR mount (2):
+.MR mount 2 :
 .P
 .in +4n
 .EX
@@ -650,9 +708,9 @@ mount("/var", "/mnt", NULL, MS_BIND | MS_REC, NULL);
 One of the primary benefits of using
 .BR open_tree ()
 and
-.BR move_mount (2)
+.MR move_mount 2
 over the traditional
-.BR mount (2)
+.MR mount 2
 is that operating with
 .IR dirfd -style
 file descriptors is far easier and more intuitive.
@@ -666,7 +724,7 @@ move_mount(srcfd, "", 200, "foo", MOVE_MOUNT_F_EMPTY_PATH);
 .P
 The above procedure is roughly equivalent to
 the following mount operation using
-.BR mount (2):
+.MR mount 2 :
 .P
 .in +4n
 .EX
@@ -746,11 +804,11 @@ can also be used
 with attached mount objects;
 the above example is only intended to be illustrative.
 .SH SEE ALSO
-.BR fsconfig (2),
-.BR fsmount (2),
-.BR fsopen (2),
-.BR fspick (2),
-.BR mount (2),
-.BR mount_setattr (2),
-.BR move_mount (2),
-.BR mount_namespaces (7)
+.MR fsconfig 2 ,
+.MR fsmount 2 ,
+.MR fsopen 2 ,
+.MR fspick 2 ,
+.MR mount 2 ,
+.MR mount_setattr 2 ,
+.MR move_mount 2 ,
+.MR mount_namespaces 7
