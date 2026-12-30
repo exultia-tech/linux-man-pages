@@ -1,0 +1,75 @@
+{
+  "item_id": 226,
+  "symbol": "FUTEX_ROBUST_LIST32",
+  "source": "linux_uapi",
+  "category": "futex",
+  "priority": "P1",
+  "target_path": "man/man2/futex.2",
+  "is_new_page": false,
+  "introduced_commit": "3ca9595d9fb6cce6633a5b03d98c2aecb5499838",
+  "introduced_version": "Linux 7.2",
+  "attempt": 4,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented FUTEX_ROBUST_UNLOCK and FUTEX_ROBUST_LIST32 (and their convenience constants) in futex(2) with Linux 7.2 provenance, and added a C test verifying 32-bit vs 64-bit pending-op clearing across WAKE/WAKE_BITSET/UNLOCK_PI along with EINVAL, EFAULT, and EPERM error paths.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 107,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 16,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 920,
+      "summary": "Verified 3ca9595d9fb6 -> Linux 7.2"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 415,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3680,
+      "summary": "PASS in 7.4.0 (3680 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 1466,
+      "summary": "Checked 17 constant(s), 0 errno ref(s), 1 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: FUTEX_UNLOCK_WAKE_LIST32_PRIVATE unlocked futex and cleared only 32-bit pending op\nPASS: FUTEX_UNLOCK_WAKE_LIST32 unlocked futex and cleared only 32-bit pending op\nPASS: FUTEX_UNLOCK_BITSET_LIST32_PRIVATE unlocked futex and cleared only 32-bit pending op\nPASS: FUTEX_UNLOCK_PI_LIST32_PRIVATE unlocked futex and cleared only 32-bit pending op\nPASS: FUTEX_UNLOCK_WAKE_LIST64_PRIVATE cleared full 64-bit pending op\nPASS: EINVAL returned for unaligned uaddr with FUTEX_ROBUST_LIST32\nPASS: EINVAL returned for zero bitset with FUTEX_UNLOCK_BITSET_LIST32_PRIVATE\nPASS: EFAULT returned for NULL uaddr with FUTEX_ROBUST_LIST32\nPASS: EPERM returned for unowned PI futex and pending op preserved",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "3929470fde885be026a12579e095968e5b495ce45227ca92789e69bb46d0d8ae",
+    "man_sha256": "7dbe121eababbb51629d108733946029730c7229b9430f3d83caa3a7b993cb05"
+  }
+}

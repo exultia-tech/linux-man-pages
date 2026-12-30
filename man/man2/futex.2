@@ -188,6 +188,101 @@ Thus, there are
 .BR FUTEX_WAKE_PRIVATE ,
 and so on.
 .TP
+.BR FUTEX_ROBUST_UNLOCK " (since Linux 7.2)"
+.\" commit 3ca9595d9fb6cce6633a5b03d98c2aecb5499838
+This option bit can be employed only with the
+.MR FUTEX_UNLOCK_PI 2const ,
+.MR FUTEX_WAKE 2const ,
+and
+.MR FUTEX_WAKE_BITSET 2const
+operations.
+When specified, the
+.I uaddr2
+argument is interpreted as a pointer to the robust list pending operation
+field
+.RI ( robust_list_head.list_op_pending ).
+For
+.MR FUTEX_UNLOCK_PI 2const ,
+the kernel clears the pending operation pointer at
+.I uaddr2
+when the unlock succeeds.
+For
+.MR FUTEX_WAKE 2const
+and
+.MR FUTEX_WAKE_BITSET 2const ,
+the kernel unlocks the futex word,
+clears the pending operation pointer at
+.I uaddr2
+when the unlock succeeds,
+and wakes waiters.
+If the unlock fails,
+the futex word remains locked and the pending operation pointer is not cleared.
+If clearing the pending operation pointer faults and
+.I uaddr2
+matches the
+.I list_op_pending
+field of the calling thread's registered robust list head (see
+.MR set_robust_list 2 ),
+the kernel clears the registered robust list head pointer.
+.TP
+.BR FUTEX_ROBUST_LIST32 " (since Linux 7.2)"
+.\" commit 3ca9595d9fb6cce6633a5b03d98c2aecb5499838
+This option bit is used together with
+.B FUTEX_ROBUST_UNLOCK
+to indicate that the pending operation pointer passed in
+.I uaddr2
+points to a 32-bit value rather than a 64-bit value.
+This flag is necessary because
+.BR futex ()
+has no separate compat system call and a 64-bit process
+(such as an emulator)
+may use both 64-bit and 32-bit compat robust lists.
+On 64-bit kernels,
+setting
+.B FUTEX_ROBUST_LIST32
+clears only 32 bits at
+.IR uaddr2 ,
+whereas omitting it clears 64 bits.
+32-bit applications must set
+.B FUTEX_ROBUST_LIST32
+unconditionally so that they run unmodified on 64-bit kernels in compat mode;
+on 32-bit kernels,
+omitting this flag with
+.B FUTEX_ROBUST_UNLOCK
+fails with an error.
+.IP
+As a convenience,
+.I <linux/futex.h>
+defines combined operation constants with the suffixes
+.B _LIST32
+and
+.B _LIST32_PRIVATE
+(with
+.B FUTEX_ROBUST_UNLOCK
+and
+.B FUTEX_ROBUST_LIST32
+ORed in),
+as well as
+.B _LIST64
+and
+.B _LIST64_PRIVATE
+(with
+.B FUTEX_ROBUST_UNLOCK
+ORed in):
+.BR FUTEX_UNLOCK_PI_LIST32 ,
+.BR FUTEX_UNLOCK_PI_LIST32_PRIVATE ,
+.BR FUTEX_UNLOCK_PI_LIST64 ,
+.BR FUTEX_UNLOCK_PI_LIST64_PRIVATE ,
+.BR FUTEX_UNLOCK_WAKE_LIST32 ,
+.BR FUTEX_UNLOCK_WAKE_LIST32_PRIVATE ,
+.BR FUTEX_UNLOCK_WAKE_LIST64 ,
+.BR FUTEX_UNLOCK_WAKE_LIST64_PRIVATE ,
+.BR FUTEX_UNLOCK_BITSET_LIST32 ,
+.BR FUTEX_UNLOCK_BITSET_LIST32_PRIVATE ,
+.BR FUTEX_UNLOCK_BITSET_LIST64 ,
+and
+.BR FUTEX_UNLOCK_BITSET_LIST64_PRIVATE .
+.TP
 .BR FUTEX_CLOCK_REALTIME " (since Linux 2.6.28)"
 .\" commit 1acdac104668a0834cfa267de9946fac7764d486
 This option bit can be employed only with the
@@ -530,6 +625,11 @@ A four-argument system call with the semantics
 described in this page was introduced in Linux 2.5.40.
 A fifth argument was added in Linux 2.5.70,
 and a sixth argument was added in Linux 2.6.7.
+.P
+.B FUTEX_ROBUST_UNLOCK
+and
+.B FUTEX_ROBUST_LIST32
+were added in Linux 7.2.
 .SH EXAMPLES
 The program below demonstrates use of futexes in a program where a parent
 process and a child process use a pair of futexes located inside a
