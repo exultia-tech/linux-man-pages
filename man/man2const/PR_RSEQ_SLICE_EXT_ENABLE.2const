@@ -1,0 +1,156 @@
+.TH PR_RSEQ_SLICE_EXT_ENABLE 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_rseq_slice_ext_enable \- enable restartable sequence time slice extensions
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>
+#include <sys/prctl.h>
+.PP
+int prctl(PR_RSEQ_SLICE_EXTENSION, unsigned long op,
+          unsigned long flags, 0L, 0L);
+.EE
+.SH DESCRIPTION
+.B PR_RSEQ_SLICE_EXT_ENABLE
+(value 0x01) is the flag bit used with the
+.B PR_RSEQ_SLICE_EXTENSION
+operation of
+.BR prctl (2)
+to query or control whether restartable sequence time slice extensions
+are enabled for the calling thread.
+.PP
+The
+.I arg4
+and
+.I arg5
+arguments to
+.BR prctl (2)
+must be 0.
+The
+.I op
+argument selects one of the following operations:
+.TP
+.B PR_RSEQ_SLICE_EXTENSION_GET
+Return the current time slice extension state for the calling thread.
+The
+.I flags
+argument must be 0.
+If time slice extensions are enabled for the calling thread,
+.B PR_RSEQ_SLICE_EXT_ENABLE
+is returned; otherwise, 0 is returned.
+.TP
+.B PR_RSEQ_SLICE_EXTENSION_SET
+Set the time slice extension state for the calling thread according to
+.IR flags .
+Passing
+.B PR_RSEQ_SLICE_EXT_ENABLE
+in
+.I flags
+enables time slice extensions for the calling thread; passing 0 disables
+them.
+No other flag bits are defined.
+.PP
+Enabling or disabling time slice extensions with
+.B PR_RSEQ_SLICE_EXTENSION_SET
+requires time slice extensions to be enabled in the kernel and a
+restartable sequence area to be registered for the calling thread.
+If the requested state already matches the thread's current state,
+the call succeeds without modifying user space memory.
+Otherwise, the kernel validates and updates the flags field of the
+calling thread's registered restartable sequence structure and updates
+the thread's enabled state.
+.SH RETURN VALUE
+On success,
+.B PR_RSEQ_SLICE_EXTENSION_GET
+returns
+.B PR_RSEQ_SLICE_EXT_ENABLE
+if time slice extensions are enabled for the calling thread, or 0 if
+disabled, and
+.B PR_RSEQ_SLICE_EXTENSION_SET
+returns 0.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+.I op
+is
+.B PR_RSEQ_SLICE_EXTENSION_SET
+and reading, validating, or updating the calling thread's registered
+restartable sequence flags in user space failed.
+In this case, the kernel also delivers
+.B SIGSEGV
+to the calling thread.
+.TP
+.B EINVAL
+.I arg4
+or
+.I arg5
+is nonzero;
+.I op
+is neither
+.B PR_RSEQ_SLICE_EXTENSION_GET
+nor
+.BR PR_RSEQ_SLICE_EXTENSION_SET ;
+.I op
+is
+.B PR_RSEQ_SLICE_EXTENSION_GET
+and
+.I flags
+is nonzero; or
+.I op
+is
+.B PR_RSEQ_SLICE_EXTENSION_SET
+and
+.I flags
+contains bits other than
+.BR PR_RSEQ_SLICE_EXT_ENABLE .
+.TP
+.B ENXIO
+.I op
+is
+.B PR_RSEQ_SLICE_EXTENSION_SET
+and the calling thread does not have a restartable sequence area
+registered.
+.TP
+.B EOPNOTSUPP
+.I op
+is
+.B PR_RSEQ_SLICE_EXTENSION_SET
+and time slice extensions are disabled at kernel build time or via the
+kernel command line.
+.SH VERSIONS
+Added in Linux 7.0.
+.SH STANDARDS
+Linux.
+.SH EXAMPLES
+.EX
+#include <linux/prctl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/prctl.h>
+.PP
+int
+main(void)
+{
+    int state;
+    if (prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_SET,
+              PR_RSEQ_SLICE_EXT_ENABLE, 0UL, 0UL) == \-1) {
+        perror("prctl(SET)");
+        return EXIT_FAILURE;
+    }
+    state = prctl(PR_RSEQ_SLICE_EXTENSION,
+                  PR_RSEQ_SLICE_EXTENSION_GET, 0UL, 0UL, 0UL);
+    if (state == \-1) {
+        perror("prctl(GET)");
+        return EXIT_FAILURE;
+    }
+    printf("enabled=%d\en", (state & PR_RSEQ_SLICE_EXT_ENABLE) != 0);
+    return EXIT_SUCCESS;
+}
+.EE
+.SH SEE ALSO
+.BR prctl (2),
+.BR syscall (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
