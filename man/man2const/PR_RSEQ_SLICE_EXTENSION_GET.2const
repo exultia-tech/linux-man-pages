@@ -1,0 +1,48 @@
+.TH PR_RSEQ_SLICE_EXTENSION_GET 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_rseq_slice_extension_get \- get restartable sequences time slice extension status
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>  /* Definition of PR_* constants */
+#include <sys/prctl.h>
+.PP
+int prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_GET,
+          0L, 0L, 0L);
+.EE
+.SH DESCRIPTION
+Return the restartable sequences (rseq) time slice extension status
+for the calling thread.
+.PP
+The returned value is a bit mask indicating whether time slice extensions
+are currently enabled for the calling thread:
+.TP
+.B 0
+Time slice extensions are disabled for the calling thread.
+.TP
+.B PR_RSEQ_SLICE_EXT_ENABLE
+Time slice extensions are enabled for the calling thread,
+as configured via
+.BR PR_RSEQ_SLICE_EXTENSION_SET .
+.SH RETURN VALUE
+On success,
+.B PR_RSEQ_SLICE_EXTENSION_GET
+returns a nonnegative bit mask, either
+.B 0
+or
+.BR PR_RSEQ_SLICE_EXT_ENABLE .
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EINVAL
+The third, fourth, or fifth argument to
+.BR prctl (2)
+is nonzero.
+.SH VERSIONS
+Added in Linux 7.0.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR prctl (2),
+.BR syscall (2)
