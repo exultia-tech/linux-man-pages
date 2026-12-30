@@ -41,8 +41,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 2508,
-      "summary": "PASS in 7.4.0 (2508 ms, rc=0)"
+      "duration_ms": 2350,
+      "summary": "PASS in 7.4.0 (2350 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -51,7 +51,7 @@
       "summary": "Checked 0 constant(s), 1 errno ref(s), 0 embedded example(s)"
     }
   ],
-  "qemu_output": "INFO: glibc version 2.44\nPASS: cfsetbaud(115200) sets both input and output baud rates and preserves flags\nPASS: cfsetbaud(B0) sets both input and output baud rates to 0\nPASS: cfsetbaud(250000) sets arbitrary non-standard baud rate\nPASS: cfsetbaud((baud_t)-1) accepted and round-tripped\nINFO: posix_openpt unavailable (No such file or directory); skipped PTY round-trip\nPASS: all cfsetbaud tests passed",
+  "qemu_output": "INFO: glibc version 2.44\nPASS: cfsetbaud(115200) sets both input and output baud rates and preserves flags\nPASS: cfsetbaud(B0) sets both input and output baud rates to 0\nPASS: cfsetbaud(250000) sets arbitrary non-standard baud rate\nPASS: cfsetbaud((baud_t)-1) accepted and round-tripped\nPASS: PTY tcsetattr/tcgetattr round-trip for cfsetbaud(115200)\nPASS: PTY tcsetattr/tcgetattr round-trip for cfsetbaud(250000)\nPASS: all cfsetbaud tests passed",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",

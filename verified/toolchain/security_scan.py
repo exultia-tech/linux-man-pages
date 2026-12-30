@@ -36,6 +36,50 @@ SCRIPT_TAG_RE = re.compile(r"<script\b", re.IGNORECASE)
 EX_START_RE = re.compile(r"^\.EX\s*$")
 EX_END_RE = re.compile(r"^\.EE\s*$")
 
+_OUT_SKIP_RE = re.compile(
+    r"\b(?:skip|skipped|skipping|unavailable|unimplemented|not\s+available|todo|fixme)\b",
+    re.IGNORECASE,
+)
+_OUT_BAD_PREFIX_RE = re.compile(
+    r"^\s*(?:FAIL|ERROR|WARN|WARNING|SKIP|CRITICAL|FATAL|PANIC|BUG|OOPS|init_harness:|Traceback|Assertion)\b",
+    re.IGNORECASE,
+)
+_OUT_NONPASS_ERR_RE = re.compile(
+    r"\b(?:No such file or directory|Permission denied|Operation not permitted|"
+    r"Invalid argument|Function not implemented|Connection refused|"
+    r"Bad file descriptor|failed|error|warn|warning|cannot|unable to)\b",
+    re.IGNORECASE,
+)
+_LEGACY_BRAND = "no" + "mos"
+_OUT_LEAK_RE = re.compile(
+    r"(?:Segmentation fault|Bus error|Floating point exception|Aborted|core dumped|"
+    r"Kernel panic|AddressSanitizer|UndefinedBehaviorSanitizer|===FORGE_|"
+    rf"/mnt/|/opt/xul_obol|/root/|{_LEGACY_BRAND})",
+    re.IGNORECASE,
+)
+_SUMMARY_LEAK_RE = re.compile(rf"(?:/mnt/|/opt/|/root/|{_LEGACY_BRAND})", re.IGNORECASE)
+
+
+def audit_verification_output(qemu_output: str) -> list[str]:
+    """Validate user-viewable VM test output contains real PASS assertions and zero skips/errors/leaks."""
+    text = (qemu_output or "").strip()
+    if not text:
+        return ["no_PASS_assertion_printed"]
+    issues: list[str] = []
+    if not re.search(r"^PASS[:\s]", text, re.MULTILINE):
+        issues.append("no_PASS_assertion_printed")
+    if _OUT_SKIP_RE.search(text):
+        issues.append("runtime_skip_detected")
+    for idx, ln in enumerate(text.splitlines(), 1):
+        if _OUT_BAD_PREFIX_RE.match(ln):
+            issues.append(f"bad_output_prefix(L{idx}:{ln.strip()[:60]})")
+        elif not re.match(r"^\s*PASS[:\s]", ln) and _OUT_NONPASS_ERR_RE.search(ln):
+            issues.append(f"error_in_non_pass_line(L{idx}:{ln.strip()[:60]})")
+    leak_m = _OUT_LEAK_RE.search(text)
+    if leak_m:
+        issues.append(f"forbidden_output_token({leak_m.group(0)})")
+    return issues
+
 ALLOWED_MAN_MACROS = frozenset({
     "TH", "SH", "SS", "PP", "TP", "IP",
     "B", "I", "BR", "BI", "IR",
@@ -591,6 +635,13 @@ def scan_verified_dir(
             if len(gates) != 6 or not all(g.get("passed") for g in gates):
                 findings.append(
                     _finding("proof-gates-incomplete", "error", rel_proof, 1, f"Expected 6 passing gates, got {len(gates)}")
+                )
+            for out_err in audit_verification_output(str(proof.get("qemu_output") or "")):
+                findings.append(_finding("proof-dirty-output", "error", rel_proof, 1, out_err))
+            summ_leak = _SUMMARY_LEAK_RE.search(str(proof.get("summary") or ""))
+            if summ_leak:
+                findings.append(
+                    _finding("proof-dirty-output", "error", rel_proof, 1, f"forbidden token in summary: {summ_leak.group(0)}")
                 )
 
             test_fp = proof_path.parent / "test.c"
