@@ -37,6 +37,8 @@ Build using `alpine/APKBUILD` (`abuild -r`).
 - `man/man2/setxattrat.2`
 - `man/man2/uprobe.2`
 - `man/man2const/NS_GET_ID.2const`
+- `man/man2const/PR_CFI_BRANCH_LANDING_PADS.2const`
+- `man/man2const/PR_CFI_ENABLE.2const`
 - `man/man2const/PR_GET_CFI.2const`
 - `man/man2const/PR_RSEQ_SLICE_EXTENSION.2const`
 - `man/man2const/PR_RSEQ_SLICE_EXTENSION_GET.2const`

@@ -7,6 +7,6 @@ pkgbase = xul-man-pages-extra
 	license = BSD-3-Clause
 	optdepends = man-pages: upstream base manual pages
 	source = https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20261230.tar.xz
-	sha256sums = fa1fba153bc2a78fbce999a08eac45a665684d713ddc9881306d3d4af60e64ba
+	sha256sums = efebef94bff5a507783659ec4fa5cd296cb5ca6da5ef19592476b6efa6990a80
 
 pkgname = xul-man-pages-extra
