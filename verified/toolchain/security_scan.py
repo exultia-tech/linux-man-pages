@@ -210,6 +210,13 @@ def validate_strict_man_format(man_content: str, target_path: str = "") -> list[
     cur_section: str | None = None
 
     for idx, ln in enumerate(lines, 1):
+        if idx > 4 and not in_ex and (ln == '.\\"' or ln.startswith('.\\" ')):
+            if not all(ord(ch) < 128 for ch in ln):
+                errors.append(
+                    f"Strict format Rule 4: non-ASCII character in roff comment on line {idx} breaks groff -ww"
+                )
+            after_tp = False
+            continue
         if ln.startswith((".", "'")):
             if ln.startswith("'"):
                 errors.append(f"Strict format Rule 4: apostrophe control line forbidden on line {idx}: {ln[:60]!r}")

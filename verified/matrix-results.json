@@ -50,7 +50,7 @@
   "results": {
     "open": {
       "slug": "open",
-      "verified_doc_page": "man/man2/fcntl.2",
+      "verified_doc_page": "man/man2/open.2",
       "feature_label": "O_EMPTYPATH",
       "introduced_kernel": "Linux 7.2",
       "dynamic_glibc": false,

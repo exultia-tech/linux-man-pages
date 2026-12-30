@@ -20,7 +20,7 @@ from typing import Any
 SH_NAME_RE = re.compile(r"^\.SH\s+\"?NAME\"?\s*\n(.*?)(?=^\.SH\s|\Z)", re.MULTILINE | re.DOTALL)
 SH_SYN_RE = re.compile(r"^\.SH\s+\"?SYNOPSIS\"?\s*\n(.*?)(?=^\.SH\s|\Z)", re.MULTILINE | re.DOTALL)
 SH_DESC_RE = re.compile(r"^\.SH\s+\"?DESCRIPTION\"?\s*\n(.*?)(?=^\.SH\s|\Z)", re.MULTILINE | re.DOTALL)
-SH_HIST_RE = re.compile(r"^\.SH\s+\"?HISTORY\"?\s*\n(.*?)(?=^\.SH\s|\Z)", re.MULTILINE | re.DOTALL)
+SH_HIST_RE = re.compile(r"^\.SH\s+\"?(?:HISTORY|VERSIONS)\"?\s*\n(.*?)(?=^\.SH\s|\Z)", re.MULTILINE | re.DOTALL)
 SH_ERRORS_RE = re.compile(r"^\.SH\s+\"?ERRORS\"?\s*\n(.*?)(?=^\.SH\s|\Z)", re.MULTILINE | re.DOTALL)
 
 NAME_DEP_RE = re.compile(r"\b(obsolete|deprecated|unimplemented)\b", re.IGNORECASE)
@@ -1323,6 +1323,7 @@ def generate_wiki(
         "",
         f"- **Interactive Inline Previews & Direct `.deb`/`.tar.xz`:** {portal_url}",
         "- **Maintainer:** William S. Strika (`@wstrika`) — Exultia Technologies, PBC (`info@exultia.tech`)",
+        f"- **Licensing:** Newly authored pages & `verified/` probes under **`BSD-3-Clause`**; updated upstream pages keep their per-file SPDX licenses with Exultia attribution (see [`COPYING`]({_blob_url(repo_slug, branch, 'COPYING')}))",
         f"- **Historical Contributors:** [`AUTHORS`]({_blob_url(repo_slug, branch, 'AUTHORS')}) (1993–2026, preserved verbatim)",
         "",
         "## Catalog Summary",
@@ -1407,12 +1408,14 @@ def generate_wiki(
         "**Reference**",
         f"- [Repository](https://github.com/{repo_slug})",
         f"- [SECURITY.md]({_blob_url(repo_slug, branch, 'SECURITY.md')})",
+        f"- [COPYING]({_blob_url(repo_slug, branch, 'COPYING')})",
         f"- [AUTHORS (historical)]({_blob_url(repo_slug, branch, 'AUTHORS')})",
         "",
     ])
 
     pages["_Footer"] = (
         "Maintained by **William S. Strika (`@wstrika`) — Exultia Technologies, PBC** · "
+        "New pages & tests: `BSD-3-Clause` · Upstream pages: per-file SPDX · "
         f"Auto-cataloged & rendered by `verified/toolchain/generate_wiki.py` · [Obol /man]({portal_url})\n"
     )
 

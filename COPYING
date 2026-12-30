@@ -1,0 +1,33 @@
+Exultia Linux man-pages Continuation — Licensing & Attribution Notice
+=====================================================================
+
+Maintainer (2026 - present):
+  William S. Strika (@wstrika) <info@exultia.tech>
+  Exultia Technologies, PBC (https://exultia.tech)
+
+1. Newly Authored Manual Pages and Verification Suite (`verified/**`)
+---------------------------------------------------------------------
+All newly authored manual pages created by Exultia (those carrying
+`SPDX-License-Identifier: BSD-3-Clause`) and all verification code,
+KVM kernel probes, harness code, and tooling under `verified/` are
+licensed under the BSD 3-Clause License (`LICENSES/BSD-3-Clause.txt`):
+
+  Copyright (c) 2026, William S. Strika <info@exultia.tech>,
+  Exultia Technologies, PBC. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the copyright notice, list
+of conditions, and disclaimer in `LICENSES/BSD-3-Clause.txt` are
+retained.
+
+2. Inherited and Updated Upstream Manual Pages (`man/**`, `historical-archive/**`)
+----------------------------------------------------------------------------------
+Inherited upstream manual pages retain their existing per-file
+`SPDX-License-Identifier` license headers (full license texts live
+in `LICENSES/`). Modifications and additions made by Exultia to
+inherited pages are copyrighted by William S. Strika <info@exultia.tech>,
+Exultia Technologies, PBC, and are distributed under the respective
+page's existing license.
+
+Historical upstream contributor records (1993 - 2026, through
+`man-pages-6.21`) are preserved verbatim in `AUTHORS`.

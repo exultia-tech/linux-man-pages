@@ -21,6 +21,10 @@ Files
 	contributed content to upstream Linux man-pages (1993–2026),
 	preserved verbatim.
 
+   COPYING
+	Licensing summary: BSD-3-Clause for newly authored pages and
+	verified/* tests; inherited upstream pages keep per-file SPDX.
+
    CONTRIBUTING
    CONTRIBUTING.d/*
 	Instructions for reporting bugs and contributing.
@@ -115,9 +119,12 @@ Caveats
 Bugs
 	See the <CONTRIBUTING> file.
 
-Copyright
-	Several free/open source licenses.  See the <LICENSES/>
-	directory, and the comment at the top of each source file.
+Copyright & Licensing
+	Newly authored manual pages and verified/* tests/probes are
+	licensed under BSD-3-Clause (Copyright (c) 2026, William S. Strika
+	<info@exultia.tech>, Exultia Technologies, PBC). Inherited and
+	updated upstream pages retain their per-file SPDX licenses in
+	<LICENSES/> with Exultia copyright attribution. See <COPYING>.
 
 See also
 	man-pages(7)

@@ -1,27 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TAG="${1:-v7.4}"
+REF="${1:-v7.4}"
+LABEL="${2:-${REF//\//-}}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LINUX_SRC="${ROOT}/repos/linux"
-HDR_BUILD="${ROOT}/vm/build/hdr-${TAG}"
-HDR_OUT="${ROOT}/vm/uapi-headers/${TAG}"
-KBUILD="${ROOT}/vm/build/k-${TAG}"
+HDR_BUILD="${ROOT}/vm/build/hdr-${LABEL}"
+HDR_OUT="${ROOT}/vm/uapi-headers/${LABEL}"
+KBUILD="${ROOT}/vm/build/k-${LABEL}"
 KOUT_DIR="${ROOT}/vm/kernels"
-BZIMAGE_OUT="${KOUT_DIR}/bzImage-${TAG}"
+BZIMAGE_OUT="${KOUT_DIR}/bzImage-${LABEL}"
 
 if [[ ! -d "${LINUX_SRC}/.git" ]]; then
-    echo "ERROR: ${LINUX_SRC} not found. Run ./bin/manpages-forge sync first." >&2
+    echo "ERROR: ${LINUX_SRC} not found. Sync upstream kernel mirror first." >&2
     exit 1
 fi
 
 CUR_HEAD="$(git -C "${LINUX_SRC}" rev-parse HEAD)"
-TGT_HEAD="$(git -C "${LINUX_SRC}" rev-parse "${TAG}^{commit}")"
+TGT_HEAD="$(git -C "${LINUX_SRC}" rev-parse "${REF}^{commit}")"
 if [[ "${CUR_HEAD}" != "${TGT_HEAD}" ]]; then
-    echo "[build_kernel] Checking out ${TAG} in ${LINUX_SRC}"
-    git -C "${LINUX_SRC}" checkout -f "${TAG}"
+    echo "[build_kernel] Checking out ${REF} (${LABEL}) in ${LINUX_SRC}"
+    git -C "${LINUX_SRC}" checkout -f "${REF}"
 else
-    echo "[build_kernel] ${LINUX_SRC} already at ${TAG} (${CUR_HEAD:0:12})"
+    echo "[build_kernel] ${LINUX_SRC} already at ${REF} (${LABEL}, ${CUR_HEAD:0:12})"
 fi
 
 mkdir -p "${HDR_BUILD}" "${HDR_OUT}" "${KBUILD}" "${KOUT_DIR}"
@@ -29,7 +30,7 @@ mkdir -p "${HDR_BUILD}" "${HDR_OUT}" "${KBUILD}" "${KOUT_DIR}"
 echo "[build_kernel] Exporting UAPI headers to ${HDR_OUT}"
 make -C "${LINUX_SRC}" O="${HDR_BUILD}" INSTALL_HDR_PATH="${HDR_OUT}" -j"$(nproc)" headers_install
 
-echo "[build_kernel] Configuring minimal KVM guest kernel for ${TAG}"
+echo "[build_kernel] Configuring minimal KVM guest kernel for ${LABEL}"
 make -C "${LINUX_SRC}" O="${KBUILD}" defconfig kvm_guest.config
 
 "${LINUX_SRC}/scripts/config" --file "${KBUILD}/.config" \
@@ -100,5 +101,6 @@ echo "[build_kernel] Compiling bzImage with -j$(nproc)"
 make -C "${LINUX_SRC}" O="${KBUILD}" -j"$(nproc)" bzImage
 
 cp -f "${KBUILD}/arch/x86/boot/bzImage" "${BZIMAGE_OUT}"
+printf '%s\n' "${TGT_HEAD}" > "${KOUT_DIR}/.bzImage-${LABEL}.sha"
 ls -lh "${BZIMAGE_OUT}"
-echo "[build_kernel] Done: ${BZIMAGE_OUT}"
+echo "[build_kernel] Done: ${BZIMAGE_OUT} (${TGT_HEAD:0:12})"

@@ -7,8 +7,8 @@
     },
     "vm/build_kernel.sh": {
       "path": "vm/build_kernel.sh",
-      "sha256": "518a367249b5c1ebef18c2783dddc9aae5fa7df9517c20bb9890133508790012",
-      "size_bytes": 2813
+      "sha256": "e367cfda20580833d9a4ce1b4353ca8f7aa950c411717a42c14ea63e3d0a9f6c",
+      "size_bytes": 2954
     },
     "vm/build_musl.sh": {
       "path": "vm/build_musl.sh",
@@ -47,8 +47,8 @@
     },
     "vm/init_harness.c": {
       "path": "vm/init_harness.c",
-      "sha256": "4f0d2165551ac1856d3addc2ae0f8d6d38045ba2e5d2de640c3c23e937699a8e",
-      "size_bytes": 6207
+      "sha256": "b262265512aeefd11d93b60b4742132ceb161c1c345c0a8d48bd0dfb79b8e7ee",
+      "size_bytes": 6336
     },
     "vm/kernels/bzImage-v6.12": {
       "path": "vm/kernels/bzImage-v6.12",
