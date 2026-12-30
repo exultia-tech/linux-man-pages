@@ -1,0 +1,108 @@
+.TH PR_RSEQ_SLICE_EXTENSION_SET 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_rseq_slice_extension_set \- enable or disable rseq time slice extensions
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>  /* Definition of PR_* constants */
+#include <sys/prctl.h>
+.PP
+int prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_SET,
+          unsigned long flags, 0L, 0L);
+.EE
+.SH DESCRIPTION
+The
+.B PR_RSEQ_SLICE_EXTENSION_SET
+operation of
+.B PR_RSEQ_SLICE_EXTENSION
+enables or disables the restartable sequence (rseq) time slice extension
+mechanism for the calling thread.
+.PP
+The
+.I flags
+argument is a bit mask specifying the desired state:
+.TP
+.B 0
+Disable time slice extensions for the calling thread.
+.TP
+.B PR_RSEQ_SLICE_EXT_ENABLE
+Enable time slice extensions for the calling thread.
+.PP
+Any other bits set in
+.I flags
+are invalid and cause the call to fail with
+.BR EINVAL .
+The fourth and fifth arguments to
+.BR prctl (2)
+must be 0.
+.PP
+The calling thread must have an rseq area registered with the kernel,
+and time slice extensions must be enabled in the kernel at compile time
+and on the kernel command line.
+.PP
+If the requested state already matches the calling thread's current
+slice extension state, the call succeeds immediately without accessing
+the registered rseq structure.
+.PP
+When changing state, the kernel reads the
+.I flags
+field of the calling thread's registered rseq structure and verifies
+that
+.B RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE
+is set (and, when currently enabled, that
+.B RSEQ_CS_FLAG_SLICE_EXT_ENABLED
+is also set).
+It then updates the
+.I flags
+field to set or clear
+.B RSEQ_CS_FLAG_SLICE_EXT_ENABLED
+while preserving
+.BR RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE ,
+and updates the thread's slice extension state.
+If reading or writing the
+.I flags
+field fails, or if the expected flags are not set, the kernel forces
+delivery of
+.B SIGSEGV
+to the calling thread and fails with
+.BR EFAULT .
+.PP
+The current time slice extension state can be queried using
+.B PR_RSEQ_SLICE_EXTENSION
+with
+.BR PR_RSEQ_SLICE_EXTENSION_GET .
+.SH RETURN VALUE
+On success, 0 is returned.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+Reading or writing the
+.I flags
+field of the calling thread's registered rseq structure failed, or the
+expected slice extension state flags were not set.
+In this case, the kernel also forces delivery of
+.B SIGSEGV
+to the calling thread.
+.TP
+.B EINVAL
+.I flags
+contains bits other than
+.BR PR_RSEQ_SLICE_EXT_ENABLE ,
+or the fourth or fifth argument to
+.BR prctl (2)
+is nonzero.
+.TP
+.B ENXIO
+The calling thread does not have an rseq structure registered with the
+kernel.
+.SH VERSIONS
+Added in Linux 7.0.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR prctl (2),
+.BR signal (7)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
