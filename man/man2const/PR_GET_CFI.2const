@@ -1,0 +1,120 @@
+.TH PR_GET_CFI 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_get_cfi \- get control flow integrity configuration for the calling thread
+.SH SYNOPSIS
+.EX
+#include <linux/const.h>
+#include <linux/prctl.h>  /* Definition of PR_* constants */
+#include <sys/prctl.h>
+.PP
+int prctl(PR_GET_CFI, unsigned long variant, unsigned long *state,
+          unsigned long arg4, unsigned long arg5);
+.EE
+.SH DESCRIPTION
+The
+.B PR_GET_CFI
+operation of
+.BR prctl (2)
+retrieves the current control flow integrity (CFI) configuration
+for the calling thread,
+as configured via
+.BR prctl (2)
+with
+.BR PR_SET_CFI .
+.PP
+The
+.I variant
+argument selects the CFI mechanism to query.
+The following value is supported:
+.TP
+.B PR_CFI_BRANCH_LANDING_PADS
+Query the per\-thread forward\-edge indirect branch tracking
+(branch landing pads) state.
+.PP
+The kernel writes a bitmask representing the current status to the
+.I unsigned long
+pointed to by
+.IR state .
+For
+.BR PR_CFI_BRANCH_LANDING_PADS ,
+the returned bitmask contains the following flags:
+.TP
+.B PR_CFI_ENABLE
+Indirect branch tracking is currently enabled for the calling thread.
+.TP
+.B PR_CFI_DISABLE
+Indirect branch tracking is currently disabled for the calling thread.
+.TP
+.B PR_CFI_LOCK
+Indirect branch tracking state is locked for the calling thread,
+preventing the thread from subsequently disabling it.
+When enabled and locked, both
+.B PR_CFI_ENABLE
+and
+.B PR_CFI_LOCK
+are set.
+.PP
+Arguments
+.I arg4
+and
+.I arg5
+must be zero.
+.PP
+This interface is architecture\-agnostic and fails with
+.B EINVAL
+if the underlying functionality is not supported by the architecture or CPU
+(for example, on RISC\-V without
+.B zicfilp
+support).
+.SH RETURN VALUE
+On success, 0 is returned.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+.I state
+is an invalid address.
+.TP
+.B EINVAL
+.I variant
+is not
+.BR PR_CFI_BRANCH_LANDING_PADS ,
+.I arg4
+or
+.I arg5
+is nonzero,
+or the underlying CFI functionality is not supported.
+.SH VERSIONS
+Added in Linux 7.0.
+.SH STANDARDS
+Linux.
+.SH EXAMPLES
+.EX
+#include <linux/const.h>
+#include <linux/prctl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/prctl.h>
+int
+main(void)
+{
+    unsigned long state = 0;
+    if (prctl(PR_GET_CFI, PR_CFI_BRANCH_LANDING_PADS,
+              &state, 0UL, 0UL) == \-1) {
+        perror("prctl");
+        return EXIT_FAILURE;
+    }
+    printf("enabled=%d disabled=%d locked=%d\en",
+           (state & PR_CFI_ENABLE) != 0,
+           (state & PR_CFI_DISABLE) != 0,
+           (state & PR_CFI_LOCK) != 0);
+    return EXIT_SUCCESS;
+}
+.EE
+.SH SEE ALSO
+.BR prctl (2),
+.BR syscall (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
