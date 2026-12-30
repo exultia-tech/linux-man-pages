@@ -106,6 +106,9 @@ Linux 5.10.
 Linux 6.9.
 .TP
 .B PIDFD_INFO_COREDUMP_SIGNAL
+.TQ
+.B PIDFD_INFO_SIZE_VER1
+.\" commit 4061c43a99772c66c378cfacaa71550ab3b35909
 Linux 6.19.
 .TP
 .B PIDFD_INFO_COREDUMP_CODE
@@ -250,9 +253,23 @@ an invalid user pointer with a non-NULL address fails with
 .BR EFAULT ;
 and an ioctl command whose encoded structure size is smaller than
 .B PIDFD_INFO_SIZE_VER0
+(64 bytes, the size of the first published structure)
 fails with
 .BR ENOTTY .
 Since Linux 6.19,
+.B PIDFD_INFO_SIZE_VER1
+(72 bytes) defines the size of the second published version of
+.IR "struct pidfd_info" ,
+extending
+.B PIDFD_INFO_SIZE_VER0
+to include the
+.I coredump_mask
+.RB ( PIDFD_INFO_COREDUMP )
+and
+.I coredump_signal
+.RB ( PIDFD_INFO_COREDUMP_SIGNAL )
+fields.
+Also since Linux 6.19,
 the
 .B PIDFD_INFO_COREDUMP_SIGNAL
 flag (paired with the
@@ -264,7 +281,10 @@ exposes the signal number
 that caused a coredump before the process is reaped
 and is returned whenever
 .B PIDFD_INFO_COREDUMP
-is requested on a coredumped task.
+is requested on a coredumped task
+and the caller's structure size is at least
+.B PIDFD_INFO_SIZE_VER1
+bytes.
 Since Linux 7.1,
 the
 .B PIDFD_INFO_COREDUMP_CODE
