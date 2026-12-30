@@ -1,0 +1,18 @@
+# Maintainer: William S. Strika <info@exultia.tech>
+pkgname=exultia-man-pages-extra
+pkgver=7.4.20261230
+pkgrel=0
+pkgdesc="Supplemental BSD-3-Clause Linux 6.13-7.4 and glibc 2.42-2.44 manual pages"
+url="https://obol.exultia.tech/man"
+arch="noarch"
+license="BSD-3-Clause"
+options="!check"
+source="https://obol.exultia.tech/man-data/downloads/exultia-linux-man-pages-extra-7.4.20261230.tar.xz"
+builddir="$srcdir/exultia-linux-man-pages-extra-$pkgver"
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" PREFIX=/usr install
+    install -Dm644 "$builddir/COPYING" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+sha512sums="f6c5e74b1deeef205244f7ef53af9c43e5a170d524cecc478ffc54893190ccb568995347983a9d759cc0478bcaf4c00a66b8579d76135633600e3b2a3b7c57c2  exultia-linux-man-pages-extra-7.4.20261230.tar.xz"
