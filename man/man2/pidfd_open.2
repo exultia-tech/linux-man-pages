@@ -108,6 +108,8 @@ Linux 6.9.
 Linux 6.19.
 .TP
 .B PIDFD_INFO_COREDUMP_CODE
+.TQ
+.B PIDFD_INFO_SIZE_VER3
 .\" commit 701f7f4fbabbf4989ba6fbf033b160dd943221d5
 Linux 7.1.
 .SH NOTES
@@ -267,8 +269,9 @@ flag (paired with the
 .I coredump_code
 field of
 .IR "struct pidfd_info" ,
-expanding the structure to
-.BR PIDFD_INFO_SIZE_VER3 )
+which expands the structure to
+.B PIDFD_INFO_SIZE_VER3
+bytes, i.e., 88 bytes)
 exposes the signal code
 .RI ( si_code ,
 such as
