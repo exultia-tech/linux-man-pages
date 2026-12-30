@@ -37,10 +37,12 @@ Build using `alpine/APKBUILD` (`abuild -r`).
 - `man/man2/setxattrat.2`
 - `man/man2/uprobe.2`
 - `man/man2const/NS_GET_ID.2const`
+- `man/man2const/PR_GET_CFI.2const`
 - `man/man2const/PR_RSEQ_SLICE_EXTENSION.2const`
 - `man/man2const/PR_RSEQ_SLICE_EXTENSION_GET.2const`
 - `man/man2const/PR_RSEQ_SLICE_EXTENSION_SET.2const`
 - `man/man2const/PR_RSEQ_SLICE_EXT_ENABLE.2const`
+- `man/man2const/PR_SET_CFI.2const`
 - `man/man3/cfsetbaud.3`
 - `man/man3/free_aligned_sized.3`
 - `man/man3/free_sized.3`
