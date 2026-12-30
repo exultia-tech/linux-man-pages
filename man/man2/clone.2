@@ -698,6 +698,48 @@ or
 .BR umask (2)
 performed later by one of the processes do not affect the other process.
 .TP
+.BR CLONE_EMPTY_MNTNS " (since Linux 7.1; " clone3 "() only)"
+.\" commit 9d4e752a24f740b31ca827bfab07010e4e7f34b0
+Create a new mount namespace containing only a copy of the root mount
+from the calling process's mount namespace,
+with none of the child mounts.
+This is useful for containers and sandboxes
+that want to start with a minimal mount table
+and populate it from scratch
+rather than inheriting and then tearing down the full mount tree.
+.IP
+The child process's root directory and current working directory
+are both reset to the root directory of the newly cloned root mount.
+If the child's user namespace differs from the user namespace
+that owns the calling process's mount namespace
+(for example, when
+.B CLONE_NEWUSER
+is also specified),
+the cloned root mount is marked with slave propagation.
+.IP
+.B CLONE_EMPTY_MNTNS
+implies
+.BR CLONE_NEWNS .
+Accordingly,
+it cannot be combined with
+.B CLONE_FS
+(which fails with
+.BR EINVAL ),
+and it requires the
+.B CAP_SYS_ADMIN
+capability in the child's user namespace
+(failing with
+.B EPERM
+otherwise;
+see
+.MR capabilities 7
+and
+.MR mount_namespaces 7 ).
+For the corresponding flag in
+.MR unshare 2 ,
+see
+.BR UNSHARE_EMPTY_MNTNS .
+.TP
 .BR CLONE_INTO_CGROUP " (since Linux 5.7)"
 .\" commit ef2c41cf38a7559bbf91af42d5b6a4429db8fc68
 By default, a child process is placed in the same version 2
@@ -1413,6 +1455,14 @@ One (or more) of the PIDs specified in
 .I set_tid
 already exists in the corresponding PID namespace.
 .TP
+.BR EINVAL " (" clone3 "() only)"
+Both
+.B CLONE_EMPTY_MNTNS
+and
+.B CLONE_FS
+were specified in
+.IR cl_args.flags .
+.TP
 .B EINVAL
 Both
 .B CLONE_SIGHAND
@@ -1857,6 +1907,9 @@ Linux.
 .TP
 .BR clone3 ()
 Linux 5.3.
+.TP
+.B CLONE_EMPTY_MNTNS
+Linux 7.1.
 .\" There is no entry for
 .\" .BR clone ()
 .\" in libc5.
@@ -2089,5 +2142,6 @@ main(int argc, char *argv[])
 .BR unshare (2),
 .BR wait (2),
 .BR capabilities (7),
+.MR mount_namespaces 7 ,
 .BR namespaces (7),
 .BR pthreads (7)
