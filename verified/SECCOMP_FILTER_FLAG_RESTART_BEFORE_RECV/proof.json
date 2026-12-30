@@ -1,0 +1,75 @@
+{
+  "item_id": 261,
+  "symbol": "SECCOMP_FILTER_FLAG_RESTART_BEFORE_RECV",
+  "source": "linux_uapi",
+  "category": "seccomp",
+  "priority": "P1",
+  "target_path": "man/man2/seccomp.2",
+  "is_new_page": false,
+  "introduced_commit": "f7952251ecc37aabecd7e531849f5076483cf23e",
+  "introduced_version": "Linux 7.4",
+  "attempt": 3,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented SECCOMP_FILTER_FLAG_RESTART_BEFORE_RECV (added in Linux 7.4) in seccomp(2) along with its EINVAL error condition when used without SECCOMP_FILTER_FLAG_NEW_LISTENER, and provided a leak-free C verification test covering EINVAL validation, baseline pre-receive EINTR, pre-receive restart without SA_RESTART, post-receive EINTR boundary, and combination with SECCOMP_FILTER_FLAG_WAIT_KILLABLE_RECV.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 125,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 14,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 322,
+      "summary": "Verified f7952251ecc3 -> Linux 7.4"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 835,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3403,
+      "summary": "PASS in 7.4.0 (3403 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 116,
+      "summary": "Checked 6 constant(s), 2 errno ref(s), 1 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: SECCOMP_FILTER_FLAG_RESTART_BEFORE_RECV without NEW_LISTENER returns EINVAL\nPASS: baseline without RESTART_BEFORE_RECV returns EINTR on pre-receive signal\nPASS: RESTART_BEFORE_RECV restarts syscall on pre-receive signal without SA_RESTART\nPASS: RESTART_BEFORE_RECV does not restart after notification receipt\nPASS: RESTART_BEFORE_RECV combined with WAIT_KILLABLE_RECV restarts pre-receive and defers post-receive\nPASS: all SECCOMP_FILTER_FLAG_RESTART_BEFORE_RECV tests succeeded",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "8c035b6140b54228cba90fdf44c2bc2a75e2914d959ac604acff930287bd0af5",
+    "man_sha256": "abcc1697fb362e9abecd61dabfea6682ef50dc52a3640f55bec06fb766f60ca3"
+  }
+}
