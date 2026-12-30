@@ -1,0 +1,176 @@
+.TH PR_CFI_ENABLE 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_cfi_enable \- enable branch landing pads for the calling thread
+.SH SYNOPSIS
+.EX
+#include <linux/const.h>
+#include <linux/prctl.h>
+#include <sys/prctl.h>
+.PP
+int prctl(PR_SET_CFI, PR_CFI_BRANCH_LANDING_PADS,
+          unsigned long flags, 0L, 0L);
+int prctl(PR_GET_CFI, PR_CFI_BRANCH_LANDING_PADS,
+          unsigned long *flags, 0L, 0L);
+.EE
+.SH DESCRIPTION
+.B PR_CFI_ENABLE
+is a control and status bitmask flag used with the
+.B PR_SET_CFI
+and
+.B PR_GET_CFI
+.BR prctl (2)
+operations when the second argument is
+.BR PR_CFI_BRANCH_LANDING_PADS .
+It controls and reports whether forward\-edge control flow integrity
+indirect branch tracking (branch landing pads, such as RISC\-V
+.IR zicfilp )
+is enabled for the calling thread.
+.PP
+Some per\-thread control flow integrity features are controlled through
+separate
+.BR prctl (2)
+operations rather than
+.B PR_GET_CFI
+and
+.BR PR_SET_CFI ,
+such as shadow stack controls and ARM64 BTI.
+.SS Setting branch landing pad state
+When
+.B PR_SET_CFI
+is invoked with
+.B PR_CFI_BRANCH_LANDING_PADS
+as the second argument, the bitmask in
+.I flags
+accepts the following values:
+.TP
+.B PR_CFI_ENABLE
+Enable indirect branch tracking for the calling thread if supported by
+the architecture and CPU.
+A dynamic loader may invoke this operation once it has determined that
+all objects loaded in the address space support indirect branch
+tracking.
+.TP
+.B PR_CFI_DISABLE
+Disable indirect branch tracking for the calling thread, provided that
+the state has not been locked.
+A dynamic loader may use this flag when loading via
+.BR dlopen (3)
+an object not compiled with branch landing pad support.
+This flag is mutually exclusive with
+.BR PR_CFI_ENABLE .
+.TP
+.B PR_CFI_LOCK
+Lock the indirect branch tracking state once enabled so that the thread
+cannot subsequently disable it.
+To enable and lock indirect branch tracking in a single call, specify
+.B PR_CFI_ENABLE | PR_CFI_LOCK
+in
+.IR flags .
+.PP
+The fourth and fifth arguments must be zero.
+.SS Querying branch landing pad state
+When
+.B PR_GET_CFI
+is invoked with
+.B PR_CFI_BRANCH_LANDING_PADS
+as the second argument and a pointer to an
+.I unsigned long
+as
+.IR flags ,
+the kernel stores a bitmask describing the current indirect branch
+tracking state of the calling thread at
+.IR *flags :
+.TP
+.B PR_CFI_ENABLE
+Indirect branch tracking is currently enabled for the calling thread.
+.TP
+.B PR_CFI_LOCK
+Indirect branch tracking is locked and cannot be disabled; set in
+addition to
+.B PR_CFI_ENABLE
+when enabled and locked.
+.TP
+.B PR_CFI_DISABLE
+Indirect branch tracking is currently disabled for the calling thread.
+.PP
+The fourth and fifth arguments must be zero.
+.SH RETURN VALUE
+On success, 0 is returned.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+For
+.BR PR_GET_CFI ,
+.I flags
+is not a valid user\-space address.
+.TP
+.B EINVAL
+Branch landing pads are not supported by the architecture or CPU.
+.TP
+.B EINVAL
+The second argument is not
+.BR PR_CFI_BRANCH_LANDING_PADS ,
+or the fourth or fifth argument is nonzero.
+.TP
+.B EINVAL
+For
+.BR PR_SET_CFI ,
+neither
+.B PR_CFI_ENABLE
+nor
+.B PR_CFI_DISABLE
+was specified, both
+.B PR_CFI_ENABLE
+and
+.B PR_CFI_DISABLE
+were specified, unknown flag bits were set in
+.IR flags ,
+or the indirect branch tracking state is already locked.
+.SH VERSIONS
+Added in Linux 7.0.
+.SH STANDARDS
+Linux.
+.SH EXAMPLES
+The following program attempts to enable branch landing pads using
+.B PR_CFI_ENABLE
+and then queries the current control flow integrity status.
+.EX
+#include <errno.h>
+#include <linux/const.h>
+#include <linux/prctl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/prctl.h>
+int
+main(void)
+{
+    unsigned long status = 0;
+    if (prctl(PR_SET_CFI, PR_CFI_BRANCH_LANDING_PADS,
+              PR_CFI_ENABLE, 0L, 0L) == \-1) {
+        if (errno == EINVAL) {
+            printf("Branch landing pads not supported\en");
+            return EXIT_SUCCESS;
+        }
+        perror("prctl(PR_SET_CFI)");
+        return EXIT_FAILURE;
+    }
+    if (prctl(PR_GET_CFI, PR_CFI_BRANCH_LANDING_PADS,
+              &status, 0L, 0L) == \-1) {
+        perror("prctl(PR_GET_CFI)");
+        return EXIT_FAILURE;
+    }
+    printf("enabled=%d locked=%d\en",
+           !!(status & PR_CFI_ENABLE),
+           !!(status & PR_CFI_LOCK));
+    return EXIT_SUCCESS;
+}
+.EE
+.SH SEE ALSO
+.BR prctl (2),
+.BR syscall (2),
+.BR dlopen (3)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
