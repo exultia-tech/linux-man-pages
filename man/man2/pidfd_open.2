@@ -110,6 +110,8 @@ Linux 6.19.
 .B PIDFD_INFO_COREDUMP_CODE
 .TQ
 .B PIDFD_INFO_SIZE_VER3
+.TQ
+.I coredump_code
 .\" commit 701f7f4fbabbf4989ba6fbf033b160dd943221d5
 Linux 7.1.
 .SH NOTES
@@ -276,6 +278,8 @@ exposes the signal code
 .RI ( si_code ,
 such as
 .B SEGV_ACCERR
+or
+.B SEGV_MAPERR
 for
 .BR SIGSEGV )
 that caused the coredump
