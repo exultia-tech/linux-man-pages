@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "036375522be8425874e9e0f907c7127e315c7a52",
   "introduced_version": "Linux 6.19",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented struct pidfd_info.coredump_signal (Linux 6.19, commit 036375522be8425874e9e0f907c7127e315c7a52) in man/man2/pidfd_open.2 and added a conflict-free static C test verifying coredump_signal via AF_UNIX coredump sockets, VER0/VER1 sizing, supported_mask, post-reap exit_code consistency, and EINVAL/ENOTTY/EFAULT errors.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "coredump_signal"
+    ],
+    "headers": [
+      "linux/pidfd.h"
+    ],
+    "introduced_commit": "036375522be8425874e9e0f907c7127e315c7a52",
+    "introduced_version": "Linux 6.19",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 91,
+      "duration_ms": 87,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 54,
+      "duration_ms": 45,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1768,
+      "duration_ms": 1656,
       "summary": "Verified 036375522be8 -> Linux 6.19"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 574,
+      "duration_ms": 436,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1413,
-      "summary": "PASS in 7.4.0 (1413 ms, rc=0)"
+      "duration_ms": 1414,
+      "summary": "PASS in 7.4.0 (1414 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 115,
+      "duration_ms": 94,
       "summary": "Checked 4 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 26403,
+      "summary": "Tier 1 + Tier 2 PASS (7 claims checked)"
     }
   ],
   "qemu_output": "PASS: live task reports PIDFD_INFO_COREDUMP_SIGNAL in supported_mask and omits it from mask\nPASS: PIDFD_GET_INFO with NULL arg returns EINVAL\nPASS: PIDFD_GET_INFO with size < PIDFD_INFO_SIZE_VER0 returns ENOTTY\nPASS: PIDFD_GET_INFO with inaccessible user pointer returns EFAULT\nPASS: coredump_signal exposes SIGSEGV (11) before child is reaped\nPASS: PIDFD_INFO_SIZE_VER1 returns PIDFD_INFO_COREDUMP_SIGNAL=SIGSEGV\nPASS: PIDFD_INFO_SIZE_VER0 neither reports nor overwrites coredump_signal\nPASS: post-reap coredump_signal and PIDFD_INFO_EXIT exit_code both report SIGSEGV",
