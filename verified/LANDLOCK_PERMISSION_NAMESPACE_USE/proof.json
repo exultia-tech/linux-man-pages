@@ -8,16 +8,27 @@
   "is_new_page": false,
   "introduced_commit": "15dd86021b57a9747b44321dda5384e19ce1a0d8",
   "introduced_version": "Linux 7.4",
-  "attempt": 1,
+  "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Document LANDLOCK_PERMISSION_NAMESPACE_USE and struct landlock_namespace_attr in man/man7/landlock.7 (Linux 7.4, ABI v12) and verify rule validation (EFAULT, ENOMSG, EINVAL), forward-compatible/quiet rules, stacked-layer enforcement, and unshare/setns allow and EPERM denial paths.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "LANDLOCK_PERMISSION_NAMESPACE_USE"
+    ],
+    "headers": [
+      "linux/landlock.h"
+    ],
+    "introduced_commit": "15dd86021b57a9747b44321dda5384e19ce1a0d8",
+    "introduced_version": "Linux 7.4",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 150,
+      "duration_ms": 136,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
@@ -29,26 +40,32 @@
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 244,
+      "duration_ms": 249,
       "summary": "Verified 15dd86021b57 -> Linux 7.4"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 369,
+      "duration_ms": 337,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1557,
-      "summary": "PASS in 7.4.0 (1557 ms, rc=0)"
+      "duration_ms": 1469,
+      "summary": "PASS in 7.4.0 (1469 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 1260,
+      "duration_ms": 23,
       "summary": "Checked 6 constant(s), 5 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 27755,
+      "summary": "Tier 1 + Tier 2 PASS (16 claims checked)"
     }
   ],
   "qemu_output": "PASS: Landlock ABI version 12 >= 12\nPASS: create ruleset with LANDLOCK_PERMISSION_NAMESPACE_USE\nPASS: NULL rule_attr returns EFAULT\nPASS: zero permissions returns ENOMSG\nPASS: empty allowed and quiet masks returns ENOMSG\nPASS: LANDLOCK_ADD_RULE_QUIET returns EINVAL\nPASS: mismatched permission bits return EINVAL\nPASS: unhandled LANDLOCK_PERMISSION_NAMESPACE_USE returns EINVAL\nPASS: unknown namespace bit accepted for forward compatibility\nPASS: quiet-only namespace rule accepted\nPASS: unshare allow/deny/quiet enforcement\nPASS: stacked Landlock layers intersection\nPASS: setns denied with EPERM\nPASS: setns allowed",
