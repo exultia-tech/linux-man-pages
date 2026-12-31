@@ -1,0 +1,75 @@
+{
+  "item_id": 106,
+  "symbol": "LBMD_PI_CSUM_IP",
+  "source": "linux_uapi",
+  "category": "fs",
+  "priority": "P1",
+  "target_path": "man/man2const/FS_IOC_GETLBMD_CAP.2const",
+  "is_new_page": true,
+  "introduced_commit": "9eb22f7fedfc9eb1b7f431a5359abd4d15b0b0cd",
+  "introduced_version": "Linux 6.17",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented FS_IOC_GETLBMD_CAP, struct logical_block_metadata_cap, and LBMD_PI_CSUM_IP (added in Linux 6.17) in a new man page and added a C test verifying UAPI constants, zeroed capability query on /dev/loop0, and EFAULT/EINVAL/ENOTTY error paths.",
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 47,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 140,
+      "summary": "Verified 9 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2093,
+      "summary": "Verified 9eb22f7fedfc -> Linux 6.17"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 218,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3479,
+      "summary": "PASS in 7.4.0 (3479 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 98,
+      "summary": "Checked 12 constant(s), 4 errno ref(s), 1 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: LBMD_PI_CSUM_IP=1 and UAPI constants verified\nPASS: FS_IOC_GETLBMD_CAP on /dev/loop0 succeeded with zeroed cap (lbmd_guard_tag_type=0 != LBMD_PI_CSUM_IP)\nPASS: FS_IOC_GETLBMD_CAP with NULL argp failed with EFAULT\nPASS: FS_IOC_GETLBMD_CAP with PROT_NONE argp failed with EFAULT\nPASS: undersized FS_IOC_GETLBMD_CAP failed with EINVAL\nPASS: FS_IOC_GETLBMD_CAP on /dev/null failed with ENOTTY\nPASS: FS_IOC_GETLBMD_CAP on regular file failed with ENOTTY",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "5f3b01f37281b4106e29ee4e6888168fac024cd8ed9a70c8395237bbf69c8ecd",
+    "man_sha256": "08af8bdcf480ee613f46341f987d28816670bc42e3682db6a931eea7fdbf173b"
+  }
+}
