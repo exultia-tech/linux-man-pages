@@ -8,47 +8,66 @@
   "is_new_page": false,
   "introduced_commit": "97c8386f1d744e9689cd3e72347f980d9af4f59f",
   "introduced_version": "Linux 7.4",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented LANDLOCK_PERMISSION_CAPABILITY_USE, LANDLOCK_RULE_CAPABILITY, and struct landlock_capability_attr in man/man7/landlock.7 and added a runtime C test verifying rule validation errors (EINVAL, ENOMSG, EFAULT), deny-by-default and selective/stacked capability enforcement (EPERM), and unchanged capget(2) visibility.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "LANDLOCK_PERMISSION_CAPABILITY_USE",
+      "LANDLOCK_RULE_CAPABILITY",
+      "landlock_capability_attr"
+    ],
+    "headers": [
+      "linux/landlock.h"
+    ],
+    "introduced_commit": "97c8386f1d744e9689cd3e72347f980d9af4f59f",
+    "introduced_version": "Linux 7.4",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 152,
+      "duration_ms": 130,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 60,
+      "duration_ms": 54,
       "summary": "Verified 3 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 258,
+      "duration_ms": 234,
       "summary": "Verified 97c8386f1d74 -> Linux 7.4"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 493,
+      "duration_ms": 333,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1414,
-      "summary": "PASS in 7.4.0 (1414 ms, rc=0)"
+      "duration_ms": 1572,
+      "summary": "PASS in 7.4.0 (1572 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 22,
+      "duration_ms": 25,
       "summary": "Checked 6 constant(s), 4 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 24793,
+      "summary": "Tier 1 + Tier 2 PASS (14 claims checked)"
     }
   ],
   "qemu_output": "PASS: Landlock ABI version 12 >= 12\nPASS: baseline CAP_SYS_ADMIN and CAP_NET_RAW succeed\nPASS: unknown handled_permissions rejected with EINVAL\nPASS: NULL rule_attr rejected with EFAULT\nPASS: zero permissions and empty capability masks rejected with ENOMSG\nPASS: invalid permissions and LANDLOCK_ADD_RULE_QUIET rejected with EINVAL\nPASS: quiet-only and forward-compatible unknown capability bit rules accepted\nPASS: capability rule on unhandled ruleset rejected with EINVAL\nPASS: deny-all capability ruleset denies CAP_SYS_ADMIN and CAP_NET_RAW with EPERM while capget remains unchanged\nPASS: selective capability rule allows CAP_SYS_ADMIN and still denies quieted CAP_NET_RAW with EPERM\nPASS: stacked capability layers enforce flat per-layer intersection",
