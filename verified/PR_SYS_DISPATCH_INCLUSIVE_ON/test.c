@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #define _GNU_SOURCE
 #include <errno.h>
+#include <fcntl.h>
 #include <limits.h>
 #include <linux/prctl.h>
 #include <signal.h>
@@ -187,6 +188,44 @@ int main(void)
 			 (unsigned long)target_pc, 1UL,
 			 bad_selector, EFAULT);
 	printf("PASS: EFAULT invalid selector case\n");
+
+	/* Verify EPERM when /proc/sys/kernel/syscall_user_dispatch is 0 */
+	{
+		int sfd = open("/proc/sys/kernel/syscall_user_dispatch", O_RDWR);
+		char orig = '1';
+		int perr_ret;
+		int saved_errno;
+
+		if (sfd < 0)
+			fail_errno("open syscall_user_dispatch sysctl", 0, errno);
+		if (read(sfd, &orig, 1) != 1) {
+			int e = errno;
+			close(sfd);
+			fail_errno("read syscall_user_dispatch sysctl", 0, e);
+		}
+		if (pwrite(sfd, "0\n", 2, 0) != 2) {
+			int e = errno;
+			close(sfd);
+			fail_errno("write 0 to syscall_user_dispatch sysctl", 0, e);
+		}
+		errno = 0;
+		perr_ret = set_sud(PR_SYS_DISPATCH_INCLUSIVE_ON,
+				   (unsigned long)target_pc, 1UL, &selector);
+		saved_errno = errno;
+		if (pwrite(sfd, &orig, 1, 0) != 1) {
+			int e = errno;
+			close(sfd);
+			fail_errno("restore syscall_user_dispatch sysctl", 0, e);
+		}
+		close(sfd);
+		if (perr_ret != -1 || saved_errno != EPERM) {
+			fprintf(stderr,
+				"FAIL: sysctl=0 expected -1/EPERM, got ret=%d errno=%d (%s)\n",
+				perr_ret, saved_errno, strerror(saved_errno));
+			exit(EXIT_FAILURE);
+		}
+		printf("PASS: sysctl syscall_user_dispatch=0 rejected arming with EPERM\n");
+	}
 
 	clear_selector_in_handler = 0;
 	sigsys_count = 0;

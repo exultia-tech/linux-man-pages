@@ -134,6 +134,11 @@ and any of
 or
 .I selector
 is nonzero.
+.TP
+.B EPERM
+Arming syscall user dispatch is disallowed at runtime via the
+.I /proc/sys/kernel/syscall_user_dispatch
+sysctl.
 .SH VERSIONS
 .B PR_SYS_DISPATCH_INCLUSIVE_ON
 and
