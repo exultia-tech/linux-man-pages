@@ -105,6 +105,20 @@ Linux 5.10.
 .B PIDFD_THREAD
 Linux 6.9.
 .TP
+.B PIDFD_SELF_THREAD
+.TQ
+.B PIDFD_SELF_THREAD_GROUP
+.TQ
+.B PIDFD_SELF
+.TQ
+.B PIDFD_SELF_PROCESS
+.\" commit f08d0c3a71114bb36d1722506d926bd497182781
+.\" commit 67fcec2919e4
+Linux 6.15
+(the underlying sentinel value of
+.B PIDFD_SELF_THREAD_GROUP
+was redefined in Linux 6.17).
+.TP
 .B PIDFD_INFO_COREDUMP
 .TQ
 .B PIDFD_COREDUMPED
@@ -542,6 +556,106 @@ furthermore, the file descriptor obtained in this way is
 .I not
 pollable and can't be waited on with
 .MR waitid 2 .
+.\"
+.SS Self-referencing sentinel PID file descriptors
+Since Linux 6.15,
+.\" commit f08d0c3a71114bb36d1722506d926bd497182781
+.I <linux/pidfd.h>
+provides special negative sentinel constants
+that can be passed in place of an open PID file descriptor
+to refer to the calling thread or process without first calling
+.BR pidfd_open ():
+.TP
+.B PIDFD_SELF_THREAD
+Refers to the calling thread
+(individual task from the kernel's perspective).
+.TP
+.B PIDFD_SELF_THREAD_GROUP
+Refers to the calling process's thread-group leader.
+.TP
+.B PIDFD_SELF
+Alias for
+.BR PIDFD_SELF_THREAD .
+This is the recommended user-space constant
+for referring to the calling thread.
+.TP
+.B PIDFD_SELF_PROCESS
+Alias for
+.BR PIDFD_SELF_THREAD_GROUP .
+This is the user-space constant
+for referring to the calling process (thread-group leader).
+.P
+These sentinel values are supported by
+.MR pidfd_send_signal 2 ,
+.MR process_madvise 2 ,
+and
+.BR process_mrelease ()
+(although using a self-referencing sentinel with
+.BR process_mrelease ()
+is not useful in practice because the calling task is still executing).
+They cannot be passed as the
+.I pid
+argument to
+.BR pidfd_open ()
+(which fails with
+.BR EINVAL ).
+.P
+When passed to
+.MR pidfd_send_signal 2 :
+.IP \[bu] 3
+.B PIDFD_SELF_THREAD
+(or
+.BR PIDFD_SELF )
+resolves to the calling thread and defaults the signal scope to that thread;
+.B PIDFD_SELF_THREAD_GROUP
+(or
+.BR PIDFD_SELF_PROCESS )
+resolves to the calling process's thread-group leader
+and defaults the signal scope to the thread group.
+.IP \[bu]
+The default scope can be overridden by specifying one of
+.BR PIDFD_SIGNAL_THREAD ,
+.BR PIDFD_SIGNAL_THREAD_GROUP ,
+or
+.B PIDFD_SIGNAL_PROCESS_GROUP
+in
+.IR flags .
+Specifying unknown flags,
+more than one scope flag,
+or a non-NULL
+.I info
+structure whose
+.I si_signo
+does not match
+.I sig
+fails with
+.BR EINVAL .
+.IP \[bu]
+Passing an invalid non-NULL
+.I info
+pointer fails with
+.BR EFAULT .
+.IP \[bu]
+Passing a non-NULL
+.I info
+structure with
+.I si_code
+greater than or equal to 0 or equal to
+.B SI_TKILL
+is permitted only when signaling the calling task itself
+with a scope no broader than the thread group;
+otherwise
+.MR pidfd_send_signal 2
+fails with
+.B EPERM
+(for example,
+when specifying
+.B PIDFD_SIGNAL_PROCESS_GROUP
+or when a non-leader thread signals
+.BR PIDFD_SELF_THREAD_GROUP ).
+.IP \[bu]
+Passing any other negative value that is not a recognized sentinel fails with
+.BR EBADF .
 .SH EXAMPLES
 The program below opens a PID file descriptor for the
 process whose PID is specified as its command-line argument.
