@@ -8,47 +8,65 @@
   "is_new_page": false,
   "introduced_commit": "dfd78546c95330db2252e0d7e937a15ab5eddb4e",
   "introduced_version": "Linux 6.19",
-  "attempt": 1,
+  "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Document PIDFD_INFO_SIZE_VER2 (80 bytes), PIDFD_INFO_SUPPORTED_MASK, and struct pidfd_info.supported_mask introduced in Linux 6.19 in man/man2/pidfd_open.2, and verify the VER2 ioctl size boundary, supported_mask reporting, and EINVAL/EFAULT/ENOTTY error handling at runtime.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "PIDFD_INFO_SIZE_VER2",
+      "PIDFD_INFO_SUPPORTED_MASK"
+    ],
+    "headers": [
+      "linux/pidfd.h"
+    ],
+    "introduced_commit": "dfd78546c95330db2252e0d7e937a15ab5eddb4e",
+    "introduced_version": "Linux 6.19",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 84,
+      "duration_ms": 136,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 25,
+      "duration_ms": 35,
       "summary": "Verified 2 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1660,
+      "duration_ms": 1637,
       "summary": "Verified dfd78546c953 -> Linux 6.19"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 232,
+      "duration_ms": 193,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1681,
-      "summary": "PASS in 7.4.0 (1681 ms, rc=0)"
+      "duration_ms": 1450,
+      "summary": "PASS in 7.4.0 (1450 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 95,
-      "summary": "Checked 8 constant(s), 0 errno ref(s), 1 linked example(s)"
+      "duration_ms": 110,
+      "summary": "Checked 10 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 48314,
+      "summary": "Tier 1 + Tier 2 PASS (10 claims checked)"
     }
   ],
   "qemu_output": "PASS: PIDFD_INFO_SIZE_VER2 == 80 (sizeof(struct pidfd_info) == 88)\nPASS: PIDFD_GET_INFO returned supported_mask=0xff\nPASS: PIDFD_INFO_SUPPORTED_MASK omitted when not requested\nPASS: PIDFD_INFO_SIZE_VER2 ioctl succeeded and respected 80-byte boundary\nPASS: VER2 ioctl with NULL arg failed with EINVAL\nPASS: VER2 ioctl with inaccessible pointer failed with EFAULT\nPASS: undersized PIDFD_GET_INFO ioctl failed with ENOTTY",
