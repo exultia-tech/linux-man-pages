@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-12-31T03:17:23Z",
+  "ran_at": "2026-12-31T04:16:55Z",
   "offline": false,
   "next_kernel_preview": {
     "stable_ref": "v7.4",
@@ -637,10 +637,189 @@
       ]
     },
     "debian_bts": {
-      "ok": false,
-      "error": "The read operation timed out",
-      "count": 0,
-      "bugs": []
+      "ok": true,
+      "count": 25,
+      "bugs": [
+        {
+          "id": 651005,
+          "summary": "/usr/share/man/man3/pthread_cond_wait.3.gz: pthread_cond_wait documentation incorrect, does not allow for spurious wakeups",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=651005"
+        },
+        {
+          "id": 1009193,
+          "summary": "manpages-dev: wrong _POSIX_C_SOURCE value in unlocked_stdio(3), flockfile(3)",
+          "man_refs": [
+            "flockfile(3)",
+            "unlocked_stdio(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1009193"
+        },
+        {
+          "id": 1073300,
+          "summary": "execveat: please explain another reason to return ENOENT",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1073300"
+        },
+        {
+          "id": 232996,
+          "summary": "packet(7): wrong information about \"sending a packet using sendto\"",
+          "man_refs": [
+            "packet(7)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=232996"
+        },
+        {
+          "id": 588484,
+          "summary": "regex(7): incorrect semantics for backslash + ordinary character",
+          "man_refs": [
+            "regex(7)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=588484"
+        },
+        {
+          "id": 609991,
+          "summary": "regexec(3): silent about pmatch[0] and fails to refer to manpages-posix-dev",
+          "man_refs": [
+            "regexec(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=609991"
+        },
+        {
+          "id": 803731,
+          "summary": "tcp(7): tcp_ecn details out of date",
+          "man_refs": [
+            "tcp(7)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=803731"
+        },
+        {
+          "id": 806446,
+          "summary": "resolv.conf(5): single-request-reopen description misleading",
+          "man_refs": [
+            "resolv.conf(5)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=806446"
+        },
+        {
+          "id": 845172,
+          "summary": "manpages-dev: no function protypes in example from mbstowcs(3)",
+          "man_refs": [
+            "mbstowcs(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=845172"
+        },
+        {
+          "id": 846368,
+          "summary": "ipv6: binding to a link-local ipv6 address without sin6_scope_id return EINVAL",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=846368"
+        },
+        {
+          "id": 933000,
+          "summary": "resolv.conf(5): refers to MAXNS in <resolv.h>, but it's in res_state.h now",
+          "man_refs": [
+            "resolv.conf(5)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=933000"
+        },
+        {
+          "id": 935781,
+          "summary": "manpages: nsswitch.conf should document automount option",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=935781"
+        },
+        {
+          "id": 944388,
+          "summary": "tzfile(5): missing field charcnt in description of fields after the header",
+          "man_refs": [
+            "tzfile(5)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=944388"
+        },
+        {
+          "id": 976842,
+          "summary": "sem_init(3): misleading documentation of the pshared argument",
+          "man_refs": [
+            "sem_init(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=976842"
+        },
+        {
+          "id": 983731,
+          "summary": "manpages-dev: many pthread manpages missing (and this bug is not about those found in glibc-doc)",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=983731"
+        },
+        {
+          "id": 992377,
+          "summary": "manpages-dev: add_key(2) example program fails to build",
+          "man_refs": [
+            "add_key(2)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=992377"
+        },
+        {
+          "id": 993754,
+          "summary": "manpages-dev: 5.10 fails to upgrade due to conflict with manpages 4.10",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=993754"
+        },
+        {
+          "id": 1010811,
+          "summary": "Typo in resolver.3.po man-page",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1010811"
+        },
+        {
+          "id": 1014536,
+          "summary": "manpages: Hardware capabilities section would need updating to latest glibc",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1014536"
+        },
+        {
+          "id": 1021052,
+          "summary": "manpages: kernel_lockdown(7): Rule about \"unencrypted hibernation\" is unclear",
+          "man_refs": [
+            "kernel_lockdown(7)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1021052"
+        },
+        {
+          "id": 1022844,
+          "summary": "mandirs: man subsection directories are needed for mandoc(1)",
+          "man_refs": [
+            "mandoc(1)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1022844"
+        },
+        {
+          "id": 1023217,
+          "summary": "manpages: Wrongly sorted man pages",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1023217"
+        },
+        {
+          "id": 1034547,
+          "summary": "manpages-dev: *stat might return EOVERFLOW also for time related fields",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1034547"
+        },
+        {
+          "id": 1035465,
+          "summary": "tmpfs.5 refers to removed kernel option CONFIG_TRANSPARENT_HUGE_PAGECACHE",
+          "man_refs": [],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1035465"
+        },
+        {
+          "id": 1037030,
+          "summary": "posix_spawn_file_actions_init(3) missing?",
+          "man_refs": [
+            "posix_spawn_file_actions_init(3)"
+          ],
+          "url": "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1037030"
+        }
+      ]
     }
   }
 }
