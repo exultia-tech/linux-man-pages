@@ -1,0 +1,75 @@
+{
+  "item_id": 97,
+  "symbol": "MAX_AUX_CLOCKS",
+  "source": "linux_uapi",
+  "category": "time",
+  "priority": "P1",
+  "target_path": "man/man2/clock_getres.2",
+  "is_new_page": false,
+  "introduced_commit": "9094c72c3d81bf2416b7c79d12c8494ab8fbac20",
+  "introduced_version": "Linux 6.17",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented MAX_AUX_CLOCKS (alongside CLOCK_AUX and CLOCK_AUX_LAST) in man/man2/clock_getres.2 with Linux 6.17 provenance and EINVAL out-of-range behavior, and added a C test verifying UAPI constant relationships, valid core clocks, auxiliary clock ID probing across MAX_AUX_CLOCKS, and EINVAL rejection at and beyond CLOCK_AUX + MAX_AUX_CLOCKS.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 93,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 13,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2176,
+      "summary": "Verified 9094c72c3d81 -> Linux 6.17"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 238,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3457,
+      "summary": "PASS in 7.4.0 (3457 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 105,
+      "summary": "Checked 3 constant(s), 0 errno ref(s), 1 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: UAPI constants CLOCK_AUX=16 MAX_AUX_CLOCKS=8 CLOCK_AUX_LAST=23\nPASS: core clocks below CLOCK_AUX succeed (CLOCK_REALTIME res=0.000000001s)\nPASS: probed all 8 auxiliary clock IDs [CLOCK_AUX..CLOCK_AUX_LAST]\nPASS: clock IDs at/beyond CLOCK_AUX + MAX_AUX_CLOCKS (24..26) rejected with EINVAL",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "642a34db51dada4992e0ea5dceb46f5a6189d8e717ae5357fcb4cd9cd77b9ca5",
+    "man_sha256": "d4799939103c14fb0b96c4799b3c2b74ec45066e73ea491597e81a7590c68a07"
+  }
+}
