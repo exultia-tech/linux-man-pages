@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <sys/xattr.h>
@@ -232,6 +233,30 @@ main(void)
         goto cleanup;
     }
     printf("PASS: listxattrat invalid dirfd returns EBADF\n");
+
+    void *bad_buf = mmap(NULL, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (bad_buf == MAP_FAILED) goto cleanup;
+    errno = 0;
+    n = sys_listxattrat(dirfd, "target", 0, (char *)bad_buf, 64);
+    munmap(bad_buf, 4096);
+    if (n != -1 || errno != EFAULT) {
+        fprintf(stderr, "FAIL: unmapped list buffer expected -1/EFAULT, got %zd/%d\n", n, errno);
+        goto cleanup;
+    }
+    printf("PASS: listxattrat unmapped list buffer returns EFAULT\n");
+
+    /* Filesystems without i_op->listxattr (/proc/self/stat) return 0 (not ENOTSUP) */
+    int pfd = open("/proc/self/stat", O_RDONLY | O_CLOEXEC);
+    if (pfd < 0) goto cleanup;
+    errno = 0;
+    n = sys_listxattrat(pfd, "", AT_EMPTY_PATH, buf, sizeof(buf));
+    close(pfd);
+    if (n == 0) {
+        printf("PASS: listxattrat on /proc/self/stat returned 0 (no i_op->listxattr handler)\n");
+    } else {
+        fprintf(stderr, "FAIL: expected 0 on /proc/self/stat, got %zd/%d (%s)\n", n, errno, strerror(errno));
+        goto cleanup;
+    }
 
     rc = 0;
 

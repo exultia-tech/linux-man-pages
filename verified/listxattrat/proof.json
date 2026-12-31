@@ -8,50 +8,78 @@
   "is_new_page": true,
   "introduced_commit": "6140be90ec70c39fa844741ca3cc807dd0866394",
   "introduced_version": "Linux 6.13",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Added the new listxattrat(2) man page for Linux 6.13 and a C verification test covering dirfd/O_PATH-dirfd relative lookup, O_WRONLY with AT_EMPTY_PATH (empty and NULL pathname), AT_SYMLINK_NOFOLLOW, AT_FDCWD, and EINVAL/ERANGE/ENOENT/ENOTDIR/EBADF error paths.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "listxattrat"
+    ],
+    "headers": [
+      "fcntl.h",
+      "sys/syscall.h",
+      "unistd.h"
+    ],
+    "introduced_commit": "6140be90ec70c39fa844741ca3cc807dd0866394",
+    "introduced_version": "Linux 6.13",
+    "errno_cases": [
+      "E2BIG",
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ENOENT",
+      "ENOTDIR",
+      "ENOTSUP",
+      "ERANGE"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 22,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 69,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 18,
+      "duration_ms": 30,
       "summary": "Verified 1 symbol(s) against 3 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 2791,
+      "duration_ms": 3401,
       "summary": "Verified 6140be90ec70 -> Linux 6.13"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 195,
-      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+      "duration_ms": 369,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1371,
-      "summary": "PASS in 7.4.0 (1371 ms, rc=0)"
+      "duration_ms": 1950,
+      "summary": "PASS in 7.4.0 (1950 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 6,
-      "summary": "Checked 3 constant(s), 5 errno ref(s), 0 embedded example(s)"
+      "duration_ms": 30,
+      "summary": "Checked 4 constant(s), 7 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 36440,
+      "summary": "Tier 1 + Tier 2 PASS (19 claims checked)"
     }
   ],
-  "qemu_output": "PASS: listxattrat size query via dirfd (needed=22)\nPASS: listxattrat relative path via dirfd (size=22, attr=user.listxattrat_test)\nPASS: listxattrat relative path via O_PATH dirfd (size=22)\nPASS: listxattrat O_WRONLY + AT_EMPTY_PATH empty string (size=22)\nPASS: listxattrat O_WRONLY + AT_EMPTY_PATH NULL (size=22)\nPASS: listxattrat follows symlink by default (size=22)\nPASS: listxattrat AT_SYMLINK_NOFOLLOW operates on symlink (size=0)\nPASS: listxattrat AT_FDCWD absolute path (size=22)\nPASS: listxattrat invalid at_flags returns EINVAL\nPASS: listxattrat small buffer returns ERANGE\nPASS: listxattrat nonexistent path returns ENOENT\nPASS: listxattrat empty path without AT_EMPTY_PATH returns ENOENT\nPASS: listxattrat non-directory dirfd returns ENOTDIR\nPASS: listxattrat invalid dirfd returns EBADF",
+  "qemu_output": "PASS: listxattrat size query via dirfd (needed=22)\nPASS: listxattrat relative path via dirfd (size=22, attr=user.listxattrat_test)\nPASS: listxattrat relative path via O_PATH dirfd (size=22)\nPASS: listxattrat O_WRONLY + AT_EMPTY_PATH empty string (size=22)\nPASS: listxattrat O_WRONLY + AT_EMPTY_PATH NULL (size=22)\nPASS: listxattrat follows symlink by default (size=22)\nPASS: listxattrat AT_SYMLINK_NOFOLLOW operates on symlink (size=0)\nPASS: listxattrat AT_FDCWD absolute path (size=22)\nPASS: listxattrat invalid at_flags returns EINVAL\nPASS: listxattrat small buffer returns ERANGE\nPASS: listxattrat nonexistent path returns ENOENT\nPASS: listxattrat empty path without AT_EMPTY_PATH returns ENOENT\nPASS: listxattrat non-directory dirfd returns ENOTDIR\nPASS: listxattrat invalid dirfd returns EBADF\nPASS: listxattrat unmapped list buffer returns EFAULT\nPASS: listxattrat on /proc/self/stat returned 0 (no i_op->listxattr handler)",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -69,7 +97,7 @@
     ],
     "uapi_ref": "v7.4",
     "glibc_ref": null,
-    "test_c_sha256": "8c72da439f7d7febb36a2a3d753d48554305b6d1841bcec3edf121435886934a",
-    "man_sha256": "591b31e636b922d7f2113d3dfdbf79079cc3a9c2105cbf64a5bdd63943f831be"
+    "test_c_sha256": "4e11c6a7806150c4848effdf1b5ec60143fdd6b40b52ab22406fa72110c80f7a",
+    "man_sha256": "3aeec246f510f2e764c3c144394627da6d38aad79e37ebd690817ad1f85f9522"
   }
 }
