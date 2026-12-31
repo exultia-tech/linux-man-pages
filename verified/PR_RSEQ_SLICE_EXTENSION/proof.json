@@ -8,50 +8,76 @@
   "is_new_page": true,
   "introduced_commit": "28621ec2d46c6adf7d33a6facbd83e2fa566bd34",
   "introduced_version": "Linux 7.0",
-  "attempt": 5,
-  "backend": "manual-remediation",
+  "attempt": 6,
+  "backend": "nomos-remediation",
   "model": "primary-source-grounded",
   "summary": "Add man/man2const/PR_RSEQ_SLICE_EXTENSION.2const (Linux 7.0) and verify EINVAL argument validation, GET=0 default, and SET=ENXIO without registered rseq.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "PR_RSEQ_SLICE_EXTENSION",
+      "PR_RSEQ_SLICE_EXTENSION_GET",
+      "PR_RSEQ_SLICE_EXTENSION_SET",
+      "PR_RSEQ_SLICE_EXT_ENABLE"
+    ],
+    "headers": [
+      "linux/prctl.h",
+      "sys/prctl.h"
+    ],
+    "introduced_commit": "28621ec2d46c6adf7d33a6facbd83e2fa566bd34",
+    "introduced_version": "Linux 7.0",
+    "errno_cases": [
+      "EFAULT",
+      "EINVAL",
+      "ENOTSUPP",
+      "ENXIO"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 39,
+      "duration_ms": 40,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 48,
+      "duration_ms": 49,
       "summary": "Verified 4 symbol(s) against 2 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1403,
+      "duration_ms": 1495,
       "summary": "Verified 28621ec2d46c -> Linux 7.0"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 162,
+      "duration_ms": 217,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1355,
-      "summary": "PASS in 7.4.0 (1355 ms, rc=0)"
+      "duration_ms": 1357,
+      "summary": "PASS in 7.4.0 (1357 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 18,
-      "summary": "Checked 4 constant(s), 3 errno ref(s), 0 linked example(s)"
+      "duration_ms": 25,
+      "summary": "Checked 4 constant(s), 4 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 25909,
+      "summary": "Tier 1 + Tier 2 PASS (14 claims checked)"
     }
   ],
-  "qemu_output": "PASS: arg4!=0 rejected with EINVAL\nPASS: arg5!=0 rejected with EINVAL\nPASS: GET arg3!=0 rejected with EINVAL\nPASS: invalid op rejected with EINVAL\nPASS: SET invalid flag rejected with EINVAL\nPASS: initial PR_RSEQ_SLICE_EXTENSION_GET returned 0\nPASS: SET without registered rseq rejected with ENXIO",
+  "qemu_output": "PASS: arg4!=0 rejected with EINVAL\nPASS: arg5!=0 rejected with EINVAL\nPASS: GET arg3!=0 rejected with EINVAL\nPASS: invalid op rejected with EINVAL\nPASS: SET invalid flag rejected with EINVAL\nPASS: initial PR_RSEQ_SLICE_EXTENSION_GET returned 0\nPASS: SET without registered rseq rejected with ENXIO\nPASS: SET with legacy v1 rseq rejected with ENOTSUPP (errno=524)\nPASS: SET on read-only rseq triggered SIGSEGV/EFAULT",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -69,7 +95,7 @@
     ],
     "uapi_ref": "v7.4",
     "glibc_ref": null,
-    "test_c_sha256": "ce10dca8c6531ad5ade346d70bd1d9d7a760df4e7dd9e397c484a219a48e0ddc",
-    "man_sha256": "e00d13ad92e5cb0d6ab3ce49a26e80308e90666560e602020093743c57958d72"
+    "test_c_sha256": "702fb751795f0775080df010447d6bd9a94be9fc32e6734e28a97b1058164afc",
+    "man_sha256": "a63088abacac7b99c88c943b0c54aa4240c1c2925b464c4fdc9f687794bc4bbf"
   }
 }

@@ -4,6 +4,9 @@
 #include <errno.h>
 #include <linux/prctl.h>
 #include <linux/rseq.h>
+#include <sched.h>
+#include <signal.h>
+#include <sys/mman.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -84,5 +87,68 @@ int main(void) {
         fprintf(stderr, "FAIL: child failed (status=0x%x)\n", status);
         return 1;
     }
+
+    /* Register legacy v1 rseq (len=32) in a child to assert ENOTSUPP (524) */
+    pid = fork();
+    if (pid < 0) {
+        fprintf(stderr, "FAIL: fork v1 failed: %s\n", strerror(errno));
+        return 1;
+    }
+    if (pid == 0) {
+        extern ptrdiff_t __rseq_offset __attribute__((weak));
+        extern unsigned int __rseq_size __attribute__((weak));
+        struct rseq *v1 = mmap(NULL, 4096, PROT_READ | PROT_WRITE,
+                               MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (v1 == MAP_FAILED) _exit(10);
+        if (&__rseq_offset && &__rseq_size && __rseq_size >= 32) {
+            void *tp = __builtin_thread_pointer();
+            void *rseq_ptr = (char *)tp + __rseq_offset;
+            (void)syscall(__NR_rseq, rseq_ptr, __rseq_size, RSEQ_FLAG_UNREGISTER, 0x53053053);
+        }
+        if (syscall(__NR_rseq, v1, 32U, 0, 0x53053053U) != 0) _exit(11);
+        errno = 0;
+        if (prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_SET,
+                  PR_RSEQ_SLICE_EXT_ENABLE, 0, 0) != -1 || errno != 524) {
+            fprintf(stderr, "FAIL: v1 rseq SET expected errno=524 (ENOTSUPP), got %d\n", errno);
+            _exit(12);
+        }
+        printf("PASS: SET with legacy v1 rseq rejected with ENOTSUPP (errno=524)\n");
+        fflush(stdout);
+        _exit(0);
+    }
+    if (waitpid(pid, &status, 0) != pid || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+        fprintf(stderr, "FAIL: v1 child failed (status=0x%x)\n", status);
+        return 1;
+    }
+
+    /* Read-only rseq area: catch SIGSEGV to verify EFAULT return */
+    pid = fork();
+    if (pid < 0) {
+        fprintf(stderr, "FAIL: fork EFAULT failed: %s\n", strerror(errno));
+        return 1;
+    }
+    if (pid == 0) {
+        extern ptrdiff_t __rseq_offset __attribute__((weak));
+        extern unsigned int __rseq_size __attribute__((weak));
+        void *ro = mmap(NULL, 4096, PROT_READ | PROT_WRITE,
+                        MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (ro == MAP_FAILED) _exit(20);
+        if (&__rseq_offset && &__rseq_size && __rseq_size >= 32) {
+            void *tp = __builtin_thread_pointer();
+            void *rseq_ptr = (char *)tp + __rseq_offset;
+            (void)syscall(__NR_rseq, rseq_ptr, __rseq_size, RSEQ_FLAG_UNREGISTER, 0x53053053);
+        }
+        if (syscall(__NR_rseq, ro, 64U, 0, 0x53053053U) != 0) _exit(21);
+        if (mprotect(ro, 4096, PROT_READ) != 0) _exit(22);
+        signal(SIGSEGV, SIG_DFL);
+        prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_SET,
+              PR_RSEQ_SLICE_EXT_ENABLE, 0, 0);
+        _exit(23);
+    }
+    if (waitpid(pid, &status, 0) != pid || !WIFSIGNALED(status) || WTERMSIG(status) != SIGSEGV) {
+        fprintf(stderr, "FAIL: EFAULT/SIGSEGV child status=0x%x\n", status);
+        return 1;
+    }
+    printf("PASS: SET on read-only rseq triggered SIGSEGV/EFAULT\n");
     return 0;
 }

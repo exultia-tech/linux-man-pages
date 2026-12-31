@@ -1,4 +1,4 @@
-.TH PR_RSEQ_SLICE_EXTENSION 2 "2026-12-29" "Linux 7.0" "Linux System Calls Manual"
+.TH PR_RSEQ_SLICE_EXTENSION 2 "2026-12-31" "Linux 7.0" "Linux System Calls Manual"
 .SH NAME
 pr_rseq_slice_extension \- get or set rseq time slice extension enablement
 .SH SYNOPSIS
@@ -67,8 +67,18 @@ is nonzero.
 No rseq pointer is registered for the calling thread during
 .BR PR_RSEQ_SLICE_EXTENSION_SET .
 .TP
-.B EOPNOTSUPP
-Time slice extensions are disabled or the registered rseq ABI is not v2.
+.B EFAULT
+Reading, validating, or updating the calling thread's registered
+.I rseq\->flags
+field failed during
+.BR PR_RSEQ_SLICE_EXTENSION_SET .
+The kernel also forces delivery of
+.BR SIGSEGV .
+.TP
+.B ENOTSUPP
+Time slice extensions are disabled or the registered rseq ABI is legacy v1
+(kernel error code 524, not defined in
+.IR <errno.h> ).
 .SH VERSIONS
 Added in Linux 7.0.
 .SH STANDARDS
