@@ -622,8 +622,7 @@ is permitted in combination with
 and
 .BR O_CLOEXEC ).
 Without
-.BR O_EMPTYPATH
-(or on kernels before Linux 7.2),
+.BR O_EMPTYPATH ,
 passing an empty pathname to
 .BR openat (2)
 or
@@ -633,16 +632,22 @@ fails with
 On kernels before Linux 7.2,
 passing
 .B O_EMPTYPATH
-with a non-empty pathname to
+to
 .BR openat2 (2)
 fails with
-.BR EINVAL ,
+.B EINVAL
+(whether
+.I pathname
+is empty or non-empty),
 whereas
 .BR openat (2)
-traditionally ignores unknown flag bits.
+traditionally ignores unknown flag bits
+and therefore fails with
+.B ENOENT
+when given an empty pathname.
 .IP
 Note that in Linux 7.2 and Linux 7.3,
-.BR io_uring (7)
+io_uring
 .B IORING_OP_OPENAT
 and
 .B IORING_OP_OPENAT2
@@ -652,7 +657,7 @@ during flag validation
 but still rejected an empty pathname ("") with
 .BR ENOENT ;
 empty-pathname support in
-.BR io_uring (7)
+io_uring
 was completed in Linux 7.4.
 .IP
 Note that because
@@ -1548,7 +1553,7 @@ and
 Linux 7.4
 (commit 080434cbb0e9)
 for empty-pathname handling in
-.BR io_uring (7)
+io_uring
 .B IORING_OP_OPENAT
 and
 .BR IORING_OP_OPENAT2 .
