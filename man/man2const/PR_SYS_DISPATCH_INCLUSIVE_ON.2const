@@ -1,0 +1,149 @@
+.TH PR_SYS_DISPATCH_INCLUSIVE_ON 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_sys_dispatch_inclusive_on \- enable inclusive syscall user dispatch for a memory range
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>  /* Definition of PR_* constants */
+#include <sys/prctl.h>
+.PP
+int prctl(PR_SET_SYSCALL_USER_DISPATCH, unsigned long op,
+          unsigned long offset, unsigned long length,
+          char *selector);
+.EE
+.SH DESCRIPTION
+.B PR_SYS_DISPATCH_INCLUSIVE_ON
+is an operation mode for
+.BR prctl (2)
+with
+.B PR_SET_SYSCALL_USER_DISPATCH
+that enables syscall user dispatch for the calling thread for system calls
+originating from the address interval starting at
+.I offset
+with size
+.I length
+(up to
+.IR "offset + length" ,
+exclusive).
+System calls originating from outside this interval are always executed
+directly, regardless of the userspace selector.
+.PP
+This mode is the inverse of
+.BR PR_SYS_DISPATCH_EXCLUSIVE_ON ,
+where system calls from within the specified interval are always executed
+directly and system calls from outside the interval are dispatched according
+to
+.IR selector .
+It supports use cases such as sandboxing an untrusted code region or
+monitoring system calls made by a single library while allowing all other
+code to execute system calls directly.
+.PP
+The
+.I op
+argument selects the dispatch mode for the calling thread:
+.TP
+.B PR_SYS_DISPATCH_INCLUSIVE_ON
+Enable syscall user dispatch for system calls within the specified interval.
+System calls outside the interval are always executed directly.
+The
+.I length
+argument must be nonzero, and
+.I offset + length
+must not overflow
+.IR "unsigned long" .
+.TP
+.B PR_SYS_DISPATCH_EXCLUSIVE_ON
+Enable syscall user dispatch for system calls outside the specified interval.
+System calls within the interval are always executed directly, regardless of
+.IR selector .
+.B PR_SYS_DISPATCH_ON
+is a legacy alias for
+.BR PR_SYS_DISPATCH_EXCLUSIVE_ON .
+.TP
+.B PR_SYS_DISPATCH_OFF
+Disable syscall user dispatch for the calling thread.
+When this mode is specified,
+.IR offset ,
+.IR length ,
+and
+.I selector
+must all be zero.
+.PP
+The
+.I selector
+argument points to a single byte in the process address space that enables
+or disables syscall redirection for the thread without invoking the kernel.
+When dispatch is enabled, the selector takes one of the following values
+defined in
+.IR <linux/prctl.h> :
+.TP
+.B SYSCALL_DISPATCH_FILTER_ALLOW
+Allow system calls in the dispatched region to execute directly.
+.TP
+.B SYSCALL_DISPATCH_FILTER_BLOCK
+Intercept system calls in the dispatched region and deliver
+.B SIGSYS
+with
+.I si_code
+set to
+.BR SYS_USER_DISPATCH .
+.SH RETURN VALUE
+On success,
+.BR prctl (2)
+returns 0.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+.I selector
+is not NULL and points to an invalid address.
+.TP
+.B EINVAL
+.I op
+is not a valid dispatch mode;
+or
+.I op
+is
+.B PR_SYS_DISPATCH_INCLUSIVE_ON
+and
+.I length
+is 0 or
+.I offset + length
+overflows
+.IR "unsigned long" ;
+or
+.I op
+is
+.B PR_SYS_DISPATCH_EXCLUSIVE_ON
+and
+.I offset
+is nonzero while
+.I length
+is 0 or
+.I offset + length
+overflows
+.IR "unsigned long" ;
+or
+.I op
+is
+.B PR_SYS_DISPATCH_OFF
+and any of
+.IR offset ,
+.IR length ,
+or
+.I selector
+is nonzero.
+.SH VERSIONS
+.B PR_SYS_DISPATCH_INCLUSIVE_ON
+and
+.B PR_SYS_DISPATCH_EXCLUSIVE_ON
+were added in Linux 6.17.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR prctl (2),
+.BR sigaction (2),
+.BR syscall (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
