@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "9b8a0ba68246a61d903ce62c35c303b1501df28b",
   "introduced_version": "Linux 7.0",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented OPEN_TREE_NAMESPACE (Linux 7.0) in statmount(2) including its use with req.mnt_ns_fd, setns(2), and NS_GET_MNTNS_ID, and added a C test verifying recursive and non-recursive namespace creation, statmount inspection via req.mnt_ns_fd, setns entry, and EINVAL/EPERM error paths.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "OPEN_TREE_NAMESPACE"
+    ],
+    "headers": [
+      "linux/mount.h"
+    ],
+    "introduced_commit": "9b8a0ba68246a61d903ce62c35c303b1501df28b",
+    "introduced_version": "Linux 7.0",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 28,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 87,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 11,
+      "duration_ms": 12,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1476,
+      "duration_ms": 1432,
       "summary": "Verified 9b8a0ba68246 -> Linux 7.0"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 239,
-      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+      "duration_ms": 313,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1404,
-      "summary": "PASS in 7.4.0 (1404 ms, rc=0)"
+      "duration_ms": 1409,
+      "summary": "PASS in 7.4.0 (1409 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 7,
-      "summary": "Checked 7 constant(s), 2 errno ref(s), 0 embedded example(s)"
+      "duration_ms": 30,
+      "summary": "Checked 5 constant(s), 2 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 16230,
+      "summary": "Tier 1 + Tier 2 PASS (9 claims checked)"
     }
   ],
   "qemu_output": "PASS: OPEN_TREE_CLONE | OPEN_TREE_NAMESPACE rejected with EINVAL\nPASS: AT_RECURSIVE alone rejected with EINVAL\nPASS: OPEN_TREE_NAMESPACE on MS_UNBINDABLE mount rejected with EINVAL\nPASS: OPEN_TREE_NAMESPACE without CAP_SYS_ADMIN rejected with EPERM\nPASS: OPEN_TREE_NAMESPACE created distinct mount namespace (id=13)\nPASS: statmount(req.mnt_ns_fd) verified tmpfs mounts at / and /sub in new namespace\nPASS: setns() into recursive OPEN_TREE_NAMESPACE sees /marker.txt and /sub/sub_marker.txt\nPASS: non-recursive OPEN_TREE_NAMESPACE sees /marker.txt and omits child mount",
