@@ -9,7 +9,7 @@
   "introduced_commit": "28621ec2d46c6adf7d33a6facbd83e2fa566bd34",
   "introduced_version": "Linux 7.0",
   "attempt": 6,
-  "backend": "nomos-remediation",
+  "backend": "manual-remediation",
   "model": "primary-source-grounded",
   "summary": "Add man/man2const/PR_RSEQ_SLICE_EXTENSION.2const (Linux 7.0) and verify EINVAL argument validation, GET=0 default, and SET=ENXIO without registered rseq.",
   "claims": {
@@ -61,8 +61,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1357,
-      "summary": "PASS in 7.4.0 (1357 ms, rc=0)"
+      "duration_ms": 1462,
+      "summary": "PASS in 7.4.0 (1462 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",

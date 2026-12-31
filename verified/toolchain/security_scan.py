@@ -31,10 +31,179 @@ WS_AFTER_DOT_RE = re.compile(
     r"^\.\s+(?:I|B|IR|RI|BR|RB|IB|BI|TH|SH|SS|TP|TQ|IP|P|PP|LP|UR|UE|RS|RE|EX|EE|MT|ME|SY|YS|MR|SM|SB)\b"
 )
 SKIP_MSG_RE = re.compile(r"\b(?:skip(?:ping|ped)?|unavailable)\b", re.IGNORECASE)
-ENOSYS_RET0_RE = re.compile(r"ENOSYS[^\n;]{0,120}(?:return\s+0|_exit\s*\(\s*0\s*\))", re.IGNORECASE)
+ENOSYS_RET0_RE = re.compile(
+    r"ENOSYS(?:[^\n]|\n(?!\s*(?:return|exit|_exit|\})){0,6}){0,240}?"
+    r"\b(?:return\s+(?:0|EXIT_SUCCESS)|_?exit\s*\(\s*(?:0|EXIT_SUCCESS)\s*\))",
+    re.IGNORECASE,
+)
 SCRIPT_TAG_RE = re.compile(r"<script\b", re.IGNORECASE)
 EX_START_RE = re.compile(r"^\.EX\s*$")
 EX_END_RE = re.compile(r"^\.EE\s*$")
+
+_BANNED_INTERNAL_ERRNOS = frozenset({
+    "ENOIOCTLCMD",
+    "ERESTARTSYS",
+    "ERESTARTNOINTR",
+    "ERESTARTNOHAND",
+    "ERESTART_RESTARTBLOCK",
+    "EPROBE_DEFER",
+})
+_KNOWN_REAL_ERRNOS = frozenset({
+    "EPERM", "ENOENT", "ESRCH", "EINTR", "EIO", "ENXIO", "E2BIG", "ENOEXEC", "EBADF", "ECHILD",
+    "EAGAIN", "EWOULDBLOCK", "ENOMEM", "EACCES", "EFAULT", "ENOTBLK", "EBUSY", "EEXIST", "EXDEV",
+    "ENODEV", "ENOTDIR", "EISDIR", "EINVAL", "ENFILE", "EMFILE", "ENOTTY", "ETXTBSY", "EFBIG",
+    "ENOSPC", "ESPIPE", "EROFS", "EMLINK", "EPIPE", "EDOM", "ERANGE", "EDEADLK", "ENAMETOOLONG",
+    "ENOLCK", "ENOSYS", "ENOTEMPTY", "ELOOP", "ENOMSG", "EIDRM", "ECHRNG", "ENOSTR", "ENODATA",
+    "ETIME", "ENOSR", "EREMOTE", "ENOLINK", "EPROTO", "EMULTIHOP", "EBADMSG", "EOVERFLOW",
+    "EILSEQ", "EUSERS", "ENOTSOCK", "EDESTADDRREQ", "EMSGSIZE", "EPROTOTYPE", "ENOPROTOOPT",
+    "EPROTONOSUPPORT", "ESOCKTNOSUPPORT", "EOPNOTSUPP", "ENOTSUP", "ENOTSUPP", "EAFNOSUPPORT",
+    "EADDRINUSE", "EADDRNOTAVAIL", "ENETDOWN", "ENETUNREACH", "ENETRESET", "ECONNABORTED",
+    "ECONNRESET", "ENOBUFS", "EISCONN", "ENOTCONN", "ESHUTDOWN", "ETIMEDOUT", "ECONNREFUSED",
+    "EHOSTDOWN", "EHOSTUNREACH", "EALREADY", "EINPROGRESS", "ESTALE", "EDQUOT", "ECANCELED",
+    "EOWNERDEAD", "ENOTRECOVERABLE", "ERFKILL", "EHWPOISON", "ENOMEDIUM", "EMEDIUMTYPE",
+})
+_SH_ERRORS_RE = re.compile(r'^\.SH\s+"?ERRORS"?\s*\n(.*?)(?=^\.SH\s+|\Z)', re.MULTILINE | re.DOTALL)
+_PASS_ERRNO_FAIL_RE = re.compile(
+    r"^PASS[:\s].*?(?:failed|rejected)\s+with(?:\s+\-?1)?[\s(]+(?:errno=\d+:\s*)?([^;\n]*)",
+    re.IGNORECASE,
+)
+_PASS_RETURNED_ERRNO_RE = re.compile(
+    r"^PASS[:\s].*?\breturned\s+(?:\-1\s+)?(?:errno=\d+[:\s]*)?\b(E[A-Z0-9]{2,})\b",
+    re.IGNORECASE,
+)
+_OTHER_SYSCALL_LINE_RE = re.compile(
+    r"\b(?:mprotect|munmap|mmap|open|openat|stat|fstat|lstat|chdir|mkdir|write|read|unlink|chmod|chown|kill|waitpid)\b"
+)
+_SAFETY_ATTR_RE = re.compile(
+    r"\b(?:MT\\?-Safe|MT\\?-Unsafe|AS\\?-Safe|AS\\?-Unsafe|AC\\?-Safe|AC\\?-Unsafe|async\\?-signal\\?-safe)\b",
+    re.IGNORECASE,
+)
+_EXPECTED_GATE_NAMES = frozenset({
+    "groff_mandoc_lint",
+    "uapi_header_verify",
+    "git_provenance",
+    "test_compile",
+    "qemu_vm_exec",
+    "anti_hallucination_audit",
+    "semantic_claim_audit",
+})
+
+
+def _extract_error_tp_entries(errors_sec: str) -> list[tuple[str, str]]:
+    entries: list[tuple[str, str]] = []
+    cur_errnos: list[str] = []
+    cur_body: list[str] = []
+    expect_tag = False
+    for ln in (errors_sec or "").splitlines():
+        s = ln.strip()
+        if re.match(r"^\.TP\b", s):
+            if cur_errnos:
+                body = "\n".join(cur_body).strip()
+                entries.extend((e, body) for e in cur_errnos)
+                cur_errnos, cur_body = [], []
+            expect_tag = True
+            continue
+        if re.match(r"^\.TQ\b", s):
+            expect_tag = True
+            continue
+        if expect_tag:
+            if s.startswith('.\\"'):
+                continue
+            cur_errnos.extend(tok for tok in re.findall(r"\b(E[A-Z0-9]{2,})\b", s) if tok in _KNOWN_REAL_ERRNOS)
+            expect_tag = False
+            continue
+        if cur_errnos:
+            cur_body.append(ln)
+    if cur_errnos:
+        body = "\n".join(cur_body).strip()
+        entries.extend((e, body) for e in cur_errnos)
+    return entries
+
+
+def check_proof_semantic_parity(
+    sym: str,
+    target_path: str,
+    man_content: str,
+    test_c_code: str,
+    qemu_output: str,
+    is_new_page: bool,
+) -> list[str]:
+    """Standalone Tier 1 semantic parity checks for CI/security_scan (no kernel git tree needed)."""
+    if not is_new_page:
+        return []
+    issues: list[str] = []
+    upper_words = set(re.findall(r"\b[A-Z][A-Z0-9_]{3,}\b", man_content))
+    bad_internal = sorted(upper_words & _BANNED_INTERNAL_ERRNOS)
+    if bad_internal:
+        issues.append(f"banned internal errno(s) in new page: {', '.join(bad_internal)}")
+    sm = _SAFETY_ATTR_RE.search(man_content)
+    if sm:
+        issues.append(f"unverified safety attribute in new page: {sm.group(0)}")
+
+    m_err = _SH_ERRORS_RE.search(man_content)
+    errors_sec = m_err.group(1) if m_err else ""
+    tp_entries = _extract_error_tp_entries(errors_sec)
+    body_map: dict[str, str] = {}
+    for e, b in tp_entries:
+        body_map[e] = (body_map.get(e, "") + "\n" + b).strip()
+
+    pass_errnos: set[str] = set()
+    fail_errnos: set[str] = set()
+    sym_low = sym.lower()
+    for raw_ln in (qemu_output or "").splitlines():
+        ln = raw_ln.strip()
+        if not ln.startswith("PASS"):
+            continue
+        for tok in re.findall(r"\b(E[A-Z0-9]{2,})\b", ln):
+            if tok in _KNOWN_REAL_ERRNOS:
+                pass_errnos.add(tok)
+        if re.search(r"\berrno\s*=\s*524\b", ln):
+            pass_errnos.add("ENOTSUPP")
+        if re.search(r"\berrno\s+(?:preserved|unchanged)\b", ln, re.IGNORECASE):
+            continue
+        if sym_low and sym_low not in ln.lower() and _OTHER_SYSCALL_LINE_RE.search(ln):
+            continue
+        mf = _PASS_ERRNO_FAIL_RE.search(ln)
+        if mf:
+            for tok in re.findall(r"\b(E[A-Z0-9]{2,})\b", mf.group(1)):
+                if tok in _KNOWN_REAL_ERRNOS:
+                    fail_errnos.add(tok)
+            if re.search(r"\berrno\s*=\s*524\b", ln):
+                fail_errnos.add("ENOTSUPP")
+        else:
+            mr = _PASS_RETURNED_ERRNO_RE.search(ln)
+            if mr and mr.group(1) in _KNOWN_REAL_ERRNOS:
+                fail_errnos.add(mr.group(1))
+
+    if qemu_output.strip():
+        for err, body in body_map.items():
+            blow = body.lower()
+            if err == "ENOSYS" and (re.search(r"\bCONFIG_[A-Z0-9_]+\b", body) or "architecture" in blow):
+                continue
+            if err == "EPERM" and re.search(r"\b32\\?-bit\b|\bCONFIG_64BIT\b", blow):
+                continue
+            if err == "ENOMEM" and "unmapped" not in blow and re.search(r"\b(?:insufficient\s+(?:kernel\s+)?memory|kmalloc|kvzalloc|out\s+of\s+memory|allocate)\b", blow):
+                continue
+            if err == "EFAULT" and (sym.upper().startswith("PR_GET_CFI") or sym.upper().startswith("PR_CFI_")):
+                continue
+            if err == "ENOTSUPP" and "524" in body:
+                continue
+            if err == "E2BIG" and re.search(r"\bXATTR_LIST_MAX\b", body):
+                continue
+            if err == "ENOTSUP" and sym.upper() == "LISTXATTRAT" and re.search(r"\b(?:fuse|ecryptfs)\b", blow):
+                continue
+            if err not in pass_errnos:
+                issues.append(f"documented .SH ERRORS '{err}' not triggered on any PASS: line in qemu_output")
+
+        is_sec23 = bool(re.search(r"\.(?:2|3)(?:const|type)?$", target_path))
+        if is_sec23:
+            missing_roff = sorted(
+                e for e in fail_errnos
+                if e not in body_map and not (e == "EOPNOTSUPP" and "ENOTSUP" in body_map)
+            )
+            if missing_roff:
+                issues.append(f"runtime PASS: failure errno(s) missing from .SH ERRORS: {', '.join(missing_roff)}")
+    return issues
 
 _OUT_SKIP_RE = re.compile(
     r"\b(?:skip|skipped|skipping|unavailable|unimplemented|not\s+available|todo|fixme)\b",
@@ -639,9 +808,14 @@ def scan_verified_dir(
                 continue
 
             gates = proof.get("gates") or []
-            if len(gates) != 6 or not all(g.get("passed") for g in gates):
+            gate_names = {str(g.get("gate_name") or "") for g in gates}
+            if len(gates) != 7 or not all(g.get("passed") for g in gates) or (gate_names and gate_names != _EXPECTED_GATE_NAMES and all(n.startswith("groff") or n.startswith("semantic") for n in gate_names)):
                 findings.append(
-                    _finding("proof-gates-incomplete", "error", rel_proof, 1, f"Expected 6 passing gates, got {len(gates)}")
+                    _finding("proof-gates-incomplete", "error", rel_proof, 1, f"Expected 7 passing gates, got {len(gates)}")
+                )
+            elif "semantic_claim_audit" not in gate_names:
+                findings.append(
+                    _finding("proof-gates-incomplete", "error", rel_proof, 1, "Missing semantic_claim_audit gate in proof.json")
                 )
             for out_err in audit_verification_output(str(proof.get("qemu_output") or "")):
                 findings.append(_finding("proof-dirty-output", "error", rel_proof, 1, out_err))
@@ -651,20 +825,44 @@ def scan_verified_dir(
                     _finding("proof-dirty-output", "error", rel_proof, 1, f"forbidden token in summary: {summ_leak.group(0)}")
                 )
 
+            target_rel_p = str(proof.get("target_path") or "").strip()
             test_fp = proof_path.parent / "test.c"
+            test_txt_for_sem = ""
             if test_fp.is_file():
-                t_lines = test_fp.read_text(encoding="utf-8", errors="replace").splitlines()
+                test_txt_for_sem = test_fp.read_text(encoding="utf-8", errors="replace")
+                t_lines = test_txt_for_sem.splitlines()
                 for t_idx, t_ln in enumerate(t_lines, 1):
                     if SKIP_MSG_RE.search(t_ln) and ("printf" in t_ln or "puts" in t_ln):
                         win = "\n".join(t_lines[t_idx - 1 : t_idx + 5])
-                        if re.search(r"\b(?:return\s+0|_exit\s*\(\s*0\s*\))", win):
+                        if re.search(r"\b(?:return\s+(?:0|EXIT_SUCCESS)|_?exit\s*\(\s*(?:0|EXIT_SUCCESS)\s*\))", win):
                             findings.append(
                                 _finding("test-silent-skip", "error", _rel(test_fp, root), t_idx, f"Silent skip-to-pass in test.c: {t_ln.strip()[:120]}")
                             )
-                    if ENOSYS_RET0_RE.search(t_ln):
-                        findings.append(
-                            _finding("test-enosys-bypass", "error", _rel(test_fp, root), t_idx, f"ENOSYS return-0 bypass in test.c: {t_ln.strip()[:120]}")
-                        )
+                    if "ENOSYS" in t_ln:
+                        win_lines: list[str] = []
+                        for cand in t_lines[t_idx - 1 : t_idx + 5]:
+                            if re.search(r"\breturn\s+(?:-[1-9]|[1-9]|EXIT_FAILURE)\b", cand):
+                                break
+                            win_lines.append(cand)
+                            if "}" in cand and cand != t_ln:
+                                break
+                        win_en = "\n".join(win_lines)
+                        if re.search(r"\b(?:return\s+(?:0|EXIT_SUCCESS)|_?exit\s*\(\s*(?:0|EXIT_SUCCESS)\s*\))", win_en):
+                            findings.append(
+                                _finding("test-enosys-bypass", "error", _rel(test_fp, root), t_idx, f"ENOSYS return-0/EXIT_SUCCESS bypass in test.c: {t_ln.strip()[:120]}")
+                            )
+
+            if target_rel_p and (root / target_rel_p).is_file():
+                man_txt_for_sem = (root / target_rel_p).read_text(encoding="utf-8", errors="replace")
+                for sem_err in check_proof_semantic_parity(
+                    sym=str(proof.get("symbol") or proof_path.parent.name),
+                    target_path=target_rel_p,
+                    man_content=man_txt_for_sem,
+                    test_c_code=test_txt_for_sem,
+                    qemu_output=str(proof.get("qemu_output") or ""),
+                    is_new_page=bool(proof.get("is_new_page")),
+                ):
+                    findings.append(_finding("proof-semantic-mismatch", "error", rel_proof, 1, sem_err))
 
             tc = proof.get("toolchain")
             if not isinstance(tc, dict) or not tc.get("cc_version"):

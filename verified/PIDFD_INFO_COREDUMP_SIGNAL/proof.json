@@ -9,7 +9,7 @@
   "introduced_commit": "036375522be8425874e9e0f907c7127e315c7a52",
   "introduced_version": "Linux 6.19",
   "attempt": 6,
-  "backend": "nomos-remediation",
+  "backend": "manual-remediation",
   "model": "primary-source-grounded",
   "summary": "Document PIDFD_INFO_COREDUMP_SIGNAL (Linux 6.19) and PIDFD_GET_INFO NULL (EINVAL) vs unmapped pointer (EFAULT) semantics in pidfd_open(2).",
   "claims": {
@@ -54,8 +54,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1367,
-      "summary": "PASS in 7.4.0 (1367 ms, rc=0)"
+      "duration_ms": 1446,
+      "summary": "PASS in 7.4.0 (1446 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",

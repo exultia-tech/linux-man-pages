@@ -1047,7 +1047,7 @@ def _render_full_wiki_page(
                 f"`{sym}` ([proof.json]({_blob_url(repo_slug, branch, f'verified/{sym}/proof.json')}), "
                 f"[test.c]({_blob_url(repo_slug, branch, f'verified/{sym}/test.c')}))"
             )
-        nav_bits.append("**6/6 KVM-Verified:** " + ", ".join(vlinks))
+        nav_bits.append("**7/7 KVM-Verified:** " + ", ".join(vlinks))
     nav_bits.append(f"[Raw roff source]({_blob_url(repo_slug, branch, entry['full_rel'])})")
     nav_bits.append(f"[Obol /man]({portal_url})")
 
