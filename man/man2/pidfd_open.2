@@ -105,6 +105,20 @@ Linux 5.10.
 .B PIDFD_THREAD
 Linux 6.9.
 .TP
+.B PIDFD_INFO_COREDUMP
+.TQ
+.B PIDFD_COREDUMPED
+.TQ
+.B PIDFD_COREDUMP_SKIP
+.TQ
+.B PIDFD_COREDUMP_USER
+.TQ
+.B PIDFD_COREDUMP_ROOT
+.TQ
+.I coredump_mask
+.\" commit 1d8db6fd698de1f73b1a7d72aea578fdd18d9a87
+Linux 6.16.
+.TP
 .B PIDFD_INFO_COREDUMP_SIGNAL
 .TQ
 .B PIDFD_INFO_SIZE_VER1
@@ -267,6 +281,55 @@ and an ioctl command whose encoded structure size is smaller than
 (64 bytes, the size of the first published structure)
 fails with
 .BR ENOTTY .
+Since Linux 6.16,
+requesting the
+.B PIDFD_INFO_COREDUMP
+flag in
+.I mask
+queries coredump status information in the 32-bit unsigned
+.I coredump_mask
+field of
+.IR "struct pidfd_info" .
+This information is only returned if requested
+and if the caller's structure size is large enough to hold
+.IR coredump_mask ;
+user space must verify that
+.B PIDFD_INFO_COREDUMP
+is set in the returned
+.I mask
+before reading
+.IR coredump_mask .
+When
+.B PIDFD_INFO_COREDUMP
+is set in the returned
+.IR mask ,
+.I coredump_mask
+contains a bit mask of the following flags:
+.RS
+.TP
+.B PIDFD_COREDUMPED
+The task crashed and generated a coredump.
+.TP
+.B PIDFD_COREDUMP_SKIP
+Coredump generation was skipped
+(for example, because the task is undumpable).
+.TP
+.B PIDFD_COREDUMP_USER
+The coredump was generated as a regular user coredump
+and does not require special privilege restrictions
+by a coredump server.
+.TP
+.B PIDFD_COREDUMP_ROOT
+The coredump was generated as root;
+the generated coredump should be treated as sensitive
+and access should only be granted to sufficiently privileged users.
+.RE
+.IP
+When a task coredumps via a coredump socket or usermode helper,
+the kernel guarantees that all
+.B PIDFD_INFO_COREDUMP
+information is available
+by the time the connection is made or the helper is invoked.
 Since Linux 6.19,
 .B PIDFD_INFO_SIZE_VER1
 (72 bytes) defines the size of the second published version of
