@@ -1,4 +1,4 @@
-.TH PR_RSEQ_SLICE_EXTENSION_GET 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.TH PR_RSEQ_SLICE_EXTENSION_GET 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
 .SH NAME
 pr_rseq_slice_extension_get \- get restartable sequences time slice extension status
 .SH SYNOPSIS
@@ -39,6 +39,13 @@ is set to indicate the error.
 The third, fourth, or fifth argument to
 .BR prctl (2)
 is nonzero.
+.TP
+.B ENOTSUPP
+The kernel was built without
+.B CONFIG_RSEQ_SLICE_EXTENSION
+support
+(kernel error code 524, not defined in
+.IR <errno.h> ).
 .SH VERSIONS
 Added in Linux 7.0.
 .SH STANDARDS
