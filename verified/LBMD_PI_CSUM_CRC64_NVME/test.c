@@ -171,6 +171,15 @@ int main(void)
     }
     printf("PASS: FS_IOC_GETLBMD_CAP on regular file failed with ENOTTY\n");
 
+    /* 8. EBADF on invalid fd */
+    errno = 0;
+    if (ioctl(-1, FS_IOC_GETLBMD_CAP, &cap) != -1 || errno != EBADF) {
+        fprintf(stderr, "FAIL: expected EBADF on invalid fd, got errno=%d (%s)\n",
+                errno, strerror(errno));
+        goto cleanup;
+    }
+    printf("PASS: FS_IOC_GETLBMD_CAP on invalid fd failed with EBADF\n");
+
     rc = EXIT_SUCCESS;
 
 cleanup:

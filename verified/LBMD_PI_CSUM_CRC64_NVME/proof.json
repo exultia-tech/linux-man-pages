@@ -8,50 +8,80 @@
   "is_new_page": true,
   "introduced_commit": "9eb22f7fedfc9eb1b7f431a5359abd4d15b0b0cd",
   "introduced_version": "Linux 6.17",
-  "attempt": 1,
+  "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Added FS_IOC_GETLBMD_CAP(2) documenting struct logical_block_metadata_cap, capability flags, and PI guard tag checksum types including LBMD_PI_CSUM_CRC64_NVME (Linux 6.17), along with a C test verifying UAPI constants, /dev/loop0 capability querying, and EFAULT/EINVAL/ENOTTY error paths.",
+  "claims": {
+    "symbols": [
+      "LBMD_PI_CSUM_CRC64_NVME",
+      "FS_IOC_GETLBMD_CAP",
+      "LBMD_PI_CAP_INTEGRITY",
+      "LBMD_PI_CAP_REFTAG",
+      "LBMD_PI_CSUM_NONE",
+      "LBMD_PI_CSUM_IP",
+      "LBMD_PI_CSUM_CRC16_T10DIF",
+      "LBMD_SIZE_VER0",
+      "logical_block_metadata_cap"
+    ],
+    "headers": [
+      "linux/fs.h"
+    ],
+    "introduced_commit": "9eb22f7fedfc9eb1b7f431a5359abd4d15b0b0cd",
+    "introduced_version": "Linux 6.17",
+    "errno_cases": [
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ENOTTY"
+    ]
+  },
   "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 56,
+      "duration_ms": 45,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 143,
+      "duration_ms": 123,
       "summary": "Verified 9 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 2319,
+      "duration_ms": 2016,
       "summary": "Verified 9eb22f7fedfc -> Linux 6.17"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 225,
+      "duration_ms": 173,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1443,
-      "summary": "PASS in 7.4.0 (1443 ms, rc=0)"
+      "duration_ms": 1534,
+      "summary": "PASS in 7.4.0 (1534 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 95,
-      "summary": "Checked 12 constant(s), 4 errno ref(s), 1 linked example(s)"
+      "duration_ms": 103,
+      "summary": "Checked 11 constant(s), 4 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 29674,
+      "summary": "Tier 1 + Tier 2 PASS (26 claims checked)"
     }
   ],
-  "qemu_output": "PASS: LBMD_PI_CSUM_CRC64_NVME == 4 and distinct from other csum types\nPASS: FS_IOC_GETLBMD_CAP on /dev/loop0 succeeded with zeroed fields (guard=0 != LBMD_PI_CSUM_CRC64_NVME)\nPASS: FS_IOC_GETLBMD_CAP with NULL argp failed with EFAULT\nPASS: FS_IOC_GETLBMD_CAP with PROT_NONE argp failed with EFAULT\nPASS: undersized FS_IOC_GETLBMD_CAP command failed with EINVAL\nPASS: FS_IOC_GETLBMD_CAP on /dev/null failed with ENOTTY\nPASS: FS_IOC_GETLBMD_CAP on regular file failed with ENOTTY",
+  "qemu_output": "PASS: LBMD_PI_CSUM_CRC64_NVME == 4 and distinct from other csum types\nPASS: FS_IOC_GETLBMD_CAP on /dev/loop0 succeeded with zeroed fields (guard=0 != LBMD_PI_CSUM_CRC64_NVME)\nPASS: FS_IOC_GETLBMD_CAP with NULL argp failed with EFAULT\nPASS: FS_IOC_GETLBMD_CAP with PROT_NONE argp failed with EFAULT\nPASS: undersized FS_IOC_GETLBMD_CAP command failed with EINVAL\nPASS: FS_IOC_GETLBMD_CAP on /dev/null failed with ENOTTY\nPASS: FS_IOC_GETLBMD_CAP on regular file failed with ENOTTY\nPASS: FS_IOC_GETLBMD_CAP on invalid fd failed with EBADF",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -69,7 +99,7 @@
     ],
     "uapi_ref": "v7.4",
     "glibc_ref": null,
-    "test_c_sha256": "f6f18724dbf153f5acb9fd2bd581958c5bb130fd837e91057cf0a99c74faca0d",
+    "test_c_sha256": "48ff6b91939f574e2889b796a586473ed410848cc806072a416874939fdafdb9",
     "man_sha256": "a7d3a0f7cc96bfaf43b2c9d48614426e27a15239744f7d212e22aa3f0343323b"
   }
 }
