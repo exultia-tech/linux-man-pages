@@ -1,4 +1,4 @@
-.TH PR_RSEQ_SLICE_EXTENSION_SET 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.TH PR_RSEQ_SLICE_EXTENSION_SET 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
 .SH NAME
 pr_rseq_slice_extension_set \- enable or disable rseq time slice extensions
 .SH SYNOPSIS
@@ -37,7 +37,7 @@ must be 0.
 .PP
 The calling thread must have an rseq area registered with the kernel,
 and time slice extensions must be enabled in the kernel at compile time
-and on the kernel command line.
+and not disabled on the kernel command line.
 .PP
 If the requested state already matches the calling thread's current
 slice extension state, the call succeeds immediately without accessing
@@ -93,6 +93,11 @@ contains bits other than
 or the fourth or fifth argument to
 .BR prctl (2)
 is nonzero.
+.TP
+.B ENOTSUPP
+Time slice extensions are disabled or the registered rseq ABI is legacy v1
+(kernel error code 524, not defined in
+.IR <errno.h> ).
 .TP
 .B ENXIO
 The calling thread does not have an rseq structure registered with the

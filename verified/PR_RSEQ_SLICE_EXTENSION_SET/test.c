@@ -283,21 +283,52 @@ static int child_corrupt_enabled_flag(void *arg)
 	return 32;
 }
 
-/* Child 4: Read-only rseq mapping causes put_user failure and SIGSEGV */
+static volatile sig_atomic_t g_saw_sigsegv;
+static void on_sigsegv(int sig) { (void)sig; g_saw_sigsegv = 1; }
+
+/* Child 4: Read-only rseq mapping causes put_user failure (EFAULT + SIGSEGV) */
 static int child_readonly_rseq(void *arg)
 {
 	struct child_ctx *ctx = arg;
+	struct sigaction sa;
+	int r;
 
+	memset(&sa, 0, sizeof(sa));
+	sa.sa_handler = on_sigsegv;
+	sigemptyset(&sa.sa_mask);
+	g_saw_sigsegv = 0;
+	if (sigaction(SIGSEGV, &sa, NULL) != 0)
+		return 40;
 	if (syscall(__NR_rseq, ctx->rseq_area, (uint32_t)ctx->rseq_len,
 		    0, TEST_RSEQ_SIG) != 0)
-		return 40;
-
-	if (mprotect(ctx->rseq_area, 4096, PROT_READ) != 0)
 		return 41;
+	if (mprotect(ctx->rseq_area, 4096, PROT_READ) != 0)
+		return 42;
+	errno = 0;
+	r = prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_SET,
+		  (unsigned long)PR_RSEQ_SLICE_EXT_ENABLE, 0UL, 0UL);
+	ctx->fail_ret = r;
+	ctx->fail_errno = errno;
+	if (r != -1 || errno != EFAULT || !g_saw_sigsegv)
+		return 43;
+	return 0;
+}
 
-	prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_SET,
-	      (unsigned long)PR_RSEQ_SLICE_EXT_ENABLE, 0UL, 0UL);
-	return 42;
+/* Child 5: Legacy v1 rseq (len=32) returns literal -ENOTSUPP (524) */
+static int child_v1_rseq(void *arg)
+{
+	struct child_ctx *ctx = arg;
+	int r;
+	if (syscall(__NR_rseq, ctx->rseq_area, 32U, 0, TEST_RSEQ_SIG) != 0)
+		return 50;
+	errno = 0;
+	r = prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_SET,
+		  (unsigned long)PR_RSEQ_SLICE_EXT_ENABLE, 0UL, 0UL);
+	ctx->fail_ret = r;
+	ctx->fail_errno = errno;
+	if (r != -1 || errno != 524)
+		return 51;
+	return 0;
 }
 
 int main(void)
@@ -443,14 +474,23 @@ int main(void)
 	}
 	printf("PASS: missing RSEQ_CS_FLAG_SLICE_EXT_ENABLED on disable triggered SIGSEGV\n");
 
-	/* 7. Read-only rseq mapping -> put_user fault -> SIGSEGV */
+	/* 7. Read-only rseq mapping -> put_user fault -> EFAULT + SIGSEGV */
 	if (run_cloned(child_readonly_rseq, &ctx, &status) < 0)
 		return 1;
-	if (!WIFSIGNALED(status) || WTERMSIG(status) != SIGSEGV) {
-		printf("FAIL: child_readonly_rseq expected SIGSEGV, got status=0x%x\n", status);
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+		printf("FAIL: child_readonly_rseq status=0x%x ret=%d errno=%d\n", status, ctx.fail_ret, ctx.fail_errno);
 		return 1;
 	}
-	printf("PASS: read-only rseq mapping triggered SIGSEGV\n");
+	printf("PASS: read-only rseq mapping returned EFAULT and delivered SIGSEGV\n");
+
+	/* 8. Legacy v1 rseq (len=32) -> ENOTSUPP (524) */
+	if (run_cloned(child_v1_rseq, &ctx, &status) < 0)
+		return 1;
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+		printf("FAIL: child_v1_rseq status=0x%x ret=%d errno=%d\n", status, ctx.fail_ret, ctx.fail_errno);
+		return 1;
+	}
+	printf("PASS: legacy v1 rseq SET returned ENOTSUPP (errno=524)\n");
 
 	return 0;
 }
