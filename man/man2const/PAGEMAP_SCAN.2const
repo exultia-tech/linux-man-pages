@@ -1,5 +1,6 @@
 .\" Copyright 2023, Collabora
 .\" Copyright, the authors of the Linux man-pages project
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
 .\"
 .\" SPDX-License-Identifier: Linux-man-pages-copyleft
 .\"
@@ -51,7 +52,7 @@ Standard C library
 .EE
 .SH DESCRIPTION
 This
-.BR ioctl (2)
+.MR ioctl 2
 is used to get and optionally clear some specific flags from page table entries.
 The information is returned with
 .B PAGE_SIZE
@@ -62,12 +63,12 @@ the
 .B UFFD_FEATURE_WP_ASYNC
 must be enabled by
 .B UFFDIO_API
-.BR ioctl (2)
+.MR ioctl 2
 on
 .B userfaultfd
 and memory range must be registered with
 .B UFFDIO_REGISTER
-.BR ioctl (2)
+.MR ioctl 2
 in
 .B UFFDIO_REGISTER_MODE_WP
 mode.
@@ -94,6 +95,13 @@ The page has zero PFN.
 .TP
 .B PAGE_IS_HUGE
 The page is THP or Hugetlb backed.
+.TP
+.BR PAGE_IS_GUARD " (since Linux 6.16)"
+The page is part of a guard region
+(see
+.B MADV_GUARD_INSTALL
+in
+.MR madvise 2 ).
 .SS Supported operations
 The get operation is always performed
 if the output buffer is specified.
@@ -162,6 +170,12 @@ category matches.
 categories that are to be reported in
 .IR page_region .
 .SH RETURN VALUE
+On success,
+the number of
+.I page_region
+structures written to
+.I vec
+is returned.
 On error, \-1 is returned, and
 .I errno
 is set to indicate the error.
@@ -208,5 +222,9 @@ Fatal signal is pending.
 Linux.
 .SH HISTORY
 Linux 6.7.
+.TP
+.B PAGE_IS_GUARD
+Linux 6.16.
 .SH SEE ALSO
-.BR ioctl (2)
+.MR ioctl 2 ,
+.MR madvise 2
