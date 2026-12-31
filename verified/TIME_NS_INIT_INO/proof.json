@@ -1,0 +1,75 @@
+{
+  "item_id": 91,
+  "symbol": "TIME_NS_INIT_INO",
+  "source": "linux_uapi",
+  "category": "nsfs",
+  "priority": "P1",
+  "target_path": "man/man2/ioctl_nsfs.2",
+  "is_new_page": false,
+  "introduced_commit": "6a9e2fb1bab53b54d02714a2ee3c6612d19629ce",
+  "introduced_version": "Linux 6.17",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented TIME_NS_INIT_INO usage in man/man2/ioctl_nsfs.2 with Linux 6.17 provenance and added a C test verifying TIME_NS_INIT_INO against /proc/1/ns/time, /proc/self/ns/time, a child time namespace, and ENOTTY on a non-nsfs descriptor.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 69,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 14,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2087,
+      "summary": "Verified 6a9e2fb1bab5 -> Linux 6.17"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 238,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3374,
+      "summary": "PASS in 7.4.0 (3374 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 1240,
+      "summary": "Checked 1 constant(s), 0 errno ref(s), 0 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: TIME_NS_INIT_INO constant equals 0xeffffffa\nPASS: /proc/1/ns/time st_ino (0xeffffffa) matches TIME_NS_INIT_INO\nPASS: /proc/self/ns/time fstat matches TIME_NS_INIT_INO and NS_GET_NSTYPE is CLONE_NEWTIME\nPASS: child process in new time namespace has st_ino != TIME_NS_INIT_INO\nPASS: ioctl(NS_GET_NSTYPE) on non-nsfs fd fails with ENOTTY",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "401cd930d65890c34ce88f07fe0b9b34a81693c57c7b71e6735e88067d8bebc7",
+    "man_sha256": "c02fa4a7162a383b48245d809b1f8c3055ad344d5f6b8f5116c4ad304e3bd15f"
+  }
+}

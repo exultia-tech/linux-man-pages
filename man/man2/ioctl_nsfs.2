@@ -127,6 +127,13 @@ determines whether the calling process is in the initial cgroup namespace.
 .B TIME_NS_INIT_INO
 Initial time namespace
 .RI ( /proc/ pid /ns/time ).
+Comparing the
+.I st_ino
+field of
+.I /proc/self/ns/time
+against
+.B TIME_NS_INIT_INO
+determines whether the calling process is in the initial time namespace.
 .TP
 .B NET_NS_INIT_INO
 Initial network namespace
