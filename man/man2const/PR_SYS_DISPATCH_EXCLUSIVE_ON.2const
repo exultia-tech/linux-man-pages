@@ -103,6 +103,11 @@ is zero or
 .IR offset + length
 overflows
 .IR "unsigned long" .
+.TP
+.B EPERM
+Arming syscall user dispatch is disallowed at runtime via the
+.I /proc/sys/kernel/syscall_user_dispatch
+sysctl.
 .SH VERSIONS
 .B PR_SYS_DISPATCH_EXCLUSIVE_ON
 was added in Linux 6.17

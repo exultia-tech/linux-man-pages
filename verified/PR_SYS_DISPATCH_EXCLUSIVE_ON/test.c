@@ -4,6 +4,7 @@
 #define _GNU_SOURCE
 #endif
 #include <errno.h>
+#include <fcntl.h>
 #include <linux/prctl.h>
 #include <signal.h>
 #include <stdint.h>
@@ -110,6 +111,53 @@ int main(void)
 			    PR_SYS_DISPATCH_EXCLUSIVE_ON, 0UL, 1UL,
 			    (unsigned long)-1, EFAULT) != 0)
 		return 1;
+
+	/* Verify EPERM when /proc/sys/kernel/syscall_user_dispatch is 0 */
+	{
+		int sfd = open("/proc/sys/kernel/syscall_user_dispatch", O_RDWR);
+		char orig = '1';
+		ssize_t rn;
+		int saved_errno;
+		int perr_ret;
+
+		if (sfd < 0) {
+			fprintf(stderr, "FAIL: open syscall_user_dispatch sysctl: %s\n",
+				strerror(errno));
+			return 1;
+		}
+		rn = read(sfd, &orig, 1);
+		if (rn != 1) {
+			fprintf(stderr, "FAIL: read syscall_user_dispatch sysctl: %s\n",
+				strerror(errno));
+			close(sfd);
+			return 1;
+		}
+		if (pwrite(sfd, "0\n", 2, 0) != 2) {
+			fprintf(stderr, "FAIL: write 0 to syscall_user_dispatch sysctl: %s\n",
+				strerror(errno));
+			close(sfd);
+			return 1;
+		}
+		errno = 0;
+		perr_ret = prctl(PR_SET_SYSCALL_USER_DISPATCH,
+				 (unsigned long)PR_SYS_DISPATCH_EXCLUSIVE_ON,
+				 0UL, 0UL, sel_addr);
+		saved_errno = errno;
+		if (pwrite(sfd, &orig, 1, 0) != 1) {
+			fprintf(stderr, "FAIL: restore syscall_user_dispatch sysctl: %s\n",
+				strerror(errno));
+			close(sfd);
+			return 1;
+		}
+		close(sfd);
+		if (perr_ret != -1 || saved_errno != EPERM) {
+			fprintf(stderr,
+				"FAIL: sysctl=0 expected -1/EPERM, got ret=%d errno=%d (%s)\n",
+				perr_ret, saved_errno, strerror(saved_errno));
+			return 1;
+		}
+		printf("PASS: sysctl syscall_user_dispatch=0 rejected arming with EPERM\n");
+	}
 
 	/* Enable PR_SYS_DISPATCH_EXCLUSIVE_ON with empty allowed range (0, 0) */
 	g_selector = SYSCALL_DISPATCH_FILTER_ALLOW;
