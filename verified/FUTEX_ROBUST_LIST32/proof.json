@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "3ca9595d9fb6cce6633a5b03d98c2aecb5499838",
   "introduced_version": "Linux 7.2",
-  "attempt": 4,
+  "attempt": 5,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented FUTEX_ROBUST_UNLOCK and FUTEX_ROBUST_LIST32 (and their convenience constants) in futex(2) with Linux 7.2 provenance, and added a C test verifying 32-bit vs 64-bit pending-op clearing across WAKE/WAKE_BITSET/UNLOCK_PI along with EINVAL, EFAULT, and EPERM error paths.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "FUTEX_ROBUST_LIST32"
+    ],
+    "headers": [
+      "linux/futex.h"
+    ],
+    "introduced_commit": "3ca9595d9fb6cce6633a5b03d98c2aecb5499838",
+    "introduced_version": "Linux 7.2",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 107,
+      "duration_ms": 88,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 16,
+      "duration_ms": 12,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 920,
+      "duration_ms": 885,
       "summary": "Verified 3ca9595d9fb6 -> Linux 7.2"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 415,
+      "duration_ms": 175,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1617,
-      "summary": "PASS in 7.4.0 (1617 ms, rc=0)"
+      "duration_ms": 1394,
+      "summary": "PASS in 7.4.0 (1394 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 1466,
+      "duration_ms": 120,
       "summary": "Checked 17 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 24962,
+      "summary": "Tier 1 + Tier 2 PASS (14 claims checked)"
     }
   ],
   "qemu_output": "PASS: FUTEX_UNLOCK_WAKE_LIST32_PRIVATE unlocked futex and cleared only 32-bit pending op\nPASS: FUTEX_UNLOCK_WAKE_LIST32 unlocked futex and cleared only 32-bit pending op\nPASS: FUTEX_UNLOCK_BITSET_LIST32_PRIVATE unlocked futex and cleared only 32-bit pending op\nPASS: FUTEX_UNLOCK_PI_LIST32_PRIVATE unlocked futex and cleared only 32-bit pending op\nPASS: FUTEX_UNLOCK_WAKE_LIST64_PRIVATE cleared full 64-bit pending op\nPASS: EINVAL returned for unaligned uaddr with FUTEX_ROBUST_LIST32\nPASS: EINVAL returned for zero bitset with FUTEX_UNLOCK_BITSET_LIST32_PRIVATE\nPASS: EFAULT returned for NULL uaddr with FUTEX_ROBUST_LIST32\nPASS: EPERM returned for unowned PI futex and pending op preserved",
