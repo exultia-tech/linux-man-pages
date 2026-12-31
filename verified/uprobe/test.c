@@ -122,7 +122,7 @@ static int test_direct_uprobe_rejected(void)
 		ret = syscall(__NR_uprobe);
 		err = errno;
 		if (ret == -1 && err == EPROTO) {
-			printf("PASS: direct uprobe() outside trampoline rejected with -1 (errno=%d: %s)\n",
+			printf("PASS: direct uprobe() outside trampoline rejected with -1 (errno=%d: EPROTO, %s)\n",
 			       err, strerror(err));
 			fflush(stdout);
 			_exit(0);

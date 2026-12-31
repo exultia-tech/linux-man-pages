@@ -8,50 +8,71 @@
   "is_new_page": true,
   "introduced_commit": "56101b69c9190667f473b9f93f8b6d8209aaa816",
   "introduced_version": "Linux 6.18",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Added man/man2/uprobe.2 documenting the x86-64 internal uprobe(2) syscall introduced in Linux 6.18 and a C verification test checking __NR_uprobe, direct out-of-trampoline rejection (SIGILL or EPROTO), and live nop5 uprobe execution.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "uprobe"
+    ],
+    "headers": [
+      "sys/syscall.h",
+      "unistd.h"
+    ],
+    "introduced_commit": "56101b69c9190667f473b9f93f8b6d8209aaa816",
+    "introduced_version": "Linux 6.18",
+    "errno_cases": [
+      "ENOSYS",
+      "EPROTO"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 21,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 45,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 17,
+      "duration_ms": 20,
       "summary": "Verified 1 symbol(s) against 2 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1918,
+      "duration_ms": 1878,
       "summary": "Verified 56101b69c919 -> Linux 6.18"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 204,
-      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+      "duration_ms": 247,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1526,
-      "summary": "PASS in 7.4.0 (1526 ms, rc=0)"
+      "duration_ms": 1414,
+      "summary": "PASS in 7.4.0 (1414 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 6,
-      "summary": "Checked 0 constant(s), 1 errno ref(s), 0 embedded example(s)"
+      "duration_ms": 2426,
+      "summary": "Checked 1 constant(s), 2 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 35954,
+      "summary": "Tier 1 + Tier 2 PASS (15 claims checked)"
     }
   ],
-  "qemu_output": "PASS: __NR_uprobe is defined as 336\nPASS: direct uprobe() outside trampoline rejected with -1 (errno=71: Protocol error)\nPASS: verified nop5 at /test_bin+0x19b0\nPASS: uprobe on nop5 fired 5 times via uprobe trampoline",
+  "qemu_output": "PASS: __NR_uprobe is defined as 336\nPASS: direct uprobe() outside trampoline rejected with -1 (errno=71: EPROTO, Protocol error)\nPASS: verified nop5 at /test_bin+0x19b0\nPASS: uprobe on nop5 fired 5 times via uprobe trampoline",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -69,7 +90,7 @@
     ],
     "uapi_ref": "v7.4",
     "glibc_ref": null,
-    "test_c_sha256": "d5d7b8e4fb26160c657dcb7d7792ec8f8edc30d842808b0cf4dd77c3ffe6b60c",
-    "man_sha256": "5101ff857daaad2333a9963955f49ae1e599ba51b02b809d105c04061c291989"
+    "test_c_sha256": "d7e92926ed17820be30dca3899506e0e0741b5f9b2ae730112a3506e719b905e",
+    "man_sha256": "9f268974bb2ae3a008e508bf14a8ea898a0bb29c1fb019ea0748a872c4746e0c"
   }
 }

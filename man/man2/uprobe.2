@@ -1,4 +1,4 @@
-.TH UPROBE 2 "2026-12-29" "Linux 6.18" "Linux System Calls Manual"
+.TH UPROBE 2 "2026-12-31" "Linux 6.18" "Linux System Calls Manual"
 .SH NAME
 uprobe \- execute pending user-space probes
 .SH SYNOPSIS
@@ -54,14 +54,17 @@ system call verifies that the caller's instruction pointer
 lies within a kernel-managed uprobe trampoline mapping.
 It then copies the saved register values and return address
 from the user stack,
-adjusts the saved instruction pointer by subtracting 5 bytes
+adjusts the saved instruction pointer by subtracting 10 bytes
+(the 5-byte redzone stack adjustment plus the 5-byte call instruction;
+5 bytes prior to Linux 7.3)
 to recover the original probe address,
 adjusts the stack pointer to the probe's stack frame,
 and exposes the pre-trampoline register state to the active uprobe's consumers.
 .PP
 If a uprobe consumer modifies the stack pointer,
-the kernel skips the 5-byte trampoline call
-(unless the consumer also modified the instruction pointer)
+the kernel skips the 10-byte optimized trampoline call sequence
+(5 bytes prior to Linux 7.3;
+unless the consumer also modified the instruction pointer)
 and returns directly via
 .I iret
 with the value of
@@ -80,9 +83,12 @@ Execution of
 is allowed only from a kernel-managed uprobe trampoline mapping.
 Invoking
 .BR uprobe ()
-from outside a uprobe trampoline mapping,
-or failing to read or write the saved trampoline frame on the user stack,
-is disallowed and causes the kernel to deliver
+from outside a uprobe trampoline mapping fails with
+.BR EPROTO
+(since Linux 7.3).
+Failing to read or write the saved trampoline frame on the user stack
+(or failing shadow-stack validation) from inside a trampoline
+causes the kernel to force delivery of
 .BR SIGILL .
 .PP
 .BR uprobe ()
@@ -102,16 +108,9 @@ returns 0
 if a uprobe consumer modified the stack pointer).
 .PP
 On error,
-\-1 is returned.
-If the system call is not implemented,
+\-1 is returned and
 .I errno
-is set to
-.BR ENOSYS .
-If invoked outside a uprobe trampoline mapping
-or if copying the trampoline stack frame fails,
-the kernel forces delivery of
-.B SIGILL
-and returns \-1.
+is set to indicate the error.
 .SH ERRORS
 .TP
 .B ENOSYS
@@ -119,6 +118,10 @@ The kernel was built without
 .B CONFIG_UPROBES
 support,
 or the system call is not implemented on this architecture.
+.TP
+.B EPROTO
+The calling instruction pointer does not lie within a
+kernel\-managed uprobe trampoline mapping.
 .SH VERSIONS
 Added in Linux 6.18 (x86-64).
 .SH STANDARDS
