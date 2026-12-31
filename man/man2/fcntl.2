@@ -295,6 +295,49 @@ and the working directory does not confine
 .I ..
 resolution.
 .IP
+Calling
+.MR fchroot 2
+with
+.B FD_FAILFS_ROOT
+and
+.I flags
+set to 0
+(otherwise
+.B EINVAL
+is returned)
+moves the calling process's root directory into
+.I failfs
+so that all absolute path lookups and absolute symbolic links fail with
+.B EOPNOTSUPP
+(and when combined with
+.MR fchdir 2
+using
+.BR FD_FAILFS_ROOT ,
+restricts path lookups to explicit directory file descriptors).
+This requires
+.B CAP_SYS_CHROOT
+in the caller's user namespace
+(see
+.MR capabilities 7 );
+otherwise,
+an unprivileged caller may use
+.B FD_FAILFS_ROOT
+with
+.MR fchroot 2
+only if
+.I no_new_privs
+is set,
+the caller's
+.I fs_struct
+is not shared
+(otherwise
+.B EINVAL
+is returned),
+and the caller is not already chrooted
+(otherwise
+.B EPERM
+is returned).
+.IP
 Because
 .B FD_FAILFS_ROOT
 is a sentinel rather than an open file descriptor,
@@ -360,7 +403,13 @@ and
 .IR .. )
 or an attempt to open
 .I /proc/self/cwd
-was performed.
+was performed;
+or,
+after changing the root directory with
+.MR fchroot 2
+using
+.BR FD_FAILFS_ROOT ,
+an absolute path lookup or absolute symbolic link traversal was performed.
 .SH VERSIONS
 POSIX.1-2024 specifies
 .B FD_CLOFORK

@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "3941e37f62fe2c3c8b8675c12183185f20450539",
   "introduced_version": "Linux 6.17",
-  "attempt": 1,
+  "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented the FD_PIDFS_ROOT (-10002) special file descriptor sentinel (since Linux 6.17) in man/man2/fcntl.2 and verified pidfs file handle decoding via open_by_handle_at(FD_PIDFS_ROOT, ...) with flags (0, O_CLOEXEC, O_NONBLOCK) and EBADF rejection when passed to fcntl().",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "FD_PIDFS_ROOT"
+    ],
+    "headers": [
+      "linux/fcntl.h"
+    ],
+    "introduced_commit": "3941e37f62fe2c3c8b8675c12183185f20450539",
+    "introduced_version": "Linux 6.17",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 93,
+      "duration_ms": 87,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 16,
+      "duration_ms": 12,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 2132,
+      "duration_ms": 2089,
       "summary": "Verified 3941e37f62fe -> Linux 6.17"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 302,
+      "duration_ms": 227,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1363,
-      "summary": "PASS in 7.4.0 (1363 ms, rc=0)"
+      "duration_ms": 1596,
+      "summary": "PASS in 7.4.0 (1596 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 1265,
+      "duration_ms": 30,
       "summary": "Checked 4 constant(s), 1 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 14080,
+      "summary": "Tier 1 + Tier 2 PASS (7 claims checked)"
     }
   ],
   "qemu_output": "PASS: obtained pidfs file handle (bytes=8, type=254)\nPASS: open_by_handle_at(FD_PIDFS_ROOT, 0) decoded matching pidfd\nPASS: open_by_handle_at(FD_PIDFS_ROOT, O_CLOEXEC) decoded matching pidfd\nPASS: open_by_handle_at(FD_PIDFS_ROOT, O_NONBLOCK) decoded matching pidfd\nPASS: open_by_handle_at(FD_PIDFS_ROOT, O_CLOEXEC_no_open_pidfd) decoded matching pidfd\nPASS: open_by_handle_at(-EBADF) failed with EBADF\nPASS: open_by_handle_at(AT_FDCWD) rejected pidfs handle (errno=116)\nPASS: fcntl(FD_PIDFS_ROOT, F_GETFD) failed with EBADF\nPASS: fcntl(FD_PIDFS_ROOT, F_GETFL) failed with EBADF",
@@ -70,6 +87,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": null,
     "test_c_sha256": "2f5ff7f5f58f6b43cd47d7a7ed591b1dc475648b9efad3c90662f0cc93af81ee",
-    "man_sha256": "62fa102c856743a47cd1d78fa1f67861fe9447b6e30d73f753a6457ad39a8452"
+    "man_sha256": "20334fb383e53bcbc4c528084c6b6a3cf8d9327d20a4384bde43faac651361ad"
   }
 }
