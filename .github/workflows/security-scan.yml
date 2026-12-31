@@ -129,7 +129,7 @@ jobs:
           curl -fsSL https://man.exultia.tech/distro/install-apt.sh | sudo sh
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xul-man-pages xul-man-pages-extra
           test "$(readlink -f "$(LC_ALL=C man -w 2 open)")" = "/usr/local/share/man/man2/open.2"
-          LC_ALL=C MANWIDTH=80 man -P cat 2 open | grep -q "O_EMPTYPATH"
+          LC_ALL=C MANWIDTH=80 man -P cat 2 open | grep "O_EMPTYPATH" >/dev/null
           test "$(readlink -f "$(LC_ALL=C man -w PR_RSEQ_SLICE_EXTENSION)")" = "/usr/local/share/man/man2/PR_RSEQ_SLICE_EXTENSION.2const"
           sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y -qq xul-man-pages
           test "$(readlink -f "$(LC_ALL=C man -w 2 fchroot)")" = "/usr/share/man/man2/fchroot.2.gz"
@@ -150,6 +150,6 @@ jobs:
           tar -xJf "${TMPD}/${TAR_NAME}" -C "${TMPD}"
           SRC_DIR="$(find "${TMPD}" -mindepth 1 -maxdepth 1 -type d -name 'xul-man-pages-extra-*' | head -n 1)"
           make -C "${SRC_DIR}" DESTDIR="${TMPD}/pkgdest" PREFIX=/usr install
-          LC_ALL=C MANPATH="${TMPD}/pkgdest/usr/share/man" MANWIDTH=80 man -P cat 2 fchroot | grep -q "FCHROOT"
+          LC_ALL=C MANPATH="${TMPD}/pkgdest/usr/share/man" MANWIDTH=80 man -P cat 2 fchroot | grep "FCHROOT" >/dev/null
           LC_ALL=C MANPATH="${TMPD}/pkgdest/usr/share/man" man -w PR_RSEQ_SLICE_EXTENSION
           rm -rf "${TMPD}"
