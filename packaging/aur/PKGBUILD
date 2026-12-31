@@ -8,7 +8,7 @@ url='https://obol.exultia.tech/man'
 license=('BSD-3-Clause')
 optdepends=('man-pages: upstream base manual pages')
 source=("https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20261231.tar.xz")
-sha256sums=('6e6fa975189dfeed6939bafe7f8df807bb6aa2bd7709f4ce3c3970e046566d1f')
+sha256sums=('30ae0d0bffb7b2999a859039c54b38efe6204f7d66ba3793217b29ddc902f0c5')
 
 package() {
   make -C "xul-man-pages-extra-${pkgver}" DESTDIR="${pkgdir}" PREFIX=/usr install
