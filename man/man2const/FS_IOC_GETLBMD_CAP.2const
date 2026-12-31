@@ -1,6 +1,6 @@
 .TH FS_IOC_GETLBMD_CAP 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
 .SH NAME
-fs_ioc_getlbmd_cap \- query logical block metadata capabilities
+fs_ioc_getlbmd_cap \- query logical block metadata and protection info capabilities
 .SH SYNOPSIS
 .EX
 #include <linux/fs.h>
@@ -16,17 +16,34 @@ The
 .B FS_IOC_GETLBMD_CAP
 .BR ioctl (2)
 operation queries the logical block metadata and protection information
-(PI) capabilities associated with the open file descriptor
+(PI) capabilities of the block device referred to by the open file
+descriptor
 .IR fd .
-It allows user\-space applications to discover end\-to\-end data
-protection support and configure I/O accordingly.
-Currently, this operation is supported only on block devices.
+Although defined in the generic filesystem
+.BR ioctl (2)
+space, it is currently supported only on block devices.
 .PP
-The third argument,
-.IR argp ,
-points to a
-.I struct logical_block_metadata_cap
-structure defined in
+The kernel populates the
+.I logical_block_metadata_cap
+structure pointed to by
+.I argp
+from the block integrity profile associated with the device.
+If the device does not support metadata, all fields of the returned
+structure are set to zero.
+Applications should inspect
+.I lbmd_flags
+to determine whether metadata is supported.
+.PP
+The command is encoded with
+.B _IOWR(0x15, 2, struct logical_block_metadata_cap)
+to allow future structure extension.
+The constant
+.B LBMD_SIZE_VER0
+(16) defines the size in bytes of the initial published structure.
+.PP
+The
+.I logical_block_metadata_cap
+structure is defined in
 .I <linux/fs.h>
 as follows:
 .PP
@@ -47,16 +64,6 @@ struct logical_block_metadata_cap {
 };
 .EE
 .PP
-If the underlying device does not support logical block metadata,
-all fields of the returned structure are set to zero.
-Applications must inspect
-.I lbmd_flags
-to determine whether metadata is supported.
-.PP
-The structure size of the initial interface version is given by
-.B LBMD_SIZE_VER0
-(16 bytes).
-.PP
 The fields of
 .I struct logical_block_metadata_cap
 are as follows:
@@ -66,10 +73,11 @@ Bitmask of logical block metadata capability flags:
 .RS
 .TP
 .B LBMD_PI_CAP_INTEGRITY
-The device is capable of protection information metadata.
+The device is capable of handling protection information integrity
+metadata (bit 0).
 .TP
 .B LBMD_PI_CAP_REFTAG
-The device supports a protection information reference tag.
+The device supports a protection information reference tag (bit 1).
 .RE
 .TP
 .I lbmd_interval
@@ -81,66 +89,75 @@ Size, in bytes, of the logical block metadata associated with each
 interval.
 .TP
 .I lbmd_opaque_size
-Size, in bytes, of the opaque block tag associated with each interval.
+Size, in bytes, of the opaque block tag associated with each interval
+(computed as
+.I lbmd_size
+minus
+.IR lbmd_pi_size ).
 .TP
 .I lbmd_opaque_offset
 Offset, in bytes, of the opaque block tag within the logical block
 metadata.
+When
+.I lbmd_opaque_size
+is nonzero and
+.I lbmd_pi_offset
+is 0, this field is set to
+.IR lbmd_pi_size ;
+otherwise it is 0.
 .TP
 .I lbmd_pi_size
 Size, in bytes, of the T10 PI tuple associated with each interval.
 .TP
 .I lbmd_pi_offset
-Offset, in bytes, of the T10 PI tuple within the logical block
-metadata.
+Offset, in bytes, of the T10 PI tuple within the logical block metadata.
 .TP
 .I lbmd_guard_tag_type
-T10 PI guard tag checksum type.
-This field is set to one of the following values:
+Checksum (guard tag) type used for protection information:
 .RS
 .TP
 .B LBMD_PI_CSUM_NONE
-No protection information checksum (value 0).
+No protection information checksum (0).
 .TP
 .B LBMD_PI_CSUM_IP
-IP checksum guard tag (value 1).
+IP checksum guard tag (1).
 .TP
 .B LBMD_PI_CSUM_CRC16_T10DIF
-16\-bit T10 DIF CRC guard tag (value 2).
+T10 DIF CRC16 guard tag (2).
 .TP
 .B LBMD_PI_CSUM_CRC64_NVME
-64\-bit NVMe CRC guard tag (value 4).
+NVMe CRC64 guard tag (4).
 .RE
 .TP
 .I lbmd_app_tag_size
 Size, in bytes, of the T10 PI application tag.
-When
+Set to 2 when
 .I lbmd_guard_tag_type
 is not
 .BR LBMD_PI_CSUM_NONE ,
-this is set to 2.
+and 0 otherwise.
 .TP
 .I lbmd_ref_tag_size
-Size, in bytes, of the T10 PI reference tag.
-Populated when
+Size, in bytes, of the T10 PI reference tag when
 .B LBMD_PI_CAP_REFTAG
-is set and
+is set in
+.I lbmd_flags
+and
 .I lbmd_guard_tag_type
 is
-.BR LBMD_PI_CSUM_IP ,
 .BR LBMD_PI_CSUM_CRC16_T10DIF ,
+.BR LBMD_PI_CSUM_IP ,
 or
-.BR LBMD_PI_CSUM_CRC64_NVME .
+.BR LBMD_PI_CSUM_CRC64_NVME ;
+otherwise 0.
 .TP
 .I lbmd_storage_tag_size
 Size, in bytes, of the T10 PI storage tag.
 .TP
 .I pad
-Padding byte; set to zero.
+Reserved padding byte; set to 0.
 .SH RETURN VALUE
-On success, 0 is returned and the structure pointed to by
-.I argp
-is filled in.
+On success, 0 is returned.
 On error, \-1 is returned, and
 .I errno
 is set to indicate the error.
@@ -148,71 +165,33 @@ is set to indicate the error.
 .TP
 .B EFAULT
 .I argp
-points outside the accessible address space.
+points to an inaccessible memory address.
 .TP
 .B EINVAL
-The size encoded in the
-.BR ioctl (2)
-request is smaller than
-.BR LBMD_SIZE_VER0 ,
-or
+The command specifies a structure size smaller than
+.B LBMD_SIZE_VER0
+(or
 .I argp
-is invalid.
+is NULL on earlier kernels).
 .TP
 .B ENOTTY
 .I fd
-does not refer to a block device or file supporting
+does not refer to a block device supporting
 .BR FS_IOC_GETLBMD_CAP .
 .TP
 .B EOPNOTSUPP
-The kernel was compiled without
+The kernel was built without
 .B CONFIG_BLK_DEV_INTEGRITY
 support.
 .SH VERSIONS
-Added in Linux 6.17.
+.B FS_IOC_GETLBMD_CAP
+and the associated
+.B LBMD_*
+constants (including
+.BR LBMD_PI_CSUM_CRC16_T10DIF )
+were added in Linux 6.17.
 .SH STANDARDS
 Linux.
-.SH EXAMPLES
-The following program queries the logical block metadata capabilities
-of a block device path given on the command line.
-.PP
-.EX
-#include <fcntl.h>
-#include <linux/fs.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <sys/ioctl.h>
-#include <unistd.h>
-int
-main(int argc, char *argv[])
-{
-    int fd;
-    struct logical_block_metadata_cap cap;
-    if (argc != 2) {
-        fprintf(stderr, "Usage: %s <device>\en", argv[0]);
-        exit(EXIT_FAILURE);
-    }
-    fd = open(argv[1], O_RDONLY);
-    if (fd == \-1) {
-        perror("open");
-        exit(EXIT_FAILURE);
-    }
-    if (ioctl(fd, FS_IOC_GETLBMD_CAP, &cap) == \-1) {
-        perror("ioctl");
-        close(fd);
-        exit(EXIT_FAILURE);
-    }
-    printf("flags=0x%x interval=%u size=%u guard=%u\en",
-           cap.lbmd_flags, cap.lbmd_interval,
-           cap.lbmd_size, cap.lbmd_guard_tag_type);
-    if (cap.lbmd_flags & LBMD_PI_CAP_INTEGRITY) {
-        if (cap.lbmd_guard_tag_type == LBMD_PI_CSUM_IP)
-            printf("guard tag type: IP checksum\en");
-    }
-    close(fd);
-    exit(EXIT_SUCCESS);
-}
-.EE
 .SH SEE ALSO
 .BR ioctl (2),
 .BR open (2)

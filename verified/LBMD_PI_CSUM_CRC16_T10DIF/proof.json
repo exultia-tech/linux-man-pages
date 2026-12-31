@@ -1,0 +1,75 @@
+{
+  "item_id": 107,
+  "symbol": "LBMD_PI_CSUM_CRC16_T10DIF",
+  "source": "linux_uapi",
+  "category": "fs",
+  "priority": "P1",
+  "target_path": "man/man2const/FS_IOC_GETLBMD_CAP.2const",
+  "is_new_page": true,
+  "introduced_commit": "9eb22f7fedfc9eb1b7f431a5359abd4d15b0b0cd",
+  "introduced_version": "Linux 6.17",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Added FS_IOC_GETLBMD_CAP.2const documenting FS_IOC_GETLBMD_CAP, struct logical_block_metadata_cap, and LBMD_PI_CSUM_CRC16_T10DIF (introduced in Linux 6.17) along with a C test verifying UAPI constants, positive block-device and extensible-size queries, and EFAULT/EINVAL/ENOTTY error paths.",
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 49,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 138,
+      "summary": "Verified 9 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2215,
+      "summary": "Verified 9eb22f7fedfc -> Linux 6.17"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 228,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3431,
+      "summary": "PASS in 7.4.0 (3431 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 1296,
+      "summary": "Checked 9 constant(s), 4 errno ref(s), 0 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: UAPI constants verified (LBMD_PI_CSUM_CRC16_T10DIF=2, LBMD_SIZE_VER0=16)\nPASS: FS_IOC_GETLBMD_CAP on /dev/loop0 succeeded and zeroed struct\nPASS: oversized extensible FS_IOC_GETLBMD_CAP succeeded and zero-padded extra bytes\nPASS: FS_IOC_GETLBMD_CAP returned EFAULT for NULL and PROT_NONE argp\nPASS: undersized FS_IOC_GETLBMD_CAP returned EINVAL\nPASS: FS_IOC_GETLBMD_CAP returned ENOTTY on /dev/null and regular file",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "72a1615fa73313b049952922f621488eca033f660f575e7fe3ac318d4eb23171",
+    "man_sha256": "69c9e8ff934bce75d126deb6fac293a4d40d95c9c06446e3600e31eda31a103e"
+  }
+}
