@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "73b40395c71c510b82fd6104416ecde1e5ac6418",
   "introduced_version": "Linux 7.4",
-  "attempt": 1,
+  "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented the Linux 7.4 OPEN_TREE_DROP_MNTNS_MOUNTS flag, its flag-combination EINVAL requirements, and its no-op behavior with OPEN_TREE_NAMESPACE in man/man2/open_tree.2, with an executable C test verifying nsfs mount dropping, younger-namespace move_mount(2) ELOOP avoidance, OPEN_TREE_NAMESPACE acceptance, and all EINVAL combinations.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "OPEN_TREE_DROP_MNTNS_MOUNTS"
+    ],
+    "headers": [
+      "linux/mount.h"
+    ],
+    "introduced_commit": "73b40395c71c510b82fd6104416ecde1e5ac6418",
+    "introduced_version": "Linux 7.4",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 93,
+      "duration_ms": 91,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 12,
+      "duration_ms": 13,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 295,
+      "duration_ms": 284,
       "summary": "Verified 73b40395c71c -> Linux 7.4"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 438,
+      "duration_ms": 314,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1445,
-      "summary": "PASS in 7.4.0 (1445 ms, rc=0)"
+      "duration_ms": 1482,
+      "summary": "PASS in 7.4.0 (1482 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 23,
+      "duration_ms": 32,
       "summary": "Checked 4 constant(s), 2 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 22328,
+      "summary": "Tier 1 + Tier 2 PASS (9 claims checked)"
     }
   ],
   "qemu_output": "PASS: pinned younger mount namespace under source tree (NSFS_MAGIC)\nPASS: DROP_MNTNS_MOUNTS alone returned EINVAL\nPASS: CLONE | DROP_MNTNS_MOUNTS without AT_RECURSIVE returned EINVAL\nPASS: NAMESPACE | DROP_MNTNS_MOUNTS without AT_RECURSIVE returned EINVAL\nPASS: AT_RECURSIVE | DROP_MNTNS_MOUNTS without CLONE/NAMESPACE returned EINVAL\nPASS: CLONE | NAMESPACE | AT_RECURSIVE | DROP_MNTNS_MOUNTS returned EINVAL\nPASS: OPEN_TREE_NAMESPACE | AT_RECURSIVE | OPEN_TREE_DROP_MNTNS_MOUNTS succeeded (mnt_ns_id=13)\nPASS: OPEN_TREE_DROP_MNTNS_MOUNTS dropped nsfs mount while preserving regular submounts\nPASS: move_mount of clone without DROP_MNTNS_MOUNTS failed with ELOOP in younger mntns\nPASS: move_mount of clone with OPEN_TREE_DROP_MNTNS_MOUNTS succeeded in younger mntns",
