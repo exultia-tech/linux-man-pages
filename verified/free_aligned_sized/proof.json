@@ -8,23 +8,34 @@
   "is_new_page": true,
   "introduced_commit": null,
   "introduced_version": "glibc 2.43",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented the C23/glibc 2.43 free_aligned_sized(3) function in a new manual page and added a C test that verifies its <stdlib.h> prototype at compile time, resolves the live glibc symbol via dlsym, and exercises NULL handling plus allocations from aligned_alloc, posix_memalign, and memalign.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "free_aligned_sized"
+    ],
+    "headers": [
+      "stdlib.h"
+    ],
+    "introduced_commit": "",
+    "introduced_version": "glibc 2.43",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 21,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 41,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 21,
-      "summary": "Verified 1 symbol(s) against 1 header(s)"
+      "duration_ms": 38,
+      "summary": "Verified 1 symbol(s) against 1 header(s), synopsis prototype/FTM verified (['_ISOC23_SOURCE'])"
     },
     {
       "gate_name": "git_provenance",
@@ -35,20 +46,26 @@
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 122,
-      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror)"
+      "duration_ms": 169,
+      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 2280,
-      "summary": "PASS in 7.4.0 (2280 ms, rc=0)"
+      "duration_ms": 2338,
+      "summary": "PASS in 7.4.0 (2338 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 7,
-      "summary": "Checked 0 constant(s), 0 errno ref(s), 0 embedded example(s)"
+      "duration_ms": 24,
+      "summary": "Checked 0 constant(s), 0 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 17195,
+      "summary": "Tier 1 + Tier 2 PASS (9 claims checked)"
     }
   ],
   "qemu_output": "INFO: gnu_get_libc_version() = 2.44\nPASS: resolved free_aligned_sized via dlsym\nPASS: free_aligned_sized(NULL, ...) no-op checks succeeded\nPASS: aligned_alloc + free_aligned_sized checks succeeded\nPASS: posix_memalign + free_aligned_sized checks succeeded\nPASS: memalign + free_aligned_sized checks succeeded\nPASS: batch allocation and free_aligned_sized checks succeeded\nPASS: invalid alignment EINVAL path and NULL handling succeeded",
@@ -74,6 +91,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": "glibc-2.44",
     "test_c_sha256": "5f76b9a738b9bbd901505a7ead62bed99bf2ff6e2bdb8426492b3668b9151a03",
-    "man_sha256": "9c087daa9d7629082658e2e423e77fa9bd4d6ef77abb9d9cfc63e61608b2bfd2"
+    "man_sha256": "f3fe831bfac03b93c19e160d5f0a2dba725d4f637410efced669d82b9ee018f8"
   }
 }
