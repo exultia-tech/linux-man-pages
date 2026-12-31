@@ -1,0 +1,120 @@
+.TH PR_SYS_DISPATCH_EXCLUSIVE_ON 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_sys_dispatch_exclusive_on \- enable syscall user dispatch outside an allowed memory range
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>
+#include <sys/prctl.h>
+int prctl(PR_SET_SYSCALL_USER_DISPATCH,
+          PR_SYS_DISPATCH_EXCLUSIVE_ON,
+          unsigned long offset, unsigned long length,
+          char *selector);
+.EE
+.SH DESCRIPTION
+Passing
+.B PR_SYS_DISPATCH_EXCLUSIVE_ON
+as the operation argument to
+.BR prctl (2)
+with
+.B PR_SET_SYSCALL_USER_DISPATCH
+enables syscall user dispatch for the calling thread,
+excluding the memory region interval from
+.I offset
+(inclusive) to
+.IR offset + length
+(exclusive).
+.PP
+System calls invoked from instruction addresses within the specified
+range are always executed directly by the kernel,
+regardless of the value of
+.IR selector .
+This provides a fast path for the C library and allows a signal handler
+to return without triggering a nested
+.B SIGSYS
+on signal return.
+Users of this interface should ensure that at least the signal trampoline
+code is included in this region;
+for system calls that implement the trampoline code in the vDSO,
+that trampoline is never intercepted.
+If
+.I offset
+and
+.I length
+are both zero,
+no direct execution range is configured.
+.PP
+System calls invoked from outside the specified range are dispatched
+according to the byte pointed to by
+.IR selector .
+The
+.I selector
+argument is a pointer to a
+.I char
+variable in the process address space (or NULL)
+that allows enabling or disabling system call redirection for the thread
+without invoking the kernel directly.
+When dispatch is enabled,
+the control values stored at
+.I *selector
+are:
+.TP
+.B SYSCALL_DISPATCH_FILTER_ALLOW
+Allow system calls to execute directly.
+.TP
+.B SYSCALL_DISPATCH_FILTER_BLOCK
+Intercept system calls outside the allowed range and deliver
+.B SIGSYS
+to the thread.
+.PP
+The legacy constant
+.B PR_SYS_DISPATCH_ON
+is defined as an alias for
+.B PR_SYS_DISPATCH_EXCLUSIVE_ON
+for backwards compatibility.
+By contrast,
+.B PR_SYS_DISPATCH_INCLUSIVE_ON
+enables dispatch only for system calls originating within the specified
+range and always executes system calls outside that range directly.
+Syscall user dispatch can be disabled for the thread by calling
+.BR prctl (2)
+with
+.B PR_SYS_DISPATCH_OFF
+and zero for
+.IR offset ,
+.IR length ,
+and
+.IR selector .
+.SH RETURN VALUE
+On success, 0 is returned.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+.I selector
+is not NULL and does not point to a valid user address.
+.TP
+.B EINVAL
+.I offset
+is nonzero and either
+.I length
+is zero or
+.IR offset + length
+overflows
+.IR "unsigned long" .
+.SH VERSIONS
+.B PR_SYS_DISPATCH_EXCLUSIVE_ON
+was added in Linux 6.17
+as a clearer name for the existing
+.B PR_SYS_DISPATCH_ON
+constant.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR prctl (2),
+.BR sigaction (2),
+.BR syscall (2),
+.BR signal (7)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
