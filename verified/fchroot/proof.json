@@ -59,8 +59,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1668,
-      "summary": "PASS in 7.4.0 (1668 ms, rc=0)"
+      "duration_ms": 1353,
+      "summary": "PASS in 7.4.0 (1353 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
