@@ -105,6 +105,13 @@ determines whether the calling process is in the initial user namespace.
 .B PID_NS_INIT_INO
 Initial PID namespace
 .RI ( /proc/ pid /ns/pid ).
+Comparing the
+.I st_ino
+field of
+.I /proc/self/ns/pid
+against
+.B PID_NS_INIT_INO
+determines whether the calling process is in the initial PID namespace.
 .TP
 .B CGROUP_NS_INIT_INO
 Initial cgroup namespace
