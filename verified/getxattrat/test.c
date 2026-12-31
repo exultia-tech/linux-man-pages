@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -244,6 +245,51 @@ int main(void)
         goto cleanup;
     }
     printf("PASS: getxattrat nonexistent path returned ENOENT\n");
+
+    /* 14. Oversized usize (> PAGE_SIZE) returns E2BIG */
+    errno = 0;
+    n = sys_getxattrat(dirfd, "target", 0U, attr_name, &get_args, 8192UL);
+    if (n != -1 || errno != E2BIG) {
+        fprintf(stderr, "FAIL: oversized usize expected E2BIG, got %zd errno=%d\n", n, errno);
+        goto cleanup;
+    }
+    printf("PASS: getxattrat oversized usize returned E2BIG\n");
+
+    /* 15. Unmapped uargs returns EFAULT */
+    void *bad_p = mmap(NULL, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (bad_p == MAP_FAILED) goto cleanup;
+    errno = 0;
+    n = sys_getxattrat(dirfd, "target", 0U, attr_name, (struct xattr_args *)bad_p, sizeof(get_args));
+    munmap(bad_p, 4096);
+    if (n != -1 || errno != EFAULT) {
+        fprintf(stderr, "FAIL: unmapped uargs expected EFAULT, got %zd errno=%d\n", n, errno);
+        goto cleanup;
+    }
+    printf("PASS: getxattrat unmapped uargs returned EFAULT\n");
+
+    /* 16. Non-directory dirfd with relative path returns ENOTDIR */
+    int regfd = openat(dirfd, "target", O_RDONLY | O_CLOEXEC);
+    if (regfd < 0) goto cleanup;
+    errno = 0;
+    n = sys_getxattrat(regfd, "child", 0U, attr_name, &get_args, sizeof(get_args));
+    close(regfd);
+    if (n != -1 || errno != ENOTDIR) {
+        fprintf(stderr, "FAIL: non-dir dirfd expected ENOTDIR, got %zd errno=%d\n", n, errno);
+        goto cleanup;
+    }
+    printf("PASS: getxattrat non-directory dirfd returned ENOTDIR\n");
+
+    /* 17. Unsupported filesystem (/proc/self/stat) returns ENOTSUP/EOPNOTSUPP */
+    int pfd = open("/proc/self/stat", O_RDONLY | O_CLOEXEC);
+    if (pfd < 0) goto cleanup;
+    errno = 0;
+    n = sys_getxattrat(pfd, "", AT_EMPTY_PATH, attr_name, &get_args, sizeof(get_args));
+    close(pfd);
+    if (n != -1 || (errno != EOPNOTSUPP && errno != ENOTSUP)) {
+        fprintf(stderr, "FAIL: /proc/self/stat expected ENOTSUP, got %zd errno=%d\n", n, errno);
+        goto cleanup;
+    }
+    printf("PASS: getxattrat on /proc/self/stat returned ENOTSUP\n");
 
     rc = 0;
 
