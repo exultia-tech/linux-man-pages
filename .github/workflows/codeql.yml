@@ -67,9 +67,13 @@ jobs:
             "${GITHUB_WORKSPACE}"/verified/*/test.c; do
             [ -f "$f" ] || continue
             out="/tmp/codeql-obj/$(basename "$(dirname "$f")")_$(basename "$f").o"
+            compat_args=()
+            if grep -qE '\b(cfgetobaud|cfgetibaud|cfsetobaud|cfsetibaud|cfsetbaud|free_sized|free_aligned_sized|memalignment|mseal)\b' "$f"; then
+              compat_args=(-include "${GITHUB_WORKSPACE}/verified/toolchain/ci-glibc-2.44-compat.h")
+            fi
             gcc -c \
               -D_GNU_SOURCE -D_ISOC23_SOURCE \
-              -include "${GITHUB_WORKSPACE}/verified/toolchain/ci-glibc-2.44-compat.h" \
+              "${compat_args[@]}" \
               -isystem /tmp/uapi-v7.4/include \
               "$f" -o "$out"
             COUNT=$((COUNT + 1))
