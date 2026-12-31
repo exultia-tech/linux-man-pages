@@ -8,16 +8,27 @@
   "is_new_page": false,
   "introduced_commit": "9094c72c3d81bf2416b7c79d12c8494ab8fbac20",
   "introduced_version": "Linux 6.17",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented MAX_AUX_CLOCKS (alongside CLOCK_AUX and CLOCK_AUX_LAST) in man/man2/clock_getres.2 with Linux 6.17 provenance and EINVAL out-of-range behavior, and added a C test verifying UAPI constant relationships, valid core clocks, auxiliary clock ID probing across MAX_AUX_CLOCKS, and EINVAL rejection at and beyond CLOCK_AUX + MAX_AUX_CLOCKS.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "MAX_AUX_CLOCKS"
+    ],
+    "headers": [
+      "linux/time.h"
+    ],
+    "introduced_commit": "9094c72c3d81bf2416b7c79d12c8494ab8fbac20",
+    "introduced_version": "Linux 6.17",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 93,
+      "duration_ms": 115,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
@@ -29,26 +40,32 @@
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 2176,
+      "duration_ms": 2172,
       "summary": "Verified 9094c72c3d81 -> Linux 6.17"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 238,
+      "duration_ms": 184,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1418,
-      "summary": "PASS in 7.4.0 (1418 ms, rc=0)"
+      "duration_ms": 1767,
+      "summary": "PASS in 7.4.0 (1767 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 105,
+      "duration_ms": 115,
       "summary": "Checked 3 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 14980,
+      "summary": "Tier 1 + Tier 2 PASS (7 claims checked)"
     }
   ],
   "qemu_output": "PASS: UAPI constants CLOCK_AUX=16 MAX_AUX_CLOCKS=8 CLOCK_AUX_LAST=23\nPASS: core clocks below CLOCK_AUX succeed (CLOCK_REALTIME res=0.000000001s)\nPASS: probed all 8 auxiliary clock IDs [CLOCK_AUX..CLOCK_AUX_LAST]\nPASS: clock IDs at/beyond CLOCK_AUX + MAX_AUX_CLOCKS (24..26) rejected with EINVAL",
