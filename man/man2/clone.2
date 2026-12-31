@@ -40,7 +40,7 @@ Standard C library
 .nf
 /* For the prototype of the raw clone() system call, see VERSIONS.  */
 .P
-.BR "#include <linux/sched.h>" "    /* Definition of " "struct clone_args" " and " CLONE_* " constants */"
+.BR "#include <linux/sched.h>" "    /* Definition of " CLONE_* " constants */"
 .BR "#include <sched.h>" "          /* Definition of " CLONE_* " constants */"
 .BR "#include <sys/syscall.h>" "    /* Definition of " SYS_* " constants */"
 .B #include <unistd.h>
@@ -729,10 +729,14 @@ it cannot be combined with
 and it requires the
 .B CAP_SYS_ADMIN
 capability in the child's user namespace
-(failing with
+(and,
+if the calling process is chrooted,
+.B CAP_SYS_CHROOT
+in the child's user namespace),
+failing with
 .B EPERM
-otherwise;
-see
+otherwise
+(see
 .MR capabilities 7
 and
 .MR mount_namespaces 7 ).
@@ -768,10 +772,17 @@ to the root directory of the newly cloned root mount,
 applies slave propagation if the user namespace changed,
 and requires
 .B CAP_SYS_ADMIN
-in the calling process's user namespace
-(failing with
+in the target user namespace
+(the calling process's user namespace,
+or the new user namespace when combined with
+.BR CLONE_NEWUSER ),
+and,
+if the calling process is chrooted,
+.B CAP_SYS_CHROOT
+in that target user namespace,
+failing with
 .B EPERM
-otherwise).
+otherwise.
 .TP
 .BR CLONE_INTO_CGROUP " (since Linux 5.7)"
 .\" commit ef2c41cf38a7559bbf91af42d5b6a4429db8fc68
