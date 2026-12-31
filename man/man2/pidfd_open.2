@@ -585,6 +585,14 @@ Alias for
 This is the user-space constant
 for referring to the calling process (thread-group leader).
 .P
+In Linux 6.17,
+.\" commit 67fcec2919e4
+the underlying sentinel value of
+.B PIDFD_SELF_THREAD_GROUP
+was redefined from \-20000 to \-10001;
+user space should always use the symbolic constants
+rather than hardcoding numeric values.
+.P
 These sentinel values are supported by
 .MR pidfd_send_signal 2 ,
 .MR process_madvise 2 ,
@@ -620,6 +628,13 @@ or
 .B PIDFD_SIGNAL_PROCESS_GROUP
 in
 .IR flags .
+With
+.BR PIDFD_SIGNAL_PROCESS_GROUP ,
+the signal targets the process group identified by the resolved PID,
+failing with
+.B ESRCH
+if no tasks belong to that process group
+(for example, when the calling process is not a process group leader).
 Specifying unknown flags,
 more than one scope flag,
 or a non-NULL

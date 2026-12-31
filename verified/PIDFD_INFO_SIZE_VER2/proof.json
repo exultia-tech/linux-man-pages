@@ -88,6 +88,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": null,
     "test_c_sha256": "6c4c5e8cf7e1f329eae85385ec2f81bda28c9772ba0bdce00900197b0fd1eff9",
-    "man_sha256": "757eacc6bfde6f8dffcffeef1e024fdb28c0c7ead92e1411ed29f27c34726d79"
+    "man_sha256": "c83692a73d94bec2cb6e240f59f74454c34883fc9923a1d57cd6db7205f5ecab"
   }
 }

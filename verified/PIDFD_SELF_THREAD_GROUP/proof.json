@@ -1,0 +1,101 @@
+{
+  "item_id": 48,
+  "symbol": "PIDFD_SELF_THREAD_GROUP",
+  "source": "linux_uapi",
+  "category": "pidfd",
+  "priority": "P1",
+  "target_path": "man/man2/pidfd_open.2",
+  "is_new_page": false,
+  "introduced_commit": "f08d0c3a71114bb36d1722506d926bd497182781",
+  "introduced_version": "Linux 6.15",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented PIDFD_SELF_THREAD_GROUP (including its Linux 6.17 sentinel redefinition and PIDFD_SIGNAL_PROCESS_GROUP ESRCH behavior) in pidfd_open.2 and added a full runtime C test verifying pidfd_send_signal, process_madvise, scope overrides on a process group leader, worker-thread EPERM, and all provable errno cases.",
+  "claims": {
+    "symbols": [
+      "PIDFD_SELF_THREAD_GROUP",
+      "PIDFD_SELF_PROCESS",
+      "PIDFD_SELF_THREAD",
+      "PIDFD_SELF"
+    ],
+    "headers": [
+      "linux/pidfd.h"
+    ],
+    "introduced_commit": "f08d0c3a71114bb36d1722506d926bd497182781",
+    "introduced_version": "Linux 6.15",
+    "errno_cases": [
+      "EINVAL",
+      "EFAULT",
+      "EPERM",
+      "EBADF",
+      "ESRCH"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 107,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 59,
+      "summary": "Verified 4 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2592,
+      "summary": "Verified f08d0c3a7111 -> Linux 6.15"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 439,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3617,
+      "summary": "PASS in 7.4.0 (3617 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 99,
+      "summary": "Checked 2 constant(s), 1 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 18469,
+      "summary": "Tier 1 + Tier 2 PASS (6 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: PIDFD_SELF_THREAD_GROUP (-10001) matches PIDFD_SELF_PROCESS (-10001)\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, 0) succeeded\nPASS: pidfd_send_signal(PIDFD_SELF_PROCESS, 0) succeeded\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, SIGUSR1) delivered signal\nPASS: pidfd_send_signal(PIDFD_SELF_PROCESS, SI_QUEUE) delivered payload\nPASS: leader pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, SI_TKILL) succeeded\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP) thread and thread-group scope overrides succeeded\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, PIDFD_SIGNAL_PROCESS_GROUP) on non-leader failed with ESRCH\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, PIDFD_SIGNAL_PROCESS_GROUP) on PGID leader succeeded\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, SI_TKILL, PIDFD_SIGNAL_PROCESS_GROUP) failed with EPERM\nPASS: pidfd_open(reaped_pid, 0) failed with ESRCH\nPASS: worker thread pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, SI_TKILL) failed with EPERM\nPASS: process_madvise(PIDFD_SELF_THREAD_GROUP, MADV_WILLNEED) succeeded\nPASS: process_madvise(PIDFD_SELF_PROCESS, MADV_WILLNEED) succeeded\nPASS: process_madvise(-20000) failed with EBADF\nPASS: pidfd_open(PIDFD_SELF_THREAD_GROUP, 0) failed with EINVAL\nPASS: pidfd_open(getpid(), ~0U) failed with EINVAL\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, unknown flags) failed with EINVAL\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, multiple scope flags) failed with EINVAL\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, mismatched si_signo) failed with EINVAL\nPASS: pidfd_send_signal(PIDFD_SELF_THREAD_GROUP, invalid info) failed with EFAULT\nPASS: pidfd_send_signal(-20000, 0) failed with EBADF\nPASS: pidfd_send_signal(-10099, 0) failed with EBADF\nPASS: pidfd_open(getpid(), 0) at RLIMIT_NOFILE failed with EMFILE",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "ff5d6c2bac83014f6becf1618df7a398f1734419453dbb054a01fb82bf7024a1",
+    "man_sha256": "c83692a73d94bec2cb6e240f59f74454c34883fc9923a1d57cd6db7205f5ecab"
+  }
+}
