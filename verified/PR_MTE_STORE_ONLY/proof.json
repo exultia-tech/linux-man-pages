@@ -1,0 +1,75 @@
+{
+  "item_id": 112,
+  "symbol": "PR_MTE_STORE_ONLY",
+  "source": "linux_uapi",
+  "category": "prctl",
+  "priority": "P1",
+  "target_path": "man/man2const/PR_MTE_STORE_ONLY.2const",
+  "is_new_page": true,
+  "introduced_commit": "b1fabef37bd504f378a203fd8b9227b8fa65b193",
+  "introduced_version": "Linux 6.17",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented PR_MTE_STORE_ONLY (introduced in Linux 6.17) for PR_SET_TAGGED_ADDR_CTRL/PR_GET_TAGGED_ADDR_CTRL without architecture-specific unverified constants and added a portable C verification test exercising UAPI bitmask invariants, EINVAL validation paths, and tagged address control state queries.",
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 44,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 11,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2266,
+      "summary": "Verified b1fabef37bd5 -> Linux 6.17"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 234,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3530,
+      "summary": "PASS in 7.4.0 (3530 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 95,
+      "summary": "Checked 11 constant(s), 1 errno ref(s), 1 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: PR_MTE_STORE_ONLY UAPI value verified as 0x80000\nPASS: prctl(PR_GET_DUMPABLE) succeeded (1)\nPASS: PR_SET_TAGGED_ADDR_CTRL with nonzero arg3 returned -1 with EINVAL\nPASS: PR_SET_TAGGED_ADDR_CTRL with nonzero arg4 returned -1 with EINVAL\nPASS: PR_SET_TAGGED_ADDR_CTRL with nonzero arg5 returned -1 with EINVAL\nPASS: PR_SET_TAGGED_ADDR_CTRL with invalid high bit returned -1 with EINVAL\nPASS: PR_GET_TAGGED_ADDR_CTRL with nonzero arg2 returned -1 with EINVAL\nPASS: PR_GET_TAGGED_ADDR_CTRL returned EINVAL on non-MTE platform\nPASS: SYNC|STORE_ONLY returned -1 with EINVAL\nPASS: ASYNC|STORE_ONLY returned -1 with EINVAL\nPASS: SYNC|ASYNC|STORE_ONLY returned -1 with EINVAL",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "ff843750cc4a3e3c099f4a33612b30dc21bff9f0327e3558dc13c5d0a708ea3b",
+    "man_sha256": "d4cea98178924d9ce419eced4dc140188b31e8c515cf16bfc47995dc8cba0f78"
+  }
+}

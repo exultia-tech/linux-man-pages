@@ -1,0 +1,120 @@
+.TH PR_MTE_STORE_ONLY 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_mte_store_only \- restrict arm64 MTE tag checks to store operations
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>
+#include <sys/prctl.h>
+.PP
+int prctl(PR_SET_TAGGED_ADDR_CTRL, unsigned long flags, 0L, 0L, 0L);
+int prctl(PR_GET_TAGGED_ADDR_CTRL, 0L, 0L, 0L, 0L);
+.EE
+.SH DESCRIPTION
+.B PR_MTE_STORE_ONLY
+is a bitmask flag (defined as
+.B (1UL << 19)
+in
+.IR <linux/prctl.h> )
+for use with
+.BR prctl (2)
+operations
+.B PR_SET_TAGGED_ADDR_CTRL
+and
+.BR PR_GET_TAGGED_ADDR_CTRL .
+.PP
+When passed in the
+.I flags
+argument of
+.B PR_SET_TAGGED_ADDR_CTRL
+on arm64 systems with Memory Tagging Extension (MTE) store only tag checking
+support,
+.B PR_MTE_STORE_ONLY
+restricts MTE tag checks to store operations only rather than checking both
+loads and stores.
+.PP
+.B PR_MTE_STORE_ONLY
+may be bitwise ORed with
+.B PR_TAGGED_ADDR_ENABLE
+and the MTE tag check fault mode flags
+.BR PR_MTE_TCF_SYNC ,
+.BR PR_MTE_TCF_ASYNC ,
+or both
+.B PR_MTE_TCF_SYNC
+and
+.B PR_MTE_TCF_ASYNC
+(see
+.BR PR_MTE_TCF_MASK ),
+as well as the MTE tag inclusion mask shifted by
+.B PR_MTE_TAG_SHIFT
+within
+.BR PR_MTE_TAG_MASK .
+Clearing the flag via
+.B PR_SET_TAGGED_ADDR_CTRL
+restores tag checking for both loads and stores under the configured MTE tag
+check fault mode.
+.PP
+Calling
+.B PR_GET_TAGGED_ADDR_CTRL
+returns the current tagged address control bitmask for the calling thread, with
+the
+.B PR_MTE_STORE_ONLY
+bit set if store only MTE tag checking is enabled.
+.SH RETURN VALUE
+On success,
+.B PR_SET_TAGGED_ADDR_CTRL
+returns 0, and
+.B PR_GET_TAGGED_ADDR_CTRL
+returns a nonnegative bitmask containing the current tagged address control
+flags (including
+.B PR_MTE_STORE_ONLY
+if enabled).
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EINVAL
+The architecture, kernel, or hardware does not support
+.B PR_MTE_STORE_ONLY
+or tagged address control;
+.I flags
+contains an invalid or unsupported combination of bits;
+or one of the trailing arguments to
+.BR prctl (2)
+is nonzero.
+.SH VERSIONS
+Added in Linux 6.17.
+.SH STANDARDS
+Linux.
+.SH EXAMPLES
+.EX
+#include <linux/prctl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/prctl.h>
+int
+main(void)
+{
+    unsigned long flags;
+    int ret;
+    flags = PR_TAGGED_ADDR_ENABLE | PR_MTE_TCF_SYNC | PR_MTE_STORE_ONLY;
+    if (prctl(PR_SET_TAGGED_ADDR_CTRL, flags, 0L, 0L, 0L) == \-1) {
+        perror("prctl(PR_SET_TAGGED_ADDR_CTRL)");
+        exit(EXIT_FAILURE);
+    }
+    ret = prctl(PR_GET_TAGGED_ADDR_CTRL, 0L, 0L, 0L, 0L);
+    if (ret == \-1) {
+        perror("prctl(PR_GET_TAGGED_ADDR_CTRL)");
+        exit(EXIT_FAILURE);
+    }
+    if (((unsigned long) ret & PR_MTE_STORE_ONLY) != 0)
+        printf("PR_MTE_STORE_ONLY is enabled\en");
+    exit(EXIT_SUCCESS);
+}
+.EE
+.SH SEE ALSO
+.BR prctl (2),
+.BR PR_GET_TAGGED_ADDR_CTRL (2const),
+.BR PR_SET_TAGGED_ADDR_CTRL (2const)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
