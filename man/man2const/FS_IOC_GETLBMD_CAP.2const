@@ -154,9 +154,6 @@ or an invalid argument was supplied.
 .B ENOTTY
 .I fd
 does not refer to a block device supporting this operation.
-.TP
-.B EOPNOTSUPP
-The kernel was built without block device integrity support.
 .SH VERSIONS
 Added in Linux 6.17.
 .SH STANDARDS
