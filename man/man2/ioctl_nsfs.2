@@ -9,9 +9,12 @@
 ioctl_nsfs
 \-
 ioctl() operations for Linux namespaces
+.SH LIBRARY
+Standard C library
+.RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
 .nf
-.BR "#include <linux/nsfs.h>" "  /* Definition of " NS_* " constants */"
+.BR "#include <linux/nsfs.h>" "  /* " NS_* ", " enum\~init_ns_ino " */"
 .B #include <sys/ioctl.h>
 .fi
 .P
@@ -23,18 +26,104 @@ ioctl() operations for Linux namespaces
 .SH DESCRIPTION
 .SS Discovering namespace relationships
 .TP
-.BR NS_GET_USERNS (2const)
-.TQ
-.BR NS_GET_PARENT (2const)
+.MR NS_GET_USERNS 2const
+Return a file descriptor referring to the owning user namespace
+of the namespace referred to by
+.IR fd .
+.TP
+.MR NS_GET_PARENT 2const
+Return a file descriptor referring to the parent namespace
+of the namespace referred to by
+.IR fd .
 .SS Discovering the namespace type
 .TP
-.BR NS_GET_NSTYPE (2const)
+.MR NS_GET_NSTYPE 2const
+Return the type of namespace
+.RB ( CLONE_NEW*
+value) referred to by
+.IR fd .
 .SS Discovering the owner of a user namespace
 .TP
-.BR NS_GET_OWNER_UID (2const)
-.SS Discovering namespace IDs
+.MR NS_GET_OWNER_UID 2const
+Retrieve the owner UID (in the caller's user namespace)
+for the user namespace referred to by
+.IR fd .
+.SS Initial namespace inode numbers
+The header
+.I <linux/nsfs.h>
+defines
+.I enum init_ns_ino
+containing the fixed root inode numbers used by
+.I nsfs
+to identify the initial namespaces:
+.P
+.in +4n
+.EX
+enum init_ns_ino {
+    IPC_NS_INIT_INO    = 0xEFFFFFFFU,
+    UTS_NS_INIT_INO    = 0xEFFFFFFEU,
+    USER_NS_INIT_INO   = 0xEFFFFFFDU,
+    PID_NS_INIT_INO    = 0xEFFFFFFCU,
+    CGROUP_NS_INIT_INO = 0xEFFFFFFBU,
+    TIME_NS_INIT_INO   = 0xEFFFFFFAU,
+    NET_NS_INIT_INO    = 0xEFFFFFF9U,
+    MNT_NS_INIT_INO    = 0xEFFFFFF8U,
+};
+.EE
+.in
+.P
+Userspace can inspect a namespace file such as
+.IR /proc/ pid /ns/ *
+with
+.MR stat 2
+or
+.MR fstat 2
+and compare the returned
+.I st_ino
+field against these constants to determine whether
+the file refers to the corresponding initial namespace:
 .TP
-.BR NS_GET_ID (2const)
+.B IPC_NS_INIT_INO
+Initial IPC namespace
+.RI ( /proc/ pid /ns/ipc ).
+.TP
+.B UTS_NS_INIT_INO
+Initial UTS namespace
+.RI ( /proc/ pid /ns/uts ).
+.TP
+.B USER_NS_INIT_INO
+Initial user namespace
+.RI ( /proc/ pid /ns/user ).
+.TP
+.B PID_NS_INIT_INO
+Initial PID namespace
+.RI ( /proc/ pid /ns/pid ).
+.TP
+.B CGROUP_NS_INIT_INO
+Initial cgroup namespace
+.RI ( /proc/ pid /ns/cgroup ).
+.TP
+.B TIME_NS_INIT_INO
+Initial time namespace
+.RI ( /proc/ pid /ns/time ).
+.TP
+.B NET_NS_INIT_INO
+Initial network namespace
+.RI ( /proc/ pid /ns/net ).
+.TP
+.B MNT_NS_INIT_INO
+Initial mount namespace
+.RI ( /proc/ pid /ns/mnt ).
+.SH RETURN VALUE
+On error,
+\-1 is returned,
+and
+.I errno
+is set to indicate the error.
+On success,
+the return value depends on
+.IR op ;
+see the individual operation pages.
 .SH ERRORS
 .TP
 .B ENOTTY
@@ -44,8 +133,21 @@ does not refer to a
 file.
 .SH STANDARDS
 Linux.
+.SH HISTORY
+The initial namespace inode number constants
+.BR IPC_NS_INIT_INO ,
+.BR UTS_NS_INIT_INO ,
+.BR USER_NS_INIT_INO ,
+.BR PID_NS_INIT_INO ,
+.BR CGROUP_NS_INIT_INO ,
+and
+.B TIME_NS_INIT_INO
+were exposed in
+.I <linux/nsfs.h>
+in Linux 6.17.
 .SH SEE ALSO
-.BR ioctl (2),
-.BR fstat (2),
-.BR proc (5),
-.BR namespaces (7)
+.MR fstat 2 ,
+.MR ioctl 2 ,
+.MR stat 2 ,
+.MR proc 5 ,
+.MR namespaces 7
