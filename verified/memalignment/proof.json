@@ -8,23 +8,34 @@
   "is_new_page": true,
   "introduced_commit": null,
   "introduced_version": "glibc 2.43",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Added man/man3/memalignment.3 documenting the C23 memalignment(3) function introduced in glibc 2.43 and a runtime test verifying NULL handling, power-of-two offset alignments, array alignments, page-aligned heap pointers, and errno preservation via dynamic lookup in glibc.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "memalignment"
+    ],
+    "headers": [
+      "stdlib.h"
+    ],
+    "introduced_commit": "",
+    "introduced_version": "glibc 2.43",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 19,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 39,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 21,
-      "summary": "Verified 1 symbol(s) against 1 header(s)"
+      "duration_ms": 36,
+      "summary": "Verified 1 symbol(s) against 1 header(s), synopsis prototype/FTM verified (['_ISOC23_SOURCE'])"
     },
     {
       "gate_name": "git_provenance",
@@ -35,20 +46,26 @@
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 108,
-      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror)"
+      "duration_ms": 117,
+      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 2226,
-      "summary": "PASS in 7.4.0 (2226 ms, rc=0)"
+      "duration_ms": 2405,
+      "summary": "PASS in 7.4.0 (2405 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 6,
-      "summary": "Checked 0 constant(s), 0 errno ref(s), 0 embedded example(s)"
+      "duration_ms": 18,
+      "summary": "Checked 0 constant(s), 0 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 17851,
+      "summary": "Tier 1 + Tier 2 PASS (10 claims checked)"
     }
   ],
   "qemu_output": "PASS: running with glibc 2.44\nPASS: memalignment(NULL) == 0\nPASS: exact offset alignments from 64-byte aligned buffer verified\nPASS: char array alignment properties verified\nPASS: long long array alignment properties verified\nPASS: 4096-byte aligned heap buffer verified\nPASS: memalignment preserves errno",
@@ -74,6 +91,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": "glibc-2.44",
     "test_c_sha256": "36ecac208e1085bf81a132e14650e3b3590a0f28011c238ff6fe49127ab2e5ba",
-    "man_sha256": "d5d273844e4d076748e8a63828f31f0a62d464fc66204fc165f9b3c35e05a3bf"
+    "man_sha256": "a12134023c7a49015fdf32cf3194dce401ee227b0123faa5d31ba1ab12e093de"
   }
 }
