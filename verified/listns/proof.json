@@ -8,50 +8,78 @@
   "is_new_page": true,
   "introduced_commit": "b36d4b6aa88ef039647228b98c59a875e92f8c8e",
   "introduced_version": "Linux 6.19",
-  "attempt": 3,
+  "attempt": 4,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Add man/man2/listns.2 documenting the Linux 6.19 listns() system call (avoiding unverified syscall number macro names in the man page) and verify global listing, CLONE_NEWNET filtering, pagination, EINVAL, and EFAULT in C.",
-  "verified_uname": "Linux 7.4.0 #1 SMP PREEMPT_DYNAMIC Tue Dec 29 11:11:27 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "listns"
+    ],
+    "headers": [
+      "linux/nsfs.h",
+      "stddef.h",
+      "stdint.h",
+      "sys/syscall.h",
+      "unistd.h"
+    ],
+    "introduced_commit": "b36d4b6aa88ef039647228b98c59a875e92f8c8e",
+    "introduced_version": "Linux 6.19",
+    "errno_cases": [
+      "E2BIG",
+      "EFAULT",
+      "EINVAL",
+      "ENOENT",
+      "EOPNOTSUPP",
+      "EOVERFLOW"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 20,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 42,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 18,
+      "duration_ms": 20,
       "summary": "Verified 1 symbol(s) against 5 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1564,
+      "duration_ms": 1655,
       "summary": "Verified b36d4b6aa88e -> Linux 6.19"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 147,
-      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+      "duration_ms": 184,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1334,
-      "summary": "PASS in 7.4.0 (1334 ms, rc=0)"
+      "duration_ms": 1364,
+      "summary": "PASS in 7.4.0 (1364 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 6,
-      "summary": "Checked 2 constant(s), 2 errno ref(s), 0 embedded example(s)"
+      "duration_ms": 2389,
+      "summary": "Checked 4 constant(s), 5 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 45242,
+      "summary": "Tier 1 + Tier 2 PASS (21 claims checked)"
     }
   ],
-  "qemu_output": "PASS: global listns() returned 9 nonzero namespace IDs\nPASS: CLONE_NEWNET listns() returned 1 network namespace IDs (first=7)\nPASS: pagination returned distinct IDs (1 -> 2)\nPASS: invalid flags rejected with EINVAL\nPASS: zero req.size rejected with EINVAL\nPASS: inaccessible ns_ids buffer rejected with EFAULT",
+  "qemu_output": "PASS: global listns() returned 9 nonzero namespace IDs\nPASS: CLONE_NEWNET listns() returned 1 network namespace IDs (first=7)\nPASS: pagination returned distinct IDs (1 -> 2)\nPASS: invalid flags rejected with EINVAL\nPASS: zero req.size rejected with EINVAL\nPASS: inaccessible ns_ids buffer rejected with EFAULT\nPASS: oversized req.size rejected with E2BIG\nPASS: unreachable req.ns_id rejected with ENOENT\nPASS: unknown req.ns_type bit rejected with EOPNOTSUPP\nPASS: nr_ns_ids > 1000000 rejected with EOVERFLOW\nPASS: nonzero req.spare rejected with EINVAL\nPASS: nonexistent req.user_ns_id rejected with EINVAL",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -69,7 +97,7 @@
     ],
     "uapi_ref": "v7.4",
     "glibc_ref": null,
-    "test_c_sha256": "536fbbb90115896addd1147a4e1d4e962fd2817cee2951d0e4f598dca775f29f",
-    "man_sha256": "e0b51a80a9d508a1ebb02f75579f9e325f7980ff6bbd62fa6ccd9bbbb0cd1096"
+    "test_c_sha256": "8dfff5f17ceff5f40b96d66ae994ccbfadae292756618482381a4916ba70b511",
+    "man_sha256": "c418596ce66c7a4d36c14c6cbdf90c2d331f9f8bcb79d0645ba2023ccc9a2791"
   }
 }

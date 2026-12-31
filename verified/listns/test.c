@@ -150,5 +150,81 @@ int main(void)
 	munmap(map, (size_t)page_size);
 	printf("PASS: inaccessible ns_ids buffer rejected with EFAULT\n");
 
+	/* 7. Negative test: req.size > PAGE_SIZE -> E2BIG */
+	memset(&req, 0, sizeof(req));
+	req.size = (uint32_t)page_size + 8U;
+	errno = 0;
+	ret = sys_listns(&req, ns_ids, 1, 0);
+	if (ret != -1 || errno != E2BIG) {
+		fprintf(stderr, "FAIL: oversized req.size returned %zd (errno=%d, expected E2BIG)\n",
+			ret, errno);
+		return 1;
+	}
+	printf("PASS: oversized req.size rejected with E2BIG\n");
+
+	/* 8. Negative test: req.ns_id past all active IDs -> ENOENT */
+	memset(&req, 0, sizeof(req));
+	req.size = sizeof(req);
+	req.ns_id = UINT64_MAX;
+	errno = 0;
+	ret = sys_listns(&req, ns_ids, 1, 0);
+	if (ret != -1 || errno != ENOENT) {
+		fprintf(stderr, "FAIL: unreachable req.ns_id returned %zd (errno=%d, expected ENOENT)\n",
+			ret, errno);
+		return 1;
+	}
+	printf("PASS: unreachable req.ns_id rejected with ENOENT\n");
+
+	/* 9. Negative test: unknown req.ns_type bit -> EOPNOTSUPP */
+	memset(&req, 0, sizeof(req));
+	req.size = sizeof(req);
+	req.ns_type = 0x1U;
+	errno = 0;
+	ret = sys_listns(&req, ns_ids, 1, 0);
+	if (ret != -1 || errno != EOPNOTSUPP) {
+		fprintf(stderr, "FAIL: unknown ns_type bit returned %zd (errno=%d, expected EOPNOTSUPP)\n",
+			ret, errno);
+		return 1;
+	}
+	printf("PASS: unknown req.ns_type bit rejected with EOPNOTSUPP\n");
+
+	/* 10. Negative test: nr_ns_ids > 1000000 -> EOVERFLOW */
+	memset(&req, 0, sizeof(req));
+	req.size = sizeof(req);
+	errno = 0;
+	ret = sys_listns(&req, ns_ids, 1000001UL, 0);
+	if (ret != -1 || errno != EOVERFLOW) {
+		fprintf(stderr, "FAIL: huge nr_ns_ids returned %zd (errno=%d, expected EOVERFLOW)\n",
+			ret, errno);
+		return 1;
+	}
+	printf("PASS: nr_ns_ids > 1000000 rejected with EOVERFLOW\n");
+
+	/* 11. Negative test: nonzero req.spare -> EINVAL */
+	memset(&req, 0, sizeof(req));
+	req.size = sizeof(req);
+	req.spare = 1U;
+	errno = 0;
+	ret = sys_listns(&req, ns_ids, 1, 0);
+	if (ret != -1 || errno != EINVAL) {
+		fprintf(stderr, "FAIL: nonzero req.spare returned %zd (errno=%d, expected EINVAL)\n",
+			ret, errno);
+		return 1;
+	}
+	printf("PASS: nonzero req.spare rejected with EINVAL\n");
+
+	/* 12. Negative test: nonexistent req.user_ns_id -> EINVAL */
+	memset(&req, 0, sizeof(req));
+	req.size = sizeof(req);
+	req.user_ns_id = UINT64_MAX - 1ULL;
+	errno = 0;
+	ret = sys_listns(&req, ns_ids, 1, 0);
+	if (ret != -1 || errno != EINVAL) {
+		fprintf(stderr, "FAIL: nonexistent req.user_ns_id returned %zd (errno=%d, expected EINVAL)\n",
+			ret, errno);
+		return 1;
+	}
+	printf("PASS: nonexistent req.user_ns_id rejected with EINVAL\n");
+
 	return 0;
 }

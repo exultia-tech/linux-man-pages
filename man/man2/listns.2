@@ -1,4 +1,4 @@
-.TH LISTNS 2 "2026-12-29" "Linux 6.19" "Linux System Calls Manual"
+.TH LISTNS 2 "2026-12-31" "Linux 6.19" "Linux System Calls Manual"
 .SH NAME
 listns \- list active namespaces
 .SH SYNOPSIS
@@ -59,10 +59,15 @@ to list only active network namespaces,
 or 0 to list active namespaces of all types.
 .TP
 .I spare2
-Reserved; must be set to 0.
+Reserved for future use; callers should zero\-initialize
+.IR "struct ns_id_req" .
 .TP
 .I user_ns_id
 A user namespace ID used to scope the listing,
+.B LISTNS_CURRENT_USER
+(defined in
+.IR <linux/nsfs.h> )
+to scope to the calling process's user namespace,
 or 0 for a global listing.
 .PP
 The
@@ -71,15 +76,7 @@ argument must currently be 0.
 .PP
 Namespace IDs returned by
 .BR listns ()
-are nonzero and can be used with
-.I struct nsfs_file_handle
-and
-.BR open_by_handle_at (2)
-to obtain a file descriptor referring to a namespace,
-which can then be inspected with
-.BR ioctl (2)
-operations such as
-.BR NS_GET_NSTYPE .
+are nonzero.
 .SH RETURN VALUE
 On success,
 .BR listns ()
@@ -91,22 +88,49 @@ On error, \-1 is returned, and
 is set to indicate the error.
 .SH ERRORS
 .TP
+.B E2BIG
+.I req\->size
+exceeds
+.BR PAGE_SIZE ,
+or exceeds
+.I sizeof(struct ns_id_req)
+and contains nonzero trailing bytes.
+.TP
 .B EFAULT
 .I req
 or
 .I ns_ids
-points outside the calling process's accessible address space
-(for example, when the buffer crosses into an unmapped page).
+points outside the calling process's accessible address space.
 .TP
 .B EINVAL
-An invalid argument was supplied in
-.I req
-(such as an invalid
-.I size
-or a nonzero reserved field),
-or
 .I flags
-is nonzero.
+is nonzero,
+.I req\->size
+is smaller than
+.BR NS_ID_REQ_SIZE_VER0 ,
+.I req\->spare
+is nonzero,
+or
+.I req\->user_ns_id
+does not identify an active user namespace.
+.TP
+.B ENOENT
+.I req\->ns_id
+is nonzero and no namespace exists in the searched namespace tree
+with an ID greater than
+.IR req\->ns_id .
+(If only inactive or unpermitted namespaces remain,
+.BR listns ()
+returns 0 rather than failing with
+.BR ENOENT .)
+.TP
+.B EOPNOTSUPP
+.I req\->ns_type
+specifies an unrecognized namespace type bit.
+.TP
+.B EOVERFLOW
+.I nr_ns_ids
+exceeds the kernel maximum of 1000000.
 .SH VERSIONS
 Added in Linux 6.19.
 .SH STANDARDS
