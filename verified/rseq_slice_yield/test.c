@@ -41,10 +41,6 @@ int main(void)
 	errno = EAGAIN;
 	ret = do_rseq_slice_yield();
 	if (ret == -1) {
-		if (errno == ENOSYS) {
-			printf("PASS: rseq_slice_yield returned -1 with ENOSYS (not configured in kernel)\n");
-			return EXIT_SUCCESS;
-		}
 		fprintf(stderr,
 			"FAIL: rseq_slice_yield returned -1 with unexpected errno=%d (%s)\n",
 			errno, strerror(errno));

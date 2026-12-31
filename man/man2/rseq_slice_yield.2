@@ -1,4 +1,4 @@
-.TH RSEQ_SLICE_YIELD 2 "2026-12-29" "Linux 7.0" "Linux System Calls Manual"
+.TH RSEQ_SLICE_YIELD 2 "2026-12-31" "Linux 7.0" "Linux System Calls Manual"
 .SH NAME
 rseq_slice_yield \- yield the CPU at the end of an rseq time slice extension
 .SH SYNOPSIS
@@ -17,7 +17,7 @@ necessitating the use of
 .SH DESCRIPTION
 The
 .BR rseq_slice_yield ()
-system call yields the current processor without side effects
+system call yields the current processor
 when a thread that was granted an rseq time slice extension
 has finished its critical work before being forced out.
 .PP
@@ -64,9 +64,9 @@ is set to indicate the error.
 .SH ERRORS
 .TP
 .B ENOSYS
-This system call is not implemented by the running kernel
-(for example, the kernel was built without support for
-.BR rseq_slice_yield ()).
+The kernel was built without
+.B CONFIG_RSEQ_SLICE_EXTENSION
+support.
 .SH VERSIONS
 Added in Linux 7.0.
 .SH STANDARDS
