@@ -1,4 +1,4 @@
-.TH PR_CFI_ENABLE 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.TH PR_CFI_ENABLE 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
 .SH NAME
 pr_cfi_enable \- enable branch landing pads for the calling thread
 .SH SYNOPSIS
@@ -62,10 +62,14 @@ This flag is mutually exclusive with
 .B PR_CFI_LOCK
 Lock the indirect branch tracking state once enabled so that the thread
 cannot subsequently disable it.
-To enable and lock indirect branch tracking in a single call, specify
-.B PR_CFI_ENABLE | PR_CFI_LOCK
-in
-.IR flags .
+.B PR_CFI_ENABLE
+must also be specified alongside
+.B PR_CFI_LOCK
+(passing
+.B PR_CFI_LOCK
+alone fails with
+.BR EINVAL ,
+even if indirect branch tracking is already enabled).
 .PP
 The fourth and fifth arguments must be zero.
 .SS Querying branch landing pad state
@@ -122,12 +126,15 @@ neither
 .B PR_CFI_ENABLE
 nor
 .B PR_CFI_DISABLE
-was specified, both
+was specified
+(including passing
+.B PR_CFI_LOCK
+alone, even if indirect branch tracking is already enabled),
+both
 .B PR_CFI_ENABLE
 and
 .B PR_CFI_DISABLE
-were specified, unknown flag bits were set in
-.IR flags ,
+were specified,
 or the indirect branch tracking state is already locked.
 .SH VERSIONS
 Added in Linux 7.0.
