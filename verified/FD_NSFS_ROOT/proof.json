@@ -1,0 +1,75 @@
+{
+  "item_id": 129,
+  "symbol": "FD_NSFS_ROOT",
+  "source": "linux_uapi",
+  "category": "fcntl",
+  "priority": "P1",
+  "target_path": "man/man2/fcntl.2",
+  "is_new_page": false,
+  "introduced_commit": "e83f0b5d10dcf62833008327cb661c7d118bca85",
+  "introduced_version": "Linux 6.18",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented the FD_NSFS_ROOT (-10003) sentinel introduced in Linux 6.18 in man/man2/fcntl.2 and added a C test verifying exhaustive nsfs file handle reopening via open_by_handle_at(FD_NSFS_ROOT, ...) and EBADF when passing FD_NSFS_ROOT to fcntl().",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 91,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 14,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 1749,
+      "summary": "Verified e83f0b5d10dc -> Linux 6.18"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 219,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3402,
+      "summary": "PASS in 7.4.0 (3402 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 1354,
+      "summary": "Checked 1 constant(s), 1 errno ref(s), 0 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: open_by_handle_at(FD_NSFS_ROOT) reopened /proc/self/ns/uts (ino=4026531838)\nPASS: open_by_handle_at(FD_NSFS_ROOT) reopened /proc/self/ns/net (ino=4026531833)\nPASS: fcntl(FD_NSFS_ROOT, F_GETFD) failed with EBADF",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "605a9bc246b5f137d6bf1bb7402fdb361178a89dd638968d79e70cacd1767298",
+    "man_sha256": "fb99e202996c6da38a1eee0e9aace65ff799569e125aecaf235ef6c7f79fd193"
+  }
+}

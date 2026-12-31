@@ -189,6 +189,34 @@ including
 and
 .BR FD_FAILFS_ROOT .
 .TP
+.BR FD_NSFS_ROOT " (since Linux 6.18)"
+A file descriptor sentinel
+(\-10003)
+referring to the root of the
+.I nsfs
+filesystem.
+Namespace file handles obtained with
+.MR name_to_handle_at 2
+are exhaustive and can be decoded by passing
+.B FD_NSFS_ROOT
+as the
+.I mount_fd
+argument to
+.MR open_by_handle_at 2 ,
+deriving the filesystem anchor directly from the
+.I nsfs
+root without requiring another open
+.I nsfs
+file descriptor.
+.IP
+Because
+.B FD_NSFS_ROOT
+is a sentinel rather than an open file descriptor,
+passing it to
+.BR fcntl ()
+fails with
+.BR EBADF .
+.TP
 .BR FD_FAILFS_ROOT " (since Linux 7.3)"
 A file descriptor sentinel
 (\-10004)
@@ -261,6 +289,8 @@ another process.
 .I fd
 is not an open file descriptor
 (including special sentinel values such as
+.B FD_NSFS_ROOT
+and
 .B FD_FAILFS_ROOT
 passed to
 .BR fcntl ()).
@@ -305,6 +335,9 @@ POSIX.1-2024.
 .B O_EMPTYPATH
 Linux.
 .TP
+.B FD_NSFS_ROOT
+Linux.
+.TP
 .B FD_FAILFS_ROOT
 Linux.
 .\" .P
@@ -313,6 +346,9 @@ Linux.
 4.3BSD,
 SVr4,
 POSIX.1-1988.
+.TP
+.B FD_NSFS_ROOT
+Linux 6.18.
 .TP
 .B O_EMPTYPATH
 Linux 7.2.
@@ -324,6 +360,7 @@ Linux 7.3.
 .MR dup2 2 ,
 .MR flock 2 ,
 .MR open 2 ,
+.MR open_by_handle_at 2 ,
 .MR openat2 2 ,
 .MR socket 2 ,
 .MR getcwd 3 ,
@@ -331,4 +368,5 @@ Linux 7.3.
 .MR proc 5 ,
 .MR capabilities 7 ,
 .MR feature_test_macros 7 ,
+.MR namespaces 7 ,
 .MR lslocks 8
