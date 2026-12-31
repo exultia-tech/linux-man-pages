@@ -41,8 +41,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1487,
-      "summary": "PASS in 7.4.0 (1487 ms, rc=0)"
+      "duration_ms": 1444,
+      "summary": "PASS in 7.4.0 (1444 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -51,7 +51,7 @@
       "summary": "Checked 7 constant(s), 2 errno ref(s), 0 linked example(s)"
     }
   ],
-  "qemu_output": "PASS: EINVAL offset=1 len=0 -> -1 with errno=22 (Invalid argument)\nPASS: EINVAL offset=-1 len=0 -> -1 with errno=22 (Invalid argument)\nPASS: EINVAL offset+len overflow -> -1 with errno=22 (Invalid argument)\nPASS: EFAULT invalid selector -> -1 with errno=14 (Bad address)\nPASS: prctl(PR_SYS_DISPATCH_EXCLUSIVE_ON, 0, 0, &selector) succeeded\nPASS: ALLOW selector executes syscall directly (pid=69)\nPASS: BLOCK intercepted syscall outside range (pc=0x420859, nr=39)\nPASS: syscall inside [offset, offset+len) bypassed dispatch under BLOCK\nPASS: syscall outside [offset, offset+len) triggered SIGSYS under BLOCK\nPASS: PR_SYS_DISPATCH_OFF disabled dispatch cleanly",
+  "qemu_output": "PASS: EINVAL offset=1 len=0 -> -1 with errno=22 (Invalid argument)\nPASS: EINVAL offset=-1 len=0 -> -1 with errno=22 (Invalid argument)\nPASS: EINVAL offset+len overflow -> -1 with errno=22 (Invalid argument)\nPASS: EFAULT invalid selector -> -1 with errno=14 (Bad address)\nPASS: prctl(PR_SYS_DISPATCH_EXCLUSIVE_ON, 0, 0, &selector) succeeded\nPASS: ALLOW selector executes syscall directly (pid=72)\nPASS: BLOCK intercepted syscall outside range (pc=0x420859, nr=39)\nPASS: syscall inside [offset, offset+len) bypassed dispatch under BLOCK\nPASS: syscall outside [offset, offset+len) triggered SIGSYS under BLOCK\nPASS: PR_SYS_DISPATCH_OFF disabled dispatch cleanly",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
