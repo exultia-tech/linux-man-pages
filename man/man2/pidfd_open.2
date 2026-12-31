@@ -12,6 +12,7 @@ Standard C library
 .RI ( libc ,\~ \-lc )
 .SH SYNOPSIS
 .nf
+.BR "#include <linux/pidfd.h>" "      /* Definition of " PIDFD_* " constants */"
 .BR "#include <sys/syscall.h>" "      /* Definition of " SYS_* " constants */"
 .B #include <unistd.h>
 .fi
@@ -577,7 +578,9 @@ Refers to the calling process's thread-group leader.
 Alias for
 .BR PIDFD_SELF_THREAD .
 This is the recommended user-space constant
-for referring to the calling thread.
+for nearly all practical uses referring to the calling thread
+(for example, avoiding surprises if file descriptors were unshared with
+.MR unshare 2 ).
 .TP
 .B PIDFD_SELF_PROCESS
 Alias for
@@ -607,6 +610,24 @@ argument to
 .BR pidfd_open ()
 (which fails with
 .BR EINVAL ).
+.P
+When passed to
+.MR process_madvise 2 ,
+.B PIDFD_SELF
+(or
+.BR PIDFD_SELF_THREAD )
+and
+.B PIDFD_SELF_PROCESS
+(or
+.BR PIDFD_SELF_THREAD_GROUP )
+resolve directly to the calling thread or thread-group leader, respectively,
+allowing memory advice to be applied to the calling process's address space
+without first opening a PID file descriptor.
+Passing an unrecognized negative value fails with
+.BR EBADF ,
+and passing an invalid advice value fails with
+.B EINVAL
+(since Linux 7.2, even for zero-length vectors).
 .P
 When passed to
 .MR pidfd_send_signal 2 :
@@ -741,5 +762,6 @@ main(int argc, char *argv[])
 .MR process_madvise 2 ,
 .MR select 2 ,
 .MR setns 2 ,
+.MR unshare 2 ,
 .MR waitid 2 ,
 .MR epoll 7
