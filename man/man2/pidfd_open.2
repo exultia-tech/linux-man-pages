@@ -282,6 +282,8 @@ pointer fails with
 .BR EINVAL ;
 an invalid user pointer with a non-NULL address fails with
 .BR EFAULT ;
+querying a task outside the caller's PID namespace hierarchy fails with
+.BR EREMOTE ;
 and an ioctl command whose encoded structure size is smaller than
 .B PIDFD_INFO_SIZE_VER0
 (64 bytes, the size of the first published structure)
@@ -326,13 +328,25 @@ and does not require special privilege restrictions
 by a coredump server.
 .TP
 .B PIDFD_COREDUMP_ROOT
-The coredump was generated as root;
+The coredump was generated as root
+(corresponding to root-only dumpability);
 the generated coredump should be treated as sensitive
-and access should only be granted to sufficiently privileged users.
+and a coredump server should restrict access to it
+to sufficiently privileged users.
 .RE
 .IP
 When a task coredumps via a coredump socket or usermode helper,
-the kernel guarantees that all
+the kernel sets
+.B PIDFD_COREDUMPED
+in
+.I coredump_mask
+alongside either
+.B PIDFD_COREDUMP_USER
+or
+.B PIDFD_COREDUMP_ROOT
+(and not
+.BR PIDFD_COREDUMP_SKIP ),
+and guarantees that all
 .B PIDFD_INFO_COREDUMP
 information is available
 by the time the connection is made or the helper is invoked.
