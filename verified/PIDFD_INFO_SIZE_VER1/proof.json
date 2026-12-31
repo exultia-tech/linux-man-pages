@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "4061c43a99772c66c378cfacaa71550ab3b35909",
   "introduced_version": "Linux 6.19",
-  "attempt": 4,
+  "attempt": 5,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented PIDFD_INFO_SIZE_VER1 (72 bytes, Linux 6.19) in pidfd_open(2) and verified VER0 vs VER1 PIDFD_GET_INFO field truncation, sentinel preservation, coredump reporting before/after reap, and EINVAL/EFAULT/ENOTTY error handling.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "PIDFD_INFO_SIZE_VER1"
+    ],
+    "headers": [
+      "linux/pidfd.h"
+    ],
+    "introduced_commit": "4061c43a99772c66c378cfacaa71550ab3b35909",
+    "introduced_version": "Linux 6.19",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 77,
+      "duration_ms": 103,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 14,
+      "duration_ms": 15,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1682,
+      "duration_ms": 1660,
       "summary": "Verified 4061c43a9977 -> Linux 6.19"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 536,
+      "duration_ms": 459,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1425,
-      "summary": "PASS in 7.4.0 (1425 ms, rc=0)"
+      "duration_ms": 1578,
+      "summary": "PASS in 7.4.0 (1578 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 95,
-      "summary": "Checked 4 constant(s), 0 errno ref(s), 1 linked example(s)"
+      "duration_ms": 102,
+      "summary": "Checked 8 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 46076,
+      "summary": "Tier 1 + Tier 2 PASS (9 claims checked)"
     }
   ],
   "qemu_output": "PASS: PIDFD_GET_INFO with PIDFD_INFO_SIZE_VER1 (72 bytes) succeeded on self and preserved tail bytes\nPASS: PIDFD_GET_INFO with PIDFD_INFO_SIZE_VER1 and NULL arg failed with EINVAL\nPASS: PIDFD_GET_INFO with PIDFD_INFO_SIZE_VER1 and inaccessible arg failed with EFAULT\nPASS: PIDFD_GET_INFO with encoded size < PIDFD_INFO_SIZE_VER0 failed with ENOTTY\nPASS: PIDFD_GET_INFO with PIDFD_INFO_SIZE_VER0 (64 bytes) excluded coredump fields before reap\nPASS: PIDFD_GET_INFO with PIDFD_INFO_SIZE_VER1 (72 bytes) returned coredump_mask and coredump_signal before reap\nPASS: PIDFD_GET_INFO with full struct returned coredump and supported_mask fields before reap\nPASS: PIDFD_GET_INFO with PIDFD_INFO_SIZE_VER0 (64 bytes) returned exit_code and excluded coredump fields after reap\nPASS: PIDFD_GET_INFO with PIDFD_INFO_SIZE_VER1 (72 bytes) returned exit_code, coredump_mask, and coredump_signal after reap",
