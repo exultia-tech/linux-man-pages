@@ -41,8 +41,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1643,
-      "summary": "PASS in 7.4.0 (1643 ms, rc=0)"
+      "duration_ms": 1401,
+      "summary": "PASS in 7.4.0 (1401 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -51,7 +51,7 @@
       "summary": "Checked 0 constant(s), 0 errno ref(s), 0 linked example(s)"
     }
   ],
-  "qemu_output": "PASS: stat(/proc/1/ns/uts) st_ino=0xeffffffe matches UTS_NS_INIT_INO\nPASS: fstat() matches UTS_NS_INIT_INO and NS_GET_NSTYPE == CLONE_NEWUTS\nPASS: unshare(CLONE_NEWUTS) produced distinct st_ino=0xf0000140 != UTS_NS_INIT_INO\nPASS: ioctl(/dev/null, NS_GET_NSTYPE) failed with ENOTTY as expected",
+  "qemu_output": "PASS: stat(/proc/1/ns/uts) st_ino=0xeffffffe matches UTS_NS_INIT_INO\nPASS: fstat() matches UTS_NS_INIT_INO and NS_GET_NSTYPE == CLONE_NEWUTS\nPASS: unshare(CLONE_NEWUTS) produced distinct st_ino=0xf0000142 != UTS_NS_INIT_INO\nPASS: ioctl(/dev/null, NS_GET_NSTYPE) failed with ENOTTY as expected",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",

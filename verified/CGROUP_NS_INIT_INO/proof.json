@@ -41,8 +41,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1407,
-      "summary": "PASS in 7.4.0 (1407 ms, rc=0)"
+      "duration_ms": 1729,
+      "summary": "PASS in 7.4.0 (1729 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -51,7 +51,7 @@
       "summary": "Checked 1 constant(s), 0 errno ref(s), 0 linked example(s)"
     }
   ],
-  "qemu_output": "PASS: CGROUP_NS_INIT_INO constant equals 0xeffffffb\nPASS: stat(/proc/1/ns/cgroup) st_ino matches CGROUP_NS_INIT_INO (0xeffffffb)\nPASS: stat(/proc/self/ns/cgroup) st_ino matches CGROUP_NS_INIT_INO (0xeffffffb)\nPASS: fstat() matches CGROUP_NS_INIT_INO and NS_GET_NSTYPE returns CLONE_NEWCGROUP\nPASS: unshare(CLONE_NEWCGROUP) yields non-initial st_ino=0xf0000140 != CGROUP_NS_INIT_INO\nPASS: ioctl(NS_GET_NSTYPE) on non-nsfs fd fails with ENOTTY",
+  "qemu_output": "PASS: CGROUP_NS_INIT_INO constant equals 0xeffffffb\nPASS: stat(/proc/1/ns/cgroup) st_ino matches CGROUP_NS_INIT_INO (0xeffffffb)\nPASS: stat(/proc/self/ns/cgroup) st_ino matches CGROUP_NS_INIT_INO (0xeffffffb)\nPASS: fstat() matches CGROUP_NS_INIT_INO and NS_GET_NSTYPE returns CLONE_NEWCGROUP\nPASS: unshare(CLONE_NEWCGROUP) yields non-initial st_ino=0xf0000142 != CGROUP_NS_INIT_INO\nPASS: ioctl(NS_GET_NSTYPE) on non-nsfs fd fails with ENOTTY",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",

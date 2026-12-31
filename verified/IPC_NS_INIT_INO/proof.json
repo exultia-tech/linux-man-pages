@@ -41,8 +41,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1474,
-      "summary": "PASS in 7.4.0 (1474 ms, rc=0)"
+      "duration_ms": 1367,
+      "summary": "PASS in 7.4.0 (1367 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -51,7 +51,7 @@
       "summary": "Checked 12 constant(s), 0 errno ref(s), 0 linked example(s)"
     }
   ],
-  "qemu_output": "PASS: /proc/1/ns/ipc inode matches IPC_NS_INIT_INO (0xefffffff) and NS_GET_NSTYPE == CLONE_NEWIPC\nPASS: unshare(CLONE_NEWIPC) produced non-initial inode 0xf0000140 != IPC_NS_INIT_INO\nPASS: ioctl(NS_GET_NSTYPE) on non-nsfs fd failed with ENOTTY\nPASS: all IPC_NS_INIT_INO and ioctl_nsfs checks succeeded",
+  "qemu_output": "PASS: /proc/1/ns/ipc inode matches IPC_NS_INIT_INO (0xefffffff) and NS_GET_NSTYPE == CLONE_NEWIPC\nPASS: unshare(CLONE_NEWIPC) produced non-initial inode 0xf0000142 != IPC_NS_INIT_INO\nPASS: ioctl(NS_GET_NSTYPE) on non-nsfs fd failed with ENOTTY\nPASS: all IPC_NS_INIT_INO and ioctl_nsfs checks succeeded",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",

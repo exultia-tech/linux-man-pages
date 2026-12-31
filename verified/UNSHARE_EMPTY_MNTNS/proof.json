@@ -41,8 +41,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1394,
-      "summary": "PASS in 7.4.0 (1394 ms, rc=0)"
+      "duration_ms": 1410,
+      "summary": "PASS in 7.4.0 (1410 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -51,7 +51,7 @@
       "summary": "Checked 6 constant(s), 1 errno ref(s), 1 linked example(s)"
     }
   ],
-  "qemu_output": "PASS: basic_empty_mntns: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532160])\nPASS: empty_mntns_with_clone_fs: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532160])\nPASS: empty_mntns_with_clone_newns: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532160])\nPASS: unprivileged_empty_mntns_userns: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532161])\nPASS: eperm: unprivileged unshare(UNSHARE_EMPTY_MNTNS) returned EPERM\nPASS: einval: unshare(UNSHARE_EMPTY_MNTNS | CLONE_DETACHED) returned EINVAL\nPASS: all UNSHARE_EMPTY_MNTNS tests passed",
+  "qemu_output": "PASS: basic_empty_mntns: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532162])\nPASS: empty_mntns_with_clone_fs: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532162])\nPASS: empty_mntns_with_clone_newns: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532162])\nPASS: unprivileged_empty_mntns_userns: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532163])\nPASS: eperm: unprivileged unshare(UNSHARE_EMPTY_MNTNS) returned EPERM\nPASS: einval: unshare(UNSHARE_EMPTY_MNTNS | CLONE_DETACHED) returned EINVAL\nPASS: all UNSHARE_EMPTY_MNTNS tests passed",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
