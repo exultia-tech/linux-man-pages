@@ -8,47 +8,67 @@
   "is_new_page": true,
   "introduced_commit": "08ee1559052be302f1d3752f48360b89517d9f8d",
   "introduced_version": "Linux 7.0",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented the PR_GET_CFI prctl(2) operation introduced in Linux 7.0 (including PR_CFI_BRANCH_LANDING_PADS and status flags, removing broken PR_SET_CFI(2) cross-reference and including <linux/const.h> for _BITUL in the example) and added a C test verifying UAPI constants, EINVAL argument validation, and runtime PR_GET_CFI query behavior.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "PR_GET_CFI"
+    ],
+    "headers": [
+      "linux/prctl.h"
+    ],
+    "introduced_commit": "08ee1559052be302f1d3752f48360b89517d9f8d",
+    "introduced_version": "Linux 7.0",
+    "errno_cases": [
+      "EFAULT",
+      "EINVAL"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 42,
+      "duration_ms": 43,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 13,
+      "duration_ms": 12,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1139,
+      "duration_ms": 1108,
       "summary": "Verified 08ee1559052b -> Linux 7.0"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 182,
+      "duration_ms": 140,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1370,
-      "summary": "PASS in 7.4.0 (1370 ms, rc=0)"
+      "duration_ms": 1519,
+      "summary": "PASS in 7.4.0 (1519 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 85,
+      "duration_ms": 93,
       "summary": "Checked 8 constant(s), 2 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 21120,
+      "summary": "Tier 1 + Tier 2 PASS (12 claims checked)"
     }
   ],
   "qemu_output": "PASS: PR_GET_CFI rejected invalid variant with EINVAL\nPASS: PR_GET_CFI rejected nonzero arg4 with EINVAL\nPASS: PR_GET_CFI rejected nonzero arg5 with EINVAL\nPASS: PR_GET_CFI(PR_CFI_BRANCH_LANDING_PADS) returned documented EINVAL when arch/CPU lacks branch landing pad support",
@@ -70,6 +90,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": null,
     "test_c_sha256": "561b561a97f1939a9d7eed9cf0676c4391a3cda0fe7820728a75aaca929e46ec",
-    "man_sha256": "74e2f29f208c29459c742347c791a558d7adf7611e492822e23a2112044d101c"
+    "man_sha256": "26381c3db471a2e8a54b2c02aa63d9c6f076c2c0f99c28f377b85707ccca1774"
   }
 }

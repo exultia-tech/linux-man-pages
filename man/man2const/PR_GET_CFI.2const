@@ -1,4 +1,4 @@
-.TH PR_GET_CFI 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.TH PR_GET_CFI 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
 .SH NAME
 pr_get_cfi \- get control flow integrity configuration for the calling thread
 .SH SYNOPSIS
