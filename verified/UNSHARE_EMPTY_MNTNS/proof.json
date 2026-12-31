@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "9d4e752a24f740b31ca827bfab07010e4e7f34b0",
   "introduced_version": "Linux 7.1",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Document UNSHARE_EMPTY_MNTNS semantics, bit-space aliasing with CLONE_PARENT_SETTID, and Linux 7.1 history in man/man2/clone.2, and verify empty mount namespace creation, root/cwd reset, userns combination, EPERM, and EINVAL behavior in C with leak-free descriptor handling.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "UNSHARE_EMPTY_MNTNS"
+    ],
+    "headers": [
+      "linux/sched.h"
+    ],
+    "introduced_commit": "9d4e752a24f740b31ca827bfab07010e4e7f34b0",
+    "introduced_version": "Linux 7.1",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 170,
+      "duration_ms": 152,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 14,
+      "duration_ms": 12,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1306,
+      "duration_ms": 1176,
       "summary": "Verified 9d4e752a24f7 -> Linux 7.1"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 668,
+      "duration_ms": 524,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1584,
-      "summary": "PASS in 7.4.0 (1584 ms, rc=0)"
+      "duration_ms": 1425,
+      "summary": "PASS in 7.4.0 (1425 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 107,
+      "duration_ms": 114,
       "summary": "Checked 6 constant(s), 1 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 30156,
+      "summary": "Tier 1 + Tier 2 PASS (12 claims checked)"
     }
   ],
   "qemu_output": "PASS: basic_empty_mntns: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532162])\nPASS: empty_mntns_with_clone_fs: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532162])\nPASS: empty_mntns_with_clone_newns: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532162])\nPASS: unprivileged_empty_mntns_userns: empty mntns created (parent_mounts=9, child_mounts=1, mntns=mnt:[4026532163])\nPASS: eperm: unprivileged unshare(UNSHARE_EMPTY_MNTNS) returned EPERM\nPASS: einval: unshare(UNSHARE_EMPTY_MNTNS | CLONE_DETACHED) returned EINVAL\nPASS: all UNSHARE_EMPTY_MNTNS tests passed",
