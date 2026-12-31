@@ -1,0 +1,171 @@
+.TH FS_IOC_GETLBMD_CAP 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+fs_ioc_getlbmd_cap \- query logical block metadata and protection info capabilities
+.SH SYNOPSIS
+.EX
+#include <linux/fs.h>
+#include <sys/ioctl.h>
+.EE
+.PP
+.EX
+int ioctl(int fd, FS_IOC_GETLBMD_CAP,
+          struct logical_block_metadata_cap *cap);
+.EE
+.SH DESCRIPTION
+The
+.B FS_IOC_GETLBMD_CAP
+.BR ioctl (2)
+operation queries the logical block metadata and protection information (PI)
+capabilities associated with the file descriptor
+.I fd
+and stores the result in the
+.I struct logical_block_metadata_cap
+structure pointed to by
+.IR cap .
+.PP
+Currently, this operation is supported only on block devices.
+It is placed in the generic filesystem ioctl space so that filesystems may
+extend it to regular files in the future.
+.PP
+If the device does not support logical block metadata, the call succeeds and
+all fields of
+.I *cap
+are zeroed (so
+.I lbmd_flags
+is 0 and
+.I lbmd_guard_tag_type
+is
+.BR LBMD_PI_CSUM_NONE ).
+Applications must check
+.I lbmd_flags
+to determine whether metadata is supported.
+.PP
+The structure size encoded in the ioctl command must be at least
+.B LBMD_SIZE_VER0
+(16 bytes).
+.PP
+The
+.I logical_block_metadata_cap
+structure is defined as follows:
+.PP
+.EX
+struct logical_block_metadata_cap {
+    __u32 lbmd_flags;
+    __u16 lbmd_interval;
+    __u8  lbmd_size;
+    __u8  lbmd_opaque_size;
+    __u8  lbmd_opaque_offset;
+    __u8  lbmd_pi_size;
+    __u8  lbmd_pi_offset;
+    __u8  lbmd_guard_tag_type;
+    __u8  lbmd_app_tag_size;
+    __u8  lbmd_ref_tag_size;
+    __u8  lbmd_storage_tag_size;
+    __u8  pad;
+};
+.EE
+.PP
+The fields are as follows:
+.TP
+.I lbmd_flags
+Bitmask of logical block metadata capability flags:
+.RS
+.TP
+.B LBMD_PI_CAP_INTEGRITY
+The device supports end\-to\-end data integrity (1 << 0).
+.TP
+.B LBMD_PI_CAP_REFTAG
+The device supports protection information reference tags (1 << 1).
+.RE
+.TP
+.I lbmd_interval
+The amount of data, in bytes, described by each unit of logical block metadata.
+.TP
+.I lbmd_size
+Size in bytes of the logical block metadata associated with each interval.
+.TP
+.I lbmd_opaque_size
+Size in bytes of the opaque block tag associated with each interval.
+.TP
+.I lbmd_opaque_offset
+Offset in bytes of the opaque block tag within the logical block metadata.
+.TP
+.I lbmd_pi_size
+Size in bytes of the T10 PI tuple associated with each interval.
+.TP
+.I lbmd_pi_offset
+Offset in bytes of the T10 PI tuple within the logical block metadata.
+.TP
+.I lbmd_guard_tag_type
+T10 PI guard tag checksum type.
+This field is set to one of the following values:
+.RS
+.TP
+.B LBMD_PI_CSUM_NONE
+No checksum / protection information guard tag (0).
+.TP
+.B LBMD_PI_CSUM_IP
+IP checksum (1).
+.TP
+.B LBMD_PI_CSUM_CRC16_T10DIF
+16\-bit CRC T10 DIF checksum (2).
+.TP
+.B LBMD_PI_CSUM_CRC64_NVME
+64\-bit CRC NVMe checksum (4).
+.RE
+.TP
+.I lbmd_app_tag_size
+Size in bytes of the T10 PI application tag.
+When
+.I lbmd_guard_tag_type
+is not
+.BR LBMD_PI_CSUM_NONE ,
+this is 2; otherwise it is 0.
+.TP
+.I lbmd_ref_tag_size
+Size in bytes of the T10 PI reference tag.
+Populated when
+.B LBMD_PI_CAP_REFTAG
+is set in
+.IR lbmd_flags ,
+according to
+.IR lbmd_guard_tag_type .
+.TP
+.I lbmd_storage_tag_size
+Size in bytes of the T10 PI storage tag.
+.TP
+.I pad
+Reserved padding byte; set to 0.
+.SH RETURN VALUE
+On success, 0 is returned.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+.I cap
+points outside the caller's accessible address space.
+.TP
+.B EINVAL
+The structure size encoded in the ioctl command is smaller than
+.BR LBMD_SIZE_VER0 ,
+or an invalid argument was supplied.
+.TP
+.B ENOTTY
+.I fd
+does not refer to a block device supporting this operation.
+.TP
+.B EOPNOTSUPP
+The kernel was not compiled with
+.B CONFIG_BLK_DEV_INTEGRITY
+enabled.
+.SH VERSIONS
+Added in Linux 6.17.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR ioctl (2),
+.BR open (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
