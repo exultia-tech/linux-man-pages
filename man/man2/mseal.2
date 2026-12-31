@@ -1,4 +1,4 @@
-.TH MSEAL 2 "2026-12-29" "Linux 6.10" "Linux System Calls Manual"
+.TH MSEAL 2 "2026-12-31" "Linux 6.10" "Linux System Calls Manual"
 .SH NAME
 mseal \- seal memory mappings
 .SH SYNOPSIS
@@ -62,10 +62,10 @@ is set to indicate the error.
 .TP
 .B EINVAL
 .I addr
-is not page-aligned,
+is not page\-aligned,
 .I flags
 is nonzero,
-or the specified address range is invalid.
+or the specified address range overflows or is invalid.
 .TP
 .B ENOMEM
 The address range
@@ -77,14 +77,6 @@ The address range
 .I len
 )
 contains unmapped memory.
-.TP
-.B ENOSYS
-The kernel does not support the
-.BR mseal ()
-system call.
-.TP
-.B EPERM
-The kernel does not permit memory sealing in this environment.
 .SH VERSIONS
 Linux 6.10, glibc 2.43.
 .SH STANDARDS

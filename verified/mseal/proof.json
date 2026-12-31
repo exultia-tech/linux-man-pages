@@ -8,23 +8,37 @@
   "is_new_page": true,
   "introduced_commit": null,
   "introduced_version": "glibc 2.43",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
-  "summary": "Add man/man2/mseal.2 (with man/man3/mseal.3 .so alias) documenting Linux 6.10 / glibc 2.43 mseal() and verify sealing, idempotency, EPERM, EINVAL, and ENOMEM.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "summary": "Add man/man3/mseal.3 documenting glibc 2.43's mseal() wrapper and verify its sealing, idempotency, EPERM enforcement, and EINVAL/ENOMEM error handling via runtime dlsym resolution against glibc 2.44.",
+  "claims": {
+    "symbols": [
+      "mseal"
+    ],
+    "headers": [
+      "sys/mman.h"
+    ],
+    "introduced_commit": "",
+    "introduced_version": "glibc 2.43",
+    "errno_cases": [
+      "EINVAL",
+      "ENOMEM"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 19,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 39,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 15,
-      "summary": "Verified 1 symbol(s) against 1 header(s)"
+      "duration_ms": 30,
+      "summary": "Verified 1 symbol(s) against 1 header(s), synopsis prototype/FTM verified (['_GNU_SOURCE'])"
     },
     {
       "gate_name": "git_provenance",
@@ -35,20 +49,26 @@
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 105,
-      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror)"
+      "duration_ms": 125,
+      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 2269,
-      "summary": "PASS in 7.4.0 (2269 ms, rc=0)"
+      "duration_ms": 2408,
+      "summary": "PASS in 7.4.0 (2408 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 7,
-      "summary": "Checked 0 constant(s), 4 errno ref(s), 0 embedded example(s)"
+      "duration_ms": 22,
+      "summary": "Checked 0 constant(s), 3 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 25101,
+      "summary": "Tier 1 + Tier 2 PASS (11 claims checked)"
     }
   ],
   "qemu_output": "INFO: glibc version: 2.44\nPASS: resolved glibc mseal() symbol via dlsym\nPASS: mseal(MAP_FAILED, 0, 0) failed with EINVAL\nPASS: mseal with unaligned address failed with EINVAL\nPASS: mseal with nonzero flags failed with EINVAL\nPASS: mseal across unmapped hole failed with ENOMEM\nPASS: mseal sealed page successfully\nPASS: mseal on already-sealed page is idempotent\nPASS: mprotect on sealed page failed with EPERM\nPASS: munmap on sealed page failed with EPERM\nPASS: adjacent unsealed page remains modifiable\nPASS: all mseal checks succeeded (pagesize=4096)",
@@ -74,6 +94,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": "glibc-2.44",
     "test_c_sha256": "18db3ebd69dea9dbd8fa0ee1be0dbb2a87f191901ddc286a63f85325ee98a2e9",
-    "man_sha256": "943945c36c3e740ad6810e8fddbea9d10fb303aa3713ebe262f70dfb0d7f0c5b"
+    "man_sha256": "3f1afbb2913a308e48a7063d140c69196cd59e21783cf37cb2d9ab66c825f4c9"
   }
 }
