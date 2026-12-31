@@ -156,6 +156,20 @@ receive dynamically allocated inode numbers distinct from
 .B MNT_NS_INIT_INO
 Initial mount namespace
 .RI ( /proc/ pid /ns/mnt ).
+Comparing the
+.I st_ino
+field of
+.I /proc/self/ns/mnt
+against
+.B MNT_NS_INIT_INO
+determines whether the calling process is in the initial mount namespace.
+Non-initial mount namespaces created with
+.MR clone 2
+or
+.MR unshare 2
+.RB ( CLONE_NEWNS )
+receive dynamically allocated inode numbers distinct from
+.BR MNT_NS_INIT_INO .
 .SH RETURN VALUE
 On error,
 \-1 is returned,
@@ -183,16 +197,21 @@ The initial namespace inode number constants
 .BR PID_NS_INIT_INO ,
 .BR CGROUP_NS_INIT_INO ,
 .BR TIME_NS_INIT_INO ,
+.BR NET_NS_INIT_INO ,
 and
-.B NET_NS_INIT_INO
+.B MNT_NS_INIT_INO
 were exposed in
 .I <linux/nsfs.h>
 in Linux 6.17.
 Starting with Linux 6.17,
-the initial network namespace is assigned the stable inode number
+the initial network namespace and initial mount namespace
+are assigned the stable inode numbers
 .B NET_NS_INIT_INO
+and
+.BR MNT_NS_INIT_INO ,
+respectively
 (previously,
-it received a dynamically allocated inode number).
+they received dynamically allocated inode numbers).
 .SH SEE ALSO
 .MR clone 2 ,
 .MR fstat 2 ,
