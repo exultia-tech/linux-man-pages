@@ -8,16 +8,29 @@
   "is_new_page": false,
   "introduced_commit": "cdf930a00949af72fbe9a22da2a8efa77981baa7",
   "introduced_version": "Linux 7.3",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented FD_FAILFS_ROOT (since Linux 7.3) in man/man2/fcntl.2 with clean .MR cross-references and added an executable C test verifying fchdir(FD_FAILFS_ROOT), unreachable getcwd(), EOPNOTSUPP on AT_FDCWD and /proc/self/cwd lookups, unaffected explicit dirfd lookups, unprivileged usage, and EBADF on fcntl().",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "FD_FAILFS_ROOT"
+    ],
+    "headers": [
+      "linux/fcntl.h"
+    ],
+    "introduced_commit": "cdf930a00949af72fbe9a22da2a8efa77981baa7",
+    "introduced_version": "Linux 7.3",
+    "errno_cases": [
+      "EOPNOTSUPP"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 82,
+      "duration_ms": 80,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
@@ -29,26 +42,32 @@
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 766,
+      "duration_ms": 715,
       "summary": "Verified cdf930a00949 -> Linux 7.3"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 261,
+      "duration_ms": 221,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1444,
-      "summary": "PASS in 7.4.0 (1444 ms, rc=0)"
+      "duration_ms": 1409,
+      "summary": "PASS in 7.4.0 (1409 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 16,
-      "summary": "Checked 37 constant(s), 2 errno ref(s), 0 linked example(s)"
+      "duration_ms": 23,
+      "summary": "Checked 5 constant(s), 4 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 32671,
+      "summary": "Tier 1 + Tier 2 PASS (13 claims checked)"
     }
   ],
   "qemu_output": "PASS: fcntl(FD_FAILFS_ROOT, F_GETFD) failed with EBADF\nPASS: fchdir(FD_FAILFS_ROOT) succeeded\nPASS: getcwd returned unreachable path: (unreachable)/\nPASS: AT_FDCWD-relative lookups (foo, ., .., O_CREAT) failed with EOPNOTSUPP\nPASS: opening /proc/self/cwd with O_PATH failed with EOPNOTSUPP\nPASS: lookup relative to explicit directory fd succeeded\nPASS: recovered working directory via fchdir(tmp_dirfd): /tmp\nPASS: unprivileged process entered failfs via fchdir(FD_FAILFS_ROOT)\nPASS: all FD_FAILFS_ROOT checks passed",
