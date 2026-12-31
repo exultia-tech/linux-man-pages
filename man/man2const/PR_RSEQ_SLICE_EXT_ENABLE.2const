@@ -1,4 +1,4 @@
-.TH PR_RSEQ_SLICE_EXT_ENABLE 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.TH PR_RSEQ_SLICE_EXT_ENABLE 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
 .SH NAME
 pr_rseq_slice_ext_enable \- enable restartable sequence time slice extensions
 .SH SYNOPSIS
@@ -106,19 +106,23 @@ and
 contains bits other than
 .BR PR_RSEQ_SLICE_EXT_ENABLE .
 .TP
+.B ENOTSUPP
+The kernel was built without
+.B CONFIG_RSEQ_SLICE_EXTENSION
+support; or
+.I op
+is
+.B PR_RSEQ_SLICE_EXTENSION_SET
+and time slice extensions are disabled at runtime or the registered rseq ABI is legacy v1
+(kernel error code 524, not defined in
+.IR <errno.h> ).
+.TP
 .B ENXIO
 .I op
 is
 .B PR_RSEQ_SLICE_EXTENSION_SET
 and the calling thread does not have a restartable sequence area
 registered.
-.TP
-.B EOPNOTSUPP
-.I op
-is
-.B PR_RSEQ_SLICE_EXTENSION_SET
-and time slice extensions are disabled at kernel build time or via the
-kernel command line.
 .SH VERSIONS
 Added in Linux 7.0.
 .SH STANDARDS

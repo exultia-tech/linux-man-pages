@@ -6,8 +6,15 @@
 
 #include <errno.h>
 #include <linux/prctl.h>
+#include <linux/rseq.h>
 #include <sched.h>
+#include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/syscall.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <sys/prctl.h>
 
@@ -19,6 +26,52 @@ static int child_set_on_rc;
 static int child_set_on_err;
 static int child_set_off_rc;
 static int child_set_off_err;
+
+static volatile sig_atomic_t ext_saw_segv;
+static int ext_v1_rc, ext_v1_err, ext_efault_rc, ext_efault_err;
+static void *ext_ro_area;
+static void ext_segv_handler(int sig) { (void)sig; ext_saw_segv = 1; }
+
+static int v1_rseq_thread(void *arg)
+{
+	(void)arg;
+	if (syscall(__NR_rseq, ext_ro_area, 32U, 0, 0x53053053U) != 0) {
+		ext_v1_rc = -99;
+		ext_v1_err = errno;
+		__atomic_store_n(&child_done, 1, __ATOMIC_RELEASE);
+		return 0;
+	}
+	errno = 0;
+	ext_v1_rc = prctl(PR_RSEQ_SLICE_EXTENSION, (unsigned long)PR_RSEQ_SLICE_EXTENSION_SET,
+			  (unsigned long)PR_RSEQ_SLICE_EXT_ENABLE, 0UL, 0UL);
+	ext_v1_err = errno;
+	__atomic_store_n(&child_done, 1, __ATOMIC_RELEASE);
+	return 0;
+}
+
+static int efault_rseq_thread(void *arg)
+{
+	struct sigaction sa;
+	(void)arg;
+	memset(&sa, 0, sizeof(sa));
+	sa.sa_handler = ext_segv_handler;
+	sigemptyset(&sa.sa_mask);
+	ext_saw_segv = 0;
+	if (sigaction(SIGSEGV, &sa, NULL) != 0 ||
+	    syscall(__NR_rseq, ext_ro_area, 64U, 0, 0x53053053U) != 0 ||
+	    mprotect(ext_ro_area, 4096, PROT_READ) != 0) {
+		ext_efault_rc = -99;
+		ext_efault_err = errno;
+		__atomic_store_n(&child_done, 1, __ATOMIC_RELEASE);
+		return 0;
+	}
+	errno = 0;
+	ext_efault_rc = prctl(PR_RSEQ_SLICE_EXTENSION, (unsigned long)PR_RSEQ_SLICE_EXTENSION_SET,
+			      (unsigned long)PR_RSEQ_SLICE_EXT_ENABLE, 0UL, 0UL);
+	ext_efault_err = errno;
+	__atomic_store_n(&child_done, 1, __ATOMIC_RELEASE);
+	return 0;
+}
 
 static int unregistered_rseq_thread(void *arg)
 {
@@ -213,6 +266,34 @@ int main(void)
 		return EXIT_FAILURE;
 	}
 	printf("PASS: unregistered rseq thread SET returned ENXIO\n");
+
+	ext_ro_area = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	if (ext_ro_area == MAP_FAILED) return EXIT_FAILURE;
+	child_done = 0;
+	tid = clone(v1_rseq_thread, child_stack + sizeof(child_stack),
+		    CLONE_VM | CLONE_FS | CLONE_FILES | CLONE_SIGHAND | CLONE_THREAD, NULL);
+	if (tid < 0) { munmap(ext_ro_area, 4096); return EXIT_FAILURE; }
+	while (!__atomic_load_n(&child_done, __ATOMIC_ACQUIRE)) sched_yield();
+	if (ext_v1_rc != -1 || ext_v1_err != 524) {
+		fprintf(stderr, "FAIL: v1 rseq expected -1/524 (ENOTSUPP), got rc=%d errno=%d\n", ext_v1_rc, ext_v1_err);
+		munmap(ext_ro_area, 4096); return EXIT_FAILURE;
+	}
+	printf("PASS: legacy v1 rseq SET returned ENOTSUPP (errno=524)\n");
+	munmap(ext_ro_area, 4096);
+
+	ext_ro_area = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	if (ext_ro_area == MAP_FAILED) return EXIT_FAILURE;
+	child_done = 0;
+	tid = clone(efault_rseq_thread, child_stack + sizeof(child_stack),
+		    CLONE_VM | CLONE_FS | CLONE_FILES | CLONE_SIGHAND | CLONE_THREAD, NULL);
+	if (tid < 0) { munmap(ext_ro_area, 4096); return EXIT_FAILURE; }
+	while (!__atomic_load_n(&child_done, __ATOMIC_ACQUIRE)) sched_yield();
+	if (ext_efault_rc != -1 || ext_efault_err != EFAULT || !ext_saw_segv) {
+		fprintf(stderr, "FAIL: ro rseq expected -1/EFAULT+SIGSEGV, got rc=%d errno=%d segv=%d\n", ext_efault_rc, ext_efault_err, (int)ext_saw_segv);
+		munmap(ext_ro_area, 4096); return EXIT_FAILURE;
+	}
+	printf("PASS: read-only rseq SET returned EFAULT and delivered SIGSEGV\n");
+	munmap(ext_ro_area, 4096);
 
 	return EXIT_SUCCESS;
 }
