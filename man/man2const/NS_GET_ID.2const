@@ -1,4 +1,4 @@
-.TH NS_GET_ID 2 "2026-12-29" "Linux 6.18" "Linux System Calls Manual"
+.TH NS_GET_ID 2 "2026-12-31" "Linux 6.18" "Linux System Calls Manual"
 .SH NAME
 ns_get_id \- retrieve the unique identifier of a namespace
 .SH SYNOPSIS
