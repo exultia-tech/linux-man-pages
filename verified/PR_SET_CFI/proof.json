@@ -8,47 +8,66 @@
   "is_new_page": true,
   "introduced_commit": "08ee1559052be302f1d3752f48360b89517d9f8d",
   "introduced_version": "Linux 7.0",
-  "attempt": 1,
+  "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented the PR_SET_CFI prctl(2) operation introduced in Linux 7.0 for configuring per-thread forward-edge branch landing pad CFI (PR_CFI_BRANCH_LANDING_PADS, PR_CFI_ENABLE, PR_CFI_DISABLE, PR_CFI_LOCK) and added a C test verifying UAPI constants, EINVAL validation, and runtime enable/disable/lock transitions.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "PR_SET_CFI"
+    ],
+    "headers": [
+      "linux/prctl.h"
+    ],
+    "introduced_commit": "08ee1559052be302f1d3752f48360b89517d9f8d",
+    "introduced_version": "Linux 7.0",
+    "errno_cases": [
+      "EINVAL"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 51,
+      "duration_ms": 47,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 14,
+      "duration_ms": 13,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1135,
+      "duration_ms": 1144,
       "summary": "Verified 08ee1559052b -> Linux 7.0"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 319,
+      "duration_ms": 227,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1385,
-      "summary": "PASS in 7.4.0 (1385 ms, rc=0)"
+      "duration_ms": 1391,
+      "summary": "PASS in 7.4.0 (1391 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 1329,
+      "duration_ms": 22,
       "summary": "Checked 9 constant(s), 1 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 32575,
+      "summary": "Tier 1 + Tier 2 PASS (17 claims checked)"
     }
   ],
   "qemu_output": "PASS: UAPI constants verified (PR_SET_CFI=81, PR_GET_CFI=80)\nPASS: PR_SET_CFI invalid variant (arg2=1) -> -1 (EINVAL)\nPASS: PR_SET_CFI invalid variant (arg2=999) -> -1 (EINVAL)\nPASS: PR_SET_CFI nonzero arg4 -> -1 (EINVAL)\nPASS: PR_SET_CFI nonzero arg5 -> -1 (EINVAL)\nPASS: PR_SET_CFI empty state (arg3=0) -> -1 (EINVAL)\nPASS: PR_SET_CFI conflicting PR_CFI_ENABLE | PR_CFI_DISABLE -> -1 (EINVAL)\nPASS: PR_SET_CFI unknown reserved bits in state -> -1 (EINVAL)\nPASS: PR_SET_CFI PR_CFI_ENABLE without hardware support -> -1 (EINVAL)\nPASS: PR_SET_CFI PR_CFI_DISABLE without hardware support -> -1 (EINVAL)\nPASS: PR_SET_CFI PR_CFI_ENABLE | PR_CFI_LOCK without hardware support -> -1 (EINVAL)\nPASS: PR_SET_CFI and PR_GET_CFI consistently return documented EINVAL on architecture without branch landing pad support",
@@ -70,6 +89,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": null,
     "test_c_sha256": "4cb0440b9a29cba47e09e6335ed4abdcf9c3676cb147684e6447d6bddee1095e",
-    "man_sha256": "d887846afd81017c5b42a162a1e6acc19d38b00da22aa3514b48a0f1e4e36400"
+    "man_sha256": "6177602cd0081d4acd5a4ad8b6d82ad89f0e3be6a19474ce0fe80d1ada89451b"
   }
 }
