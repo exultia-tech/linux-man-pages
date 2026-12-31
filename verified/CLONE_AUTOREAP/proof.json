@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "12ae2c81b21cfaa193db2faf035d495807edc3a7",
   "introduced_version": "Linux 7.1",
-  "attempt": 3,
+  "attempt": 4,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Document the CLONE_AUTOREAP clone3() flag introduced in Linux 7.1 in man/man2/clone.2 (also fixing .P lines inside the existing .EX/.EE example) and verify fire-and-forget auto-reaping, CLONE_PIDFD poll notification, non-inheritance, and EINVAL error paths in a C test.",
-  "verified_uname": "Linux 7.4.0 #1 SMP PREEMPT_DYNAMIC Tue Dec 29 11:11:27 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "CLONE_AUTOREAP"
+    ],
+    "headers": [
+      "linux/sched.h"
+    ],
+    "introduced_commit": "12ae2c81b21cfaa193db2faf035d495807edc3a7",
+    "introduced_version": "Linux 7.1",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 45,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 155,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 11,
+      "duration_ms": 13,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1211,
+      "duration_ms": 1251,
       "summary": "Verified 12ae2c81b21c -> Linux 7.1"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 189,
-      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+      "duration_ms": 294,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1523,
-      "summary": "PASS in 7.4.0 (1523 ms, rc=0)"
+      "duration_ms": 1957,
+      "summary": "PASS in 7.4.0 (1957 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 43,
-      "summary": "Checked 6 constant(s), 1 errno ref(s), 1 embedded example(s)"
+      "duration_ms": 119,
+      "summary": "Checked 7 constant(s), 1 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 25034,
+      "summary": "Tier 1 + Tier 2 PASS (12 claims checked)"
     }
   ],
   "qemu_output": "PASS: CLONE_AUTOREAP without CLONE_PIDFD auto-reaped child (waitpid -> ECHILD)\nPASS: CLONE_AUTOREAP with CLONE_PIDFD notified via poll() and auto-reaped child\nPASS: CLONE_AUTOREAP with nonzero exit_signal rejected with EINVAL\nPASS: CLONE_AUTOREAP with CLONE_PARENT rejected with EINVAL\nPASS: CLONE_AUTOREAP with CLONE_THREAD rejected with EINVAL\nPASS: CLONE_AUTOREAP child rejects CLONE_PARENT (EINVAL) and does not inherit autoreap to its own children",
