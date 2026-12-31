@@ -1,0 +1,94 @@
+{
+  "item_id": 56,
+  "symbol": "PKEY_UNRESTRICTED",
+  "source": "linux_uapi",
+  "category": "mm",
+  "priority": "P1",
+  "target_path": "man/man2/madvise.2",
+  "is_new_page": false,
+  "introduced_commit": "6d61527d931ba07bca691f204cdf3201b280879d",
+  "introduced_version": "Linux 6.15",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented the Linux 6.15 PKEY_UNRESTRICTED (0x0) macro from <asm-generic/mman-common.h> in man/man2/madvise.2 and verified its constant definition, pkey_alloc acceptance (with full pkey_mprotect read/write verification when hardware pkeys are present), and EINVAL rejection of invalid access-rights bits and nonzero flags.",
+  "claims": {
+    "symbols": [
+      "PKEY_UNRESTRICTED"
+    ],
+    "headers": [
+      "asm-generic/mman-common.h"
+    ],
+    "introduced_commit": "6d61527d931ba07bca691f204cdf3201b280879d",
+    "introduced_version": "Linux 6.15",
+    "errno_cases": [
+      "EINVAL"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 115,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 12,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2533,
+      "summary": "Verified 6d61527d931b -> Linux 6.15"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 220,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3437,
+      "summary": "PASS in 7.4.0 (3437 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 36,
+      "summary": "Checked 5 constant(s), 1 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 17289,
+      "summary": "Tier 1 + Tier 2 PASS (8 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: PKEY_UNRESTRICTED macro value verified as 0x0 (PKEY_DISABLE_ACCESS=0x1, PKEY_DISABLE_WRITE=0x2, PKEY_ACCESS_MASK=0x3)\nPASS: pkey_alloc(0, PKEY_UNRESTRICTED) accepted by kernel (ENOSPC: no free hardware protection keys)\nPASS: pkey_alloc accepted companion PKEY_DISABLE_ACCESS and PKEY_DISABLE_WRITE macros\nPASS: pkey_alloc(0, 0x4) rejected unsupported access-rights bits with EINVAL\nPASS: pkey_alloc(1, PKEY_UNRESTRICTED) rejected nonzero flags with EINVAL",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "bca2ae36beb260f7938feaced9a17480c58f11f53ab5a36dff9735c3aef3e11b",
+    "man_sha256": "895b30cec674d3ecf5b70280aebfc0dd8a9be2814d18b4a947b97e55eb7aa66f"
+  }
+}

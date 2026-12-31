@@ -1,5 +1,6 @@
 .\" Copyright 2001, David Gómez <davidge@jazzfree.com>
 .\" Copyright, the authors of the Linux man-pages project
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
 .\"
 .\" SPDX-License-Identifier: Linux-man-pages-copyleft
 .\"
@@ -61,6 +62,39 @@ is not specified in POSIX.)
 Subsequently, a number of Linux-specific
 .I advice
 values have been added.
+.P
+The UAPI header
+.I <asm-generic/mman-common.h>
+also defines the memory protection key (pkey) access-rights macro
+.B PKEY_UNRESTRICTED
+(0x0)
+alongside
+.B PKEY_DISABLE_ACCESS
+(0x1),
+.B PKEY_DISABLE_WRITE
+(0x2),
+and
+.B PKEY_ACCESS_MASK
+(the bitwise OR of
+.B PKEY_DISABLE_ACCESS
+and
+.BR PKEY_DISABLE_WRITE ).
+.B PKEY_UNRESTRICTED
+explicitly denotes that a protection key imposes no access restrictions
+(as opposed to
+.BR PROT_NONE ,
+which denotes no permissions),
+improving clarity when protection key operations such as
+.MR pkey_alloc 2
+are used alongside
+.MR mprotect 2 .
+Passing access-rights bits outside
+.B PKEY_ACCESS_MASK
+(or nonzero flags)
+to
+.MR pkey_alloc 2
+fails with
+.BR EINVAL .
 .\"
 .\" ======================================================================
 .\"
@@ -1015,6 +1049,12 @@ support for this system call is optional,
 depending on the setting of the
 .B CONFIG_ADVISE_SYSCALLS
 configuration option.
+.P
+Linux 6.15 added the
+.\" commit 6d61527d931ba07bca691f204cdf3201b280879d
+.B PKEY_UNRESTRICTED
+macro in
+.IR <asm-generic/mman-common.h> .
 .SH SEE ALSO
 .BR getrlimit (2),
 .BR memfd_secret (2),
@@ -1022,8 +1062,10 @@ configuration option.
 .BR mmap (2),
 .BR mprotect (2),
 .BR msync (2),
-.BR munmap (2),
-.BR prctl (2),
-.BR process_madvise (2),
-.BR posix_madvise (3),
-.BR core (5)
+.MR munmap 2 ,
+.MR pkey_alloc 2 ,
+.MR prctl 2 ,
+.MR process_madvise 2 ,
+.MR posix_madvise 3 ,
+.MR core 5 ,
+.MR pkeys 7
