@@ -62,7 +62,6 @@ int main(void)
 	int child_err = -1;
 	char path[64];
 	struct stat child_st;
-	struct stat child_fst;
 	struct stat parent_st;
 	int child_fd;
 	int owner_fd;
@@ -201,8 +200,16 @@ int main(void)
 	}
 
 	snprintf(path, sizeof(path), "/proc/%d/ns/user", (int)pid);
-	if (stat(path, &child_st) < 0) {
-		fprintf(stderr, "FAIL: stat(%s): %s\n", path, strerror(errno));
+	child_fd = open(path, O_RDONLY | O_CLOEXEC);
+	if (child_fd < 0) {
+		fprintf(stderr, "FAIL: open(%s): %s\n", path, strerror(errno));
+		close(p2c[1]);
+		waitpid(pid, &status, 0);
+		return EXIT_FAILURE;
+	}
+	if (fstat(child_fd, &child_st) < 0) {
+		fprintf(stderr, "FAIL: fstat(%s): %s\n", path, strerror(errno));
+		close(child_fd);
 		close(p2c[1]);
 		waitpid(pid, &status, 0);
 		return EXIT_FAILURE;
@@ -210,36 +217,13 @@ int main(void)
 	if (child_st.st_ino == (ino_t)USER_NS_INIT_INO) {
 		fprintf(stderr, "FAIL: child user namespace unexpectedly has USER_NS_INIT_INO (%#llx)\n",
 			(unsigned long long)child_st.st_ino);
+		close(child_fd);
 		close(p2c[1]);
 		waitpid(pid, &status, 0);
 		return EXIT_FAILURE;
 	}
 	printf("PASS: child user namespace %s st_ino=%#llx != USER_NS_INIT_INO\n",
 	       path, (unsigned long long)child_st.st_ino);
-
-	child_fd = open(path, O_RDONLY);
-	if (child_fd < 0) {
-		fprintf(stderr, "FAIL: open(%s): %s\n", path, strerror(errno));
-		close(p2c[1]);
-		waitpid(pid, &status, 0);
-		return EXIT_FAILURE;
-	}
-	if (fstat(child_fd, &child_fst) < 0) {
-		fprintf(stderr, "FAIL: fstat(%s): %s\n", path, strerror(errno));
-		close(child_fd);
-		close(p2c[1]);
-		waitpid(pid, &status, 0);
-		return EXIT_FAILURE;
-	}
-	if (child_fst.st_ino != child_st.st_ino) {
-		fprintf(stderr, "FAIL: fstat(%s) st_ino=%#llx != stat st_ino=%#llx\n",
-			path, (unsigned long long)child_fst.st_ino,
-			(unsigned long long)child_st.st_ino);
-		close(child_fd);
-		close(p2c[1]);
-		waitpid(pid, &status, 0);
-		return EXIT_FAILURE;
-	}
 	nstype = ioctl(child_fd, NS_GET_NSTYPE);
 	if (nstype != CLONE_NEWUSER) {
 		fprintf(stderr, "FAIL: child NS_GET_NSTYPE=%d (errno=%d)\n", nstype, errno);

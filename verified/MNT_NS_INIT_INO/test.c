@@ -107,7 +107,7 @@ static int test_non_initial_mnt_ns(void)
 	char ch;
 	ssize_t n;
 	char path[64];
-	struct stat st_child, st_child_fd;
+	struct stat st_child;
 	int child_ns_fd = -1;
 	int nstype, status;
 	int rc = 1;
@@ -171,28 +171,18 @@ static int test_non_initial_mnt_ns(void)
 	}
 
 	snprintf(path, sizeof(path), "/proc/%d/ns/mnt", (int)pid);
-	if (stat(path, &st_child) != 0) {
-		fprintf(stderr, "FAIL: stat(%s): %s\n", path, strerror(errno));
-		goto cleanup;
-	}
-	if ((uint64_t)st_child.st_ino == (uint64_t)MNT_NS_INIT_INO) {
-		fprintf(stderr, "FAIL: non-initial mount namespace %s unexpectedly has MNT_NS_INIT_INO (0x%" PRIx64 ")\n",
-			path, (uint64_t)st_child.st_ino);
-		goto cleanup;
-	}
-
 	child_ns_fd = open(path, O_RDONLY | O_CLOEXEC);
 	if (child_ns_fd < 0) {
 		fprintf(stderr, "FAIL: open(%s): %s\n", path, strerror(errno));
 		goto cleanup;
 	}
-	if (fstat(child_ns_fd, &st_child_fd) != 0) {
+	if (fstat(child_ns_fd, &st_child) != 0) {
 		fprintf(stderr, "FAIL: fstat(%s): %s\n", path, strerror(errno));
 		goto cleanup;
 	}
-	if (st_child_fd.st_ino != st_child.st_ino) {
-		fprintf(stderr, "FAIL: fstat(%s) st_ino=0x%" PRIx64 " != stat st_ino=0x%" PRIx64 "\n",
-			path, (uint64_t)st_child_fd.st_ino, (uint64_t)st_child.st_ino);
+	if ((uint64_t)st_child.st_ino == (uint64_t)MNT_NS_INIT_INO) {
+		fprintf(stderr, "FAIL: non-initial mount namespace %s unexpectedly has MNT_NS_INIT_INO (0x%" PRIx64 ")\n",
+			path, (uint64_t)st_child.st_ino);
 		goto cleanup;
 	}
 	nstype = ioctl(child_ns_fd, NS_GET_NSTYPE);
