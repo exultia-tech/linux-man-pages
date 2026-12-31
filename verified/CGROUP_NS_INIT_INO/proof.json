@@ -1,0 +1,75 @@
+{
+  "item_id": 90,
+  "symbol": "CGROUP_NS_INIT_INO",
+  "source": "linux_uapi",
+  "category": "nsfs",
+  "priority": "P1",
+  "target_path": "man/man2/ioctl_nsfs.2",
+  "is_new_page": false,
+  "introduced_commit": "6a9e2fb1bab53b54d02714a2ee3c6612d19629ce",
+  "introduced_version": "Linux 6.17",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented comparing /proc/self/ns/cgroup st_ino against CGROUP_NS_INIT_INO in man/man2/ioctl_nsfs.2 (exposed in Linux 6.17) and added a C test verifying CGROUP_NS_INIT_INO via stat()/fstat(), non-initial cgroup namespace differentiation after unshare(CLONE_NEWCGROUP), NS_GET_NSTYPE, and ENOTTY on non-nsfs file descriptors.",
+  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 74,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 18,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2177,
+      "summary": "Verified 6a9e2fb1bab5 -> Linux 6.17"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 228,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3345,
+      "summary": "PASS in 7.4.0 (3345 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 16,
+      "summary": "Checked 1 constant(s), 0 errno ref(s), 0 linked example(s)"
+    }
+  ],
+  "qemu_output": "PASS: CGROUP_NS_INIT_INO constant equals 0xeffffffb\nPASS: stat(/proc/1/ns/cgroup) st_ino matches CGROUP_NS_INIT_INO (0xeffffffb)\nPASS: stat(/proc/self/ns/cgroup) st_ino matches CGROUP_NS_INIT_INO (0xeffffffb)\nPASS: fstat() matches CGROUP_NS_INIT_INO and NS_GET_NSTYPE returns CLONE_NEWCGROUP\nPASS: unshare(CLONE_NEWCGROUP) yields non-initial st_ino=0xf0000140 != CGROUP_NS_INIT_INO\nPASS: ioctl(NS_GET_NSTYPE) on non-nsfs fd fails with ENOTTY",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "cab38c6e0403ff61befdee4097b8c4f9cca5e46c8b66ebbe9d4d76c2855a2dc7",
+    "man_sha256": "a389a06c1251ed0b63d46c4d21380b9cdc0b513874fe1e8f76e5bb66eecddf43"
+  }
+}
