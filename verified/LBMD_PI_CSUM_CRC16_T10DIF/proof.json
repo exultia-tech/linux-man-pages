@@ -8,16 +8,40 @@
   "is_new_page": true,
   "introduced_commit": "9eb22f7fedfc9eb1b7f431a5359abd4d15b0b0cd",
   "introduced_version": "Linux 6.17",
-  "attempt": 1,
+  "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Added FS_IOC_GETLBMD_CAP.2const documenting FS_IOC_GETLBMD_CAP, struct logical_block_metadata_cap, and LBMD_PI_CSUM_CRC16_T10DIF (introduced in Linux 6.17) along with a C test verifying UAPI constants, positive block-device and extensible-size queries, and EFAULT/EINVAL/ENOTTY error paths.",
+  "claims": {
+    "symbols": [
+      "LBMD_PI_CSUM_CRC16_T10DIF",
+      "FS_IOC_GETLBMD_CAP",
+      "LBMD_PI_CAP_INTEGRITY",
+      "LBMD_PI_CAP_REFTAG",
+      "LBMD_PI_CSUM_NONE",
+      "LBMD_PI_CSUM_IP",
+      "LBMD_PI_CSUM_CRC64_NVME",
+      "LBMD_SIZE_VER0",
+      "logical_block_metadata_cap"
+    ],
+    "headers": [
+      "linux/fs.h"
+    ],
+    "introduced_commit": "9eb22f7fedfc9eb1b7f431a5359abd4d15b0b0cd",
+    "introduced_version": "Linux 6.17",
+    "errno_cases": [
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ENOTTY"
+    ]
+  },
   "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 49,
+      "duration_ms": 44,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
@@ -29,29 +53,35 @@
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 2215,
+      "duration_ms": 2190,
       "summary": "Verified 9eb22f7fedfc -> Linux 6.17"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 228,
+      "duration_ms": 191,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1431,
-      "summary": "PASS in 7.4.0 (1431 ms, rc=0)"
+      "duration_ms": 1432,
+      "summary": "PASS in 7.4.0 (1432 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 1296,
-      "summary": "Checked 9 constant(s), 4 errno ref(s), 0 linked example(s)"
+      "duration_ms": 106,
+      "summary": "Checked 11 constant(s), 4 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 29385,
+      "summary": "Tier 1 + Tier 2 PASS (26 claims checked)"
     }
   ],
-  "qemu_output": "PASS: UAPI constants verified (LBMD_PI_CSUM_CRC16_T10DIF=2, LBMD_SIZE_VER0=16)\nPASS: FS_IOC_GETLBMD_CAP on /dev/loop0 succeeded and zeroed struct\nPASS: oversized extensible FS_IOC_GETLBMD_CAP succeeded and zero-padded extra bytes\nPASS: FS_IOC_GETLBMD_CAP returned EFAULT for NULL and PROT_NONE argp\nPASS: undersized FS_IOC_GETLBMD_CAP returned EINVAL\nPASS: FS_IOC_GETLBMD_CAP returned ENOTTY on /dev/null and regular file",
+  "qemu_output": "PASS: UAPI constants verified (LBMD_PI_CSUM_CRC16_T10DIF=2, LBMD_SIZE_VER0=16)\nPASS: FS_IOC_GETLBMD_CAP on /dev/loop0 succeeded and zeroed struct\nPASS: oversized extensible FS_IOC_GETLBMD_CAP succeeded and zero-padded extra bytes\nPASS: FS_IOC_GETLBMD_CAP returned EFAULT for NULL and PROT_NONE argp\nPASS: undersized FS_IOC_GETLBMD_CAP returned EINVAL\nPASS: FS_IOC_GETLBMD_CAP returned ENOTTY on /dev/null and regular file\nPASS: FS_IOC_GETLBMD_CAP returned EBADF on invalid fd",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -69,7 +99,7 @@
     ],
     "uapi_ref": "v7.4",
     "glibc_ref": null,
-    "test_c_sha256": "72a1615fa73313b049952922f621488eca033f660f575e7fe3ac318d4eb23171",
+    "test_c_sha256": "1c13079c0c37addef1985d1b5b3a54fac93a644583e815ba2d1b5fd350e1deb4",
     "man_sha256": "a7d3a0f7cc96bfaf43b2c9d48614426e27a15239744f7d212e22aa3f0343323b"
   }
 }
