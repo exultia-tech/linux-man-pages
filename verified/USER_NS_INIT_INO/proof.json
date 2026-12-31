@@ -41,8 +41,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1494,
-      "summary": "PASS in 7.4.0 (1494 ms, rc=0)"
+      "duration_ms": 1498,
+      "summary": "PASS in 7.4.0 (1498 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -51,7 +51,7 @@
       "summary": "Checked 1 constant(s), 0 errno ref(s), 0 linked example(s)"
     }
   ],
-  "qemu_output": "PASS: USER_NS_INIT_INO == 0xeffffffd\nPASS: stat(/proc/1/ns/user) st_ino=0xeffffffd matches USER_NS_INIT_INO\nPASS: stat(/proc/self/ns/user) st_ino=0xeffffffd matches USER_NS_INIT_INO\nPASS: fstat(/proc/self/ns/user) matches USER_NS_INIT_INO and NS_GET_NSTYPE == CLONE_NEWUSER\nPASS: child user namespace /proc/71/ns/user st_ino=0xf0000142 != USER_NS_INIT_INO\nPASS: ioctl(child_fd, NS_GET_USERNS) returns initial user namespace (USER_NS_INIT_INO)\nPASS: ioctl(child_fd, NS_GET_PARENT) returns initial user namespace (USER_NS_INIT_INO)\nPASS: ioctl(/dev/null, NS_GET_NSTYPE) failed with ENOTTY as expected",
+  "qemu_output": "PASS: USER_NS_INIT_INO == 0xeffffffd\nPASS: stat(/proc/1/ns/user) st_ino=0xeffffffd matches USER_NS_INIT_INO\nPASS: stat(/proc/self/ns/user) st_ino=0xeffffffd matches USER_NS_INIT_INO\nPASS: fstat(/proc/self/ns/user) matches USER_NS_INIT_INO and NS_GET_NSTYPE == CLONE_NEWUSER\nPASS: child user namespace /proc/72/ns/user st_ino=0xf0000142 != USER_NS_INIT_INO\nPASS: ioctl(child_fd, NS_GET_USERNS) returns initial user namespace (USER_NS_INIT_INO)\nPASS: ioctl(child_fd, NS_GET_PARENT) returns initial user namespace (USER_NS_INIT_INO)\nPASS: ioctl(/dev/null, NS_GET_NSTYPE) failed with ENOTTY as expected",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
