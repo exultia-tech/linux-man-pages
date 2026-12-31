@@ -138,6 +138,20 @@ determines whether the calling process is in the initial time namespace.
 .B NET_NS_INIT_INO
 Initial network namespace
 .RI ( /proc/ pid /ns/net ).
+Comparing the
+.I st_ino
+field of
+.I /proc/self/ns/net
+against
+.B NET_NS_INIT_INO
+determines whether the calling process is in the initial network namespace.
+Non-initial network namespaces created with
+.MR clone 2
+or
+.MR unshare 2
+.RB ( CLONE_NEWNET )
+receive dynamically allocated inode numbers distinct from
+.BR NET_NS_INIT_INO .
 .TP
 .B MNT_NS_INIT_INO
 Initial mount namespace
@@ -168,14 +182,22 @@ The initial namespace inode number constants
 .BR USER_NS_INIT_INO ,
 .BR PID_NS_INIT_INO ,
 .BR CGROUP_NS_INIT_INO ,
+.BR TIME_NS_INIT_INO ,
 and
-.B TIME_NS_INIT_INO
+.B NET_NS_INIT_INO
 were exposed in
 .I <linux/nsfs.h>
 in Linux 6.17.
+Starting with Linux 6.17,
+the initial network namespace is assigned the stable inode number
+.B NET_NS_INIT_INO
+(previously,
+it received a dynamically allocated inode number).
 .SH SEE ALSO
+.MR clone 2 ,
 .MR fstat 2 ,
 .MR ioctl 2 ,
 .MR stat 2 ,
+.MR unshare 2 ,
 .MR proc 5 ,
 .MR namespaces 7
