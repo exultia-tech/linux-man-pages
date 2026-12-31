@@ -8,50 +8,69 @@
   "is_new_page": false,
   "introduced_commit": "9094c72c3d81bf2416b7c79d12c8494ab8fbac20",
   "introduced_version": "Linux 6.17",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented the Linux 6.17 CLOCK_AUX auxiliary POSIX clock ID range (CLOCK_AUX through CLOCK_AUX_LAST, MAX_AUX_CLOCKS) in clock_getres(2) with modern .MR cross-references, and added a C test verifying the UAPI definitions, core clock baselines, all CLOCK_AUX IDs, and EINVAL out-of-range boundaries.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "CLOCK_AUX",
+      "MAX_AUX_CLOCKS",
+      "CLOCK_AUX_LAST"
+    ],
+    "headers": [
+      "linux/time.h"
+    ],
+    "introduced_commit": "9094c72c3d81bf2416b7c79d12c8494ab8fbac20",
+    "introduced_version": "Linux 6.17",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 92,
+      "duration_ms": 108,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 33,
+      "duration_ms": 45,
       "summary": "Verified 3 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 2067,
+      "duration_ms": 2099,
       "summary": "Verified 9094c72c3d81 -> Linux 6.17"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 218,
+      "duration_ms": 182,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1423,
-      "summary": "PASS in 7.4.0 (1423 ms, rc=0)"
+      "duration_ms": 1846,
+      "summary": "PASS in 7.4.0 (1846 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 103,
-      "summary": "Checked 8 constant(s), 0 errno ref(s), 1 linked example(s)"
+      "duration_ms": 113,
+      "summary": "Checked 3 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 19987,
+      "summary": "Tier 1 + Tier 2 PASS (10 claims checked)"
     }
   ],
-  "qemu_output": "PASS: UAPI constants CLOCK_AUX=16 MAX_AUX_CLOCKS=8 CLOCK_AUX_LAST=23\nPASS: CLOCK_REALTIME getres=(0.000000001) gettime=(1798723244.572436829)\nPASS: CLOCK_MONOTONIC gettime=(0.716222319)\nPASS: CLOCK_AUX+0 (id=16) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+0 (id=16) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) inactive gettime errno=22 (Invalid argument)\nPASS: clock_gettime(CLOCK_AUX - 1=15) returned EINVAL\nPASS: clock_gettime(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_getres(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_settime(CLOCK_AUX_LAST + 1=24) returned EINVAL",
+  "qemu_output": "PASS: UAPI constants CLOCK_AUX=16 MAX_AUX_CLOCKS=8 CLOCK_AUX_LAST=23\nPASS: CLOCK_REALTIME getres=(0.000000001) gettime=(1798729053.167702959)\nPASS: CLOCK_MONOTONIC gettime=(0.794897071)\nPASS: CLOCK_AUX+0 (id=16) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+0 (id=16) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) inactive gettime errno=22 (Invalid argument)\nPASS: clock_gettime(CLOCK_AUX - 1=15) returned EINVAL\nPASS: clock_gettime(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_getres(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_settime(CLOCK_AUX_LAST + 1=24) returned EINVAL",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
