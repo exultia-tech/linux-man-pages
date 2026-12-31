@@ -120,9 +120,19 @@ static int test_non_init_pidns(void)
 		close(ready_pipe[0]);
 
 		snprintf(path, sizeof(path), "/proc/%d/ns/pid", (int)child);
-		if (stat(path, &st_child) < 0) {
-			fprintf(stderr, "FAIL: stat(%s): %s\n", path,
+		cfd = open(path, O_RDONLY | O_CLOEXEC);
+		if (cfd < 0) {
+			fprintf(stderr, "FAIL: open(%s): %s\n", path,
 				strerror(errno));
+			signal_done(done_pipe[1]);
+			waitpid(child, NULL, 0);
+			_exit(1);
+		}
+
+		if (fstat(cfd, &st_child) < 0) {
+			fprintf(stderr, "FAIL: fstat(%s): %s\n", path,
+				strerror(errno));
+			close(cfd);
 			signal_done(done_pipe[1]);
 			waitpid(child, NULL, 0);
 			_exit(1);
@@ -132,15 +142,7 @@ static int test_non_init_pidns(void)
 			fprintf(stderr,
 				"FAIL: non-initial PID namespace inode 0x%llx unexpectedly matches PID_NS_INIT_INO\n",
 				(unsigned long long)st_child.st_ino);
-			signal_done(done_pipe[1]);
-			waitpid(child, NULL, 0);
-			_exit(1);
-		}
-
-		cfd = open(path, O_RDONLY | O_CLOEXEC);
-		if (cfd < 0) {
-			fprintf(stderr, "FAIL: open(%s): %s\n", path,
-				strerror(errno));
+			close(cfd);
 			signal_done(done_pipe[1]);
 			waitpid(child, NULL, 0);
 			_exit(1);
