@@ -1,4 +1,4 @@
-.TH PR_CFI_BRANCH_LANDING_PADS 2 "2026-12-30" "Linux 7.4" "Linux System Calls Manual"
+.TH PR_CFI_BRANCH_LANDING_PADS 2 "2026-12-31" "Linux 7.4" "Linux System Calls Manual"
 .SH NAME
 pr_cfi_branch_landing_pads \- get or set branch landing pad control flow integrity state
 .SH SYNOPSIS
@@ -56,8 +56,7 @@ Exactly one of
 or
 .B PR_CFI_DISABLE
 must be set in
-.IR status ,
-and no unknown or reserved bits may be set.
+.IR status .
 .PP
 The following bits are defined for
 .IR status :
@@ -78,9 +77,16 @@ an object that was not compiled with indirect branch tracking support.
 .B PR_CFI_LOCK
 Lock the indirect branch tracking state once enabled, preventing the
 calling thread from subsequently disabling or modifying it.
-Specify together with
 .B PR_CFI_ENABLE
-to enable and lock indirect branch tracking.
+must also be set in
+.I status
+alongside
+.B PR_CFI_LOCK
+(passing
+.B PR_CFI_LOCK
+alone fails with
+.BR EINVAL ,
+even if indirect branch tracking is already enabled).
 This is intended for environments running with a strict security posture
 that disallow loading objects without indirect branch tracking support.
 .SH RETURN VALUE
@@ -114,13 +120,15 @@ indirect branch tracking state is already locked, neither
 nor
 .B PR_CFI_DISABLE
 was specified in
-.IR status ,
-both
+.I status
+(including passing
+.B PR_CFI_LOCK
+alone, even if indirect branch tracking is already enabled),
+or both
 .B PR_CFI_ENABLE
 and
 .B PR_CFI_DISABLE
-were specified simultaneously, or unknown bits were set in
-.IR status .
+were specified simultaneously.
 .SH VERSIONS
 Added in Linux 7.0.
 .SH STANDARDS
