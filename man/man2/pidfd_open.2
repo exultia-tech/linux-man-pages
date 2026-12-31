@@ -108,6 +108,9 @@ Linux 6.9.
 .B PIDFD_INFO_COREDUMP_SIGNAL
 .TQ
 .B PIDFD_INFO_SIZE_VER1
+.TQ
+.I coredump_signal
+.\" commit 036375522be8425874e9e0f907c7127e315c7a52
 .\" commit 4061c43a99772c66c378cfacaa71550ab3b35909
 Linux 6.19.
 .TP
@@ -280,19 +283,46 @@ fields.
 Also since Linux 6.19,
 the
 .B PIDFD_INFO_COREDUMP_SIGNAL
-flag (paired with the
+flag (paired with the 32-bit unsigned
 .I coredump_signal
 field of
 .IR "struct pidfd_info" )
 exposes the signal number
 .RI ( si_signo )
-that caused a coredump before the process is reaped
-and is returned whenever
+that caused a coredump before the process is reaped;
+after the process has been reaped,
+this information is also available via
+.I exit_code
+when
+.B PIDFD_INFO_EXIT
+is requested.
+Whenever
 .B PIDFD_INFO_COREDUMP
 is requested on a coredumped task
 and the caller's structure size is at least
 .B PIDFD_INFO_SIZE_VER1
-bytes.
+bytes,
+the kernel sets both
+.B PIDFD_INFO_COREDUMP
+and
+.B PIDFD_INFO_COREDUMP_SIGNAL
+in the returned
+.I mask
+and populates
+.IR coredump_signal .
+If no coredump took place,
+.B PIDFD_INFO_COREDUMP_SIGNAL
+is not set in
+.I mask
+and
+.I coredump_signal
+is not populated;
+user space must verify that
+.B PIDFD_INFO_COREDUMP_SIGNAL
+is set in the returned
+.I mask
+before reading
+.IR coredump_signal .
 In addition, since Linux 6.19,
 .B PIDFD_INFO_SIZE_VER2
 (80 bytes) defines the size of the third published version of
@@ -323,8 +353,9 @@ flags supported by the running kernel
 .BR PIDFD_INFO_CGROUPID ,
 .BR PIDFD_INFO_EXIT ,
 .BR PIDFD_INFO_COREDUMP ,
+.BR PIDFD_INFO_SUPPORTED_MASK ,
 and
-.BR PIDFD_INFO_SUPPORTED_MASK ),
+.BR PIDFD_INFO_COREDUMP_SIGNAL ),
 allowing user space to discover support for optional fields
 that may not always be present in a reply.
 Since Linux 7.1,
