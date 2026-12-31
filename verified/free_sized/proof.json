@@ -41,8 +41,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 2214,
-      "summary": "PASS in 7.4.0 (2214 ms, rc=0)"
+      "duration_ms": 2237,
+      "summary": "PASS in 7.4.0 (2237 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -51,7 +51,7 @@
       "summary": "Checked 0 constant(s), 0 errno ref(s), 0 embedded example(s)"
     }
   ],
-  "qemu_output": "INFO: gnu_get_libc_version() = 2.44\nPASS: resolved free_sized at 0x7f17a19e5260\nPASS: free_sized(NULL, 0) and free_sized(NULL, 128) are no-ops and preserve errno\nPASS: malloc + free_sized succeeded across small, page, and mmap sizes\nPASS: calloc(64, 8) + free_sized(ptr, 512) succeeded\nPASS: realloc (32 -> 512 -> 64) + free_sized(ptr, 64) succeeded\nPASS: malloc(0) + free_sized(ptr, 0) succeeded\nPASS: 1000-iteration malloc + free_sized loop succeeded",
+  "qemu_output": "INFO: gnu_get_libc_version() = 2.44\nPASS: resolved free_sized at 0x7f398319e260\nPASS: free_sized(NULL, 0) and free_sized(NULL, 128) are no-ops and preserve errno\nPASS: malloc + free_sized succeeded across small, page, and mmap sizes\nPASS: calloc(64, 8) + free_sized(ptr, 512) succeeded\nPASS: realloc (32 -> 512 -> 64) + free_sized(ptr, 64) succeeded\nPASS: malloc(0) + free_sized(ptr, 0) succeeded\nPASS: 1000-iteration malloc + free_sized loop succeeded",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
