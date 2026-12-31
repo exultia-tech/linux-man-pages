@@ -30,8 +30,8 @@ jobs:
           python-version: "3.12"
       - name: Install mandoc and rsync
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends mandoc rsync
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y -qq --no-install-recommends mandoc rsync
       - name: Generate Wiki catalog and full rendered manual pages
         env:
           REPO_SLUG: ${{ github.repository }}
@@ -58,15 +58,25 @@ jobs:
             echo "::warning::GitHub Wiki git backend (${REPO_SLUG}.wiki.git) is not initialized yet. Visit https://github.com/${REPO_SLUG}/wiki, click 'Create the first page' -> 'Save page' once, then re-run 'Update Wiki Catalog'."
             exit 0
           fi
-          rm -rf /tmp/wiki-repo
-          GIT_TERMINAL_PROMPT=0 git clone "${WIKI_URL}" /tmp/wiki-repo
-          rsync -a --delete --exclude='.git' /tmp/wiki-gen/ /tmp/wiki-repo/
-          git -C /tmp/wiki-repo config user.name "Exultia Bot"
-          git -C /tmp/wiki-repo config user.email "info@exultia.tech"
-          git -C /tmp/wiki-repo add -A
-          if git -C /tmp/wiki-repo diff --cached --quiet; then
-            echo "Wiki catalog and full pages already up to date (no changes)."
-            exit 0
-          fi
-          git -C /tmp/wiki-repo commit -m "wiki: refresh automated man-pages catalog & full pages"
-          GIT_TERMINAL_PROMPT=0 git -C /tmp/wiki-repo push origin HEAD
+          PUSHED=0
+          for attempt in 1 2 3; do
+            rm -rf /tmp/wiki-repo
+            GIT_TERMINAL_PROMPT=0 git clone "${WIKI_URL}" /tmp/wiki-repo
+            rsync -a --delete --exclude='.git' /tmp/wiki-gen/ /tmp/wiki-repo/
+            git -C /tmp/wiki-repo config user.name "Exultia Bot"
+            git -C /tmp/wiki-repo config user.email "info@exultia.tech"
+            git -C /tmp/wiki-repo add -A
+            if git -C /tmp/wiki-repo diff --cached --quiet; then
+              echo "Wiki catalog and full pages already up to date (no changes)."
+              PUSHED=1
+              break
+            fi
+            git -C /tmp/wiki-repo commit -m "wiki: refresh automated man-pages catalog & full pages"
+            if GIT_TERMINAL_PROMPT=0 git -C /tmp/wiki-repo push origin HEAD; then
+              PUSHED=1
+              break
+            fi
+            echo "::warning::Wiki push attempt ${attempt} failed; retrying..."
+            sleep $((attempt * 3))
+          done
+          test "${PUSHED}" -eq 1
