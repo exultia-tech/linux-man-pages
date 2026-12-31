@@ -8,23 +8,34 @@
   "is_new_page": true,
   "introduced_commit": null,
   "introduced_version": "glibc 2.43",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented ISO C23 free_sized(3) introduced in glibc 2.43 and added a runtime verification test resolving GLIBC_2.43 free_sized via dlvsym to test NULL no-ops, errno preservation, and malloc/calloc/realloc deallocations.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "free_sized"
+    ],
+    "headers": [
+      "stdlib.h"
+    ],
+    "introduced_commit": "",
+    "introduced_version": "glibc 2.43",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 22,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 40,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 22,
-      "summary": "Verified 1 symbol(s) against 1 header(s)"
+      "duration_ms": 39,
+      "summary": "Verified 1 symbol(s) against 1 header(s), synopsis prototype/FTM verified (['_ISOC23_SOURCE'])"
     },
     {
       "gate_name": "git_provenance",
@@ -35,23 +46,29 @@
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 111,
-      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror)"
+      "duration_ms": 153,
+      "summary": "Compiled cleanly (dynamic glibc (2.44) -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 2313,
-      "summary": "PASS in 7.4.0 (2313 ms, rc=0)"
+      "duration_ms": 2422,
+      "summary": "PASS in 7.4.0 (2422 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 6,
-      "summary": "Checked 0 constant(s), 0 errno ref(s), 0 embedded example(s)"
+      "duration_ms": 29,
+      "summary": "Checked 0 constant(s), 0 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 18315,
+      "summary": "Tier 1 + Tier 2 PASS (13 claims checked)"
     }
   ],
-  "qemu_output": "INFO: gnu_get_libc_version() = 2.44\nPASS: resolved free_sized at 0x7f46f9a77260\nPASS: free_sized(NULL, 0) and free_sized(NULL, 128) are no-ops and preserve errno\nPASS: malloc + free_sized succeeded across small, page, and mmap sizes\nPASS: calloc(64, 8) + free_sized(ptr, 512) succeeded\nPASS: realloc (32 -> 512 -> 64) + free_sized(ptr, 64) succeeded\nPASS: malloc(0) + free_sized(ptr, 0) succeeded\nPASS: 1000-iteration malloc + free_sized loop succeeded",
+  "qemu_output": "INFO: gnu_get_libc_version() = 2.44\nPASS: resolved free_sized at 0x7ff5758e3260\nPASS: free_sized(NULL, 0) and free_sized(NULL, 128) are no-ops and preserve errno\nPASS: malloc + free_sized succeeded across small, page, and mmap sizes\nPASS: calloc(64, 8) + free_sized(ptr, 512) succeeded\nPASS: realloc (32 -> 512 -> 64) + free_sized(ptr, 64) succeeded\nPASS: malloc(0) + free_sized(ptr, 0) succeeded\nPASS: 1000-iteration malloc + free_sized loop succeeded",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -74,6 +91,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": "glibc-2.44",
     "test_c_sha256": "f4d82f74b059cff1386f5353f7a5372c6639a4ea4dfb151933e486944b297869",
-    "man_sha256": "c4187ffabbb9d91af5912d89d7c16da744bde43ae58eb07b05635227e6552cc4"
+    "man_sha256": "54b79768338381e0475e971d291b9e8148e9fb6aeb2996664f8d0fd0d63a8918"
   }
 }
