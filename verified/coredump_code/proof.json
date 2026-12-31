@@ -41,8 +41,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1401,
-      "summary": "PASS in 7.4.0 (1401 ms, rc=0)"
+      "duration_ms": 1507,
+      "summary": "PASS in 7.4.0 (1507 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -70,6 +70,6 @@
     "uapi_ref": "v7.4",
     "glibc_ref": null,
     "test_c_sha256": "98873675596cb45f250211a9b5e854692c8f0d4af913653e24a95f21e631038b",
-    "man_sha256": "73f080c66783e2781f1a57aea84395e9076bb11a90f77a91f6b50a92a2c43fb1"
+    "man_sha256": "c257a45e3b62c35b05e04166280f29102b1ea21f94c574fd22ab72fcfc47cd50"
   }
 }

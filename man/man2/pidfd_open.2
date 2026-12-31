@@ -134,7 +134,10 @@ Linux 6.19.
 .TQ
 .I supported_mask
 .\" commit dfd78546c95330db2252e0d7e937a15ab5eddb4e
-Linux 6.19.
+Linux 6.19
+(size threshold moved to
+.B PIDFD_INFO_SIZE_VER3
+in Linux 7.1).
 .TP
 .B PIDFD_INFO_COREDUMP_CODE
 .TQ
@@ -142,7 +145,10 @@ Linux 6.19.
 .TQ
 .I coredump_code
 .\" commit 701f7f4fbabbf4989ba6fbf033b160dd943221d5
-Linux 7.1.
+Linux 7.1
+(uses
+.B PIDFD_INFO_SIZE_VER2
+as its size threshold).
 .SH NOTES
 The following code sequence can be used to obtain a file descriptor
 for the child of
@@ -386,21 +392,59 @@ is set in the returned
 .I mask
 before reading
 .IR coredump_signal .
-In addition, since Linux 6.19,
+In addition,
 .B PIDFD_INFO_SIZE_VER2
-(80 bytes) defines the size of the third published version of
-.IR "struct pidfd_info" ,
-extending
-.B PIDFD_INFO_SIZE_VER1
-to include the 64-bit
-.I supported_mask
-field (paired with the
+(80 bytes) was introduced in Linux 6.19
+alongside
 .B PIDFD_INFO_SUPPORTED_MASK
-flag).
+and
+.I supported_mask
+as the third published version of
+.IR "struct pidfd_info" .
+In Linux 7.1,
+the
+.I coredump_code
+field (paired with
+.BR PIDFD_INFO_COREDUMP_CODE )
+was inserted before
+.IR supported_mask ,
+expanding
+.I "struct pidfd_info"
+to
+.B PIDFD_INFO_SIZE_VER3
+(88 bytes).
+On Linux 7.1 and later,
+.B PIDFD_INFO_SIZE_VER2
+(80 bytes) is the minimum structure size threshold for
+.BR PIDFD_INFO_COREDUMP_CODE ,
+and receiving
+.B PIDFD_INFO_SUPPORTED_MASK
+and
+.I supported_mask
+requires both requesting
+.B PIDFD_INFO_SUPPORTED_MASK
+in
+.I mask
+and passing a structure size of at least
+.B PIDFD_INFO_SIZE_VER3
+(88 bytes);
+if the caller's structure is smaller than
+.BR PIDFD_INFO_SIZE_VER3 ,
+the kernel clears
+.B PIDFD_INFO_SUPPORTED_MASK
+from the returned
+.I mask
+and copies only up to the caller's structure size
+(leaving
+.I supported_mask
+unwritten when the structure size is at most
+.BR PIDFD_INFO_SIZE_VER2 ).
 When
 .B PIDFD_INFO_SUPPORTED_MASK
 is requested in
-.IR mask ,
+.I mask
+with a structure size of at least
+.BR PIDFD_INFO_SIZE_VER3 ,
 the kernel sets
 .B PIDFD_INFO_SUPPORTED_MASK
 in the returned
@@ -430,7 +474,10 @@ field of
 .IR "struct pidfd_info" ,
 which expands the structure to
 .B PIDFD_INFO_SIZE_VER3
-bytes, i.e., 88 bytes)
+bytes, i.e., 88 bytes,
+and is gated on a minimum structure size of
+.B PIDFD_INFO_SIZE_VER2
+bytes, i.e., 80 bytes)
 exposes the signal code
 .RI ( si_code ,
 such as
@@ -447,11 +494,15 @@ alongside
 whenever
 .B PIDFD_INFO_COREDUMP
 is requested on a coredumped task
-and the caller's structure is large enough to hold the field.
+and the caller's structure is at least
+.B PIDFD_INFO_SIZE_VER2
+bytes.
 When
 .B PIDFD_INFO_SUPPORTED_MASK
 is requested in
-.IR mask ,
+.I mask
+with a structure size of at least
+.BR PIDFD_INFO_SIZE_VER3 ,
 the kernel sets
 .B PIDFD_INFO_COREDUMP_CODE
 in
