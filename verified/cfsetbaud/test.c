@@ -80,24 +80,17 @@ int main(void)
         return 1;
     printf("PASS: cfsetbaud(250000) sets arbitrary non-standard baud rate\n");
 
-    /* 2. Boundary / invalid baud value check */
-    errno = 0;
+    /* 2. On Linux (glibc 2.42+), cfsetbaud() stores baud unconditionally and returns 0 */
+    errno = EAGAIN;
     rc = cfsetbaud(&tio, (baud_t)-1);
-    if (rc == -1) {
-        if (errno != EINVAL) {
-            fprintf(stderr, "FAIL: cfsetbaud((baud_t)-1) set errno=%d (%s), expected EINVAL\n",
-                    errno, strerror(errno));
-            return 1;
-        }
-        printf("PASS: cfsetbaud((baud_t)-1) failed with EINVAL\n");
-    } else if (rc == 0) {
-        if (check_cf_bauds(&tio, (baud_t)-1, (baud_t)-1, "cfsetbaud((baud_t)-1)") != 0)
-            return 1;
-        printf("PASS: cfsetbaud((baud_t)-1) accepted and round-tripped\n");
-    } else {
-        fprintf(stderr, "FAIL: cfsetbaud((baud_t)-1) returned unexpected %d\n", rc);
+    if (rc != 0 || errno != EAGAIN) {
+        fprintf(stderr, "FAIL: cfsetbaud((baud_t)-1) returned %d errno=%d, expected 0/EAGAIN\n",
+                rc, errno);
         return 1;
     }
+    if (check_cf_bauds(&tio, (baud_t)-1, (baud_t)-1, "cfsetbaud((baud_t)-1)") != 0)
+        return 1;
+    printf("PASS: cfsetbaud((baud_t)-1) returned 0 and round-tripped (errno preserved)\n");
 
     /* 3. Live PTY round-trip with tcgetattr/tcsetattr */
     int ptm = posix_openpt(O_RDWR | O_NOCTTY);

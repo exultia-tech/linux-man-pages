@@ -1,4 +1,4 @@
-.TH CFSETBAUD 3 "2026-12-29" "glibc 2.42" "Linux Library Functions Manual"
+.TH CFSETBAUD 3 "2026-12-31" "glibc 2.42" "Linux Library Functions Manual"
 .SH NAME
 cfsetbaud \- set input and output baud rates in a termios structure
 .SH SYNOPSIS
@@ -55,18 +55,11 @@ and
 retrieve the output and input baud rates stored in
 .IR *termios_p .
 .SH RETURN VALUE
-On success,
+On Linux,
 .BR cfsetbaud ()
-returns 0.
-On error, \-1 is returned, and
-.I errno
-is set to indicate the error.
+always returns 0.
 .SH ERRORS
-.TP
-.B EINVAL
-The
-.I baud
-value is invalid or not supported.
+On Linux, no errors are defined.
 .SH VERSIONS
 Added in glibc 2.42.
 .SH STANDARDS
