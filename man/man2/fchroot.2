@@ -1,4 +1,4 @@
-.TH FCHROOT 2 "2026-12-29" "Linux 7.3" "Linux System Calls Manual"
+.TH FCHROOT 2 "2026-12-31" "Linux 7.3" "Linux System Calls Manual"
 .SH NAME
 fchroot \- change root directory
 .SH SYNOPSIS
@@ -48,6 +48,33 @@ The
 .I flags
 argument is reserved for future extensions
 and must currently be specified as 0.
+.PP
+If
+.I fd
+is the special sentinel
+.B FD_FAILFS_ROOT
+(defined in
+.IR <linux/fcntl.h> ),
+the root directory is set to the kernel's
+.I failfs
+root.
+An unprivileged caller without
+.B CAP_SYS_CHROOT
+may use
+.B FD_FAILFS_ROOT
+only if
+.I no_new_privs
+is set,
+the caller's
+.I fs_struct
+is not shared
+(otherwise
+.B EINVAL
+is returned),
+and the caller is not already chrooted
+(otherwise
+.B EPERM
+is returned).
 .PP
 .BR fchroot ()
 provides a file-descriptor-based counterpart to

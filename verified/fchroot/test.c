@@ -150,6 +150,38 @@ int main(void)
 	}
 	printf("PASS: unprivileged fchroot(dirfd, 0) failed with EPERM\n");
 
+	/* 4b. Negative test: unprivileged caller without search permission gets EACCES */
+	if (chmod(tmpl, 0700) != 0) {
+		fprintf(stderr, "FAIL: chmod(0700) failed: %s\n", strerror(errno));
+		goto fail;
+	}
+	fflush(stdout);
+	fflush(stderr);
+	pid = fork();
+	if (pid < 0) {
+		fprintf(stderr, "FAIL: fork for EACCES test failed: %s\n", strerror(errno));
+		goto fail;
+	}
+	if (pid == 0) {
+		if (setresuid(65534, 65534, 65534) != 0) _exit(1);
+		errno = 0;
+		int r = sys_fchroot(dirfd, 0U);
+		if (r != -1 || errno != EACCES) {
+			fprintf(stderr, "FAIL: unpriv 0700 fchroot returned %d errno=%d (%s), expected EACCES\n", r, errno, strerror(errno));
+			_exit(1);
+		}
+		_exit(0);
+	}
+	if (waitpid(pid, &status, 0) != pid || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+		fprintf(stderr, "FAIL: EACCES child exited abnormally (status=%d)\n", status);
+		goto fail;
+	}
+	printf("PASS: unprivileged fchroot(0700_dirfd, 0) failed with EACCES\n");
+	if (chmod(tmpl, 0755) != 0) {
+		fprintf(stderr, "FAIL: restore chmod(0755) failed: %s\n", strerror(errno));
+		goto fail;
+	}
+
 	/* 5. Positive test: privileged fchroot(dirfd, 0) changes root directory */
 	fflush(stdout);
 	fflush(stderr);
