@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "5e8969bd192712419aae511dd5ba26855c2c78db",
   "introduced_version": "Linux 7.1",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented the FSMOUNT_NAMESPACE flag (Linux 7.1) in fsmount(2), including its namespace file descriptor return semantics, CAP_SYS_ADMIN capability requirement in the current user namespace, ENOSPC/EPERM notes, and modernized .MR cross-references, with a C test verifying isolated namespace creation, FD_CLOEXEC, mount attributes, setns(2), and EINVAL/EBUSY/EPERM errors.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "FSMOUNT_NAMESPACE"
+    ],
+    "headers": [
+      "linux/mount.h"
+    ],
+    "introduced_commit": "5e8969bd192712419aae511dd5ba26855c2c78db",
+    "introduced_version": "Linux 7.1",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 68,
+      "duration_ms": 65,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 12,
+      "duration_ms": 11,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1367,
+      "duration_ms": 1243,
       "summary": "Verified 5e8969bd1927 -> Linux 7.1"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 544,
+      "duration_ms": 320,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1379,
-      "summary": "PASS in 7.4.0 (1379 ms, rc=0)"
+      "duration_ms": 1492,
+      "summary": "PASS in 7.4.0 (1492 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 16,
+      "duration_ms": 25,
       "summary": "Checked 5 constant(s), 1 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 26444,
+      "summary": "Tier 1 + Tier 2 PASS (11 claims checked)"
     }
   ],
   "qemu_output": "PASS: FSMOUNT_NAMESPACE creates isolated mount namespace (id=11) with FD_CLOEXEC, attr_flags, and setns()\nPASS: FSMOUNT_NAMESPACE applies MOUNT_ATTR_RDONLY, respects no-CLOEXEC, and resets fsfd (second call EBUSY)\nPASS: FSMOUNT_NAMESPACE rejects invalid flags, invalid attr_flags, and uncreated fsfd with EINVAL\nPASS: FSMOUNT_NAMESPACE requires CAP_SYS_ADMIN in current user namespace (EPERM)",
