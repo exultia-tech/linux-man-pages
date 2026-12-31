@@ -1,0 +1,92 @@
+{
+  "item_id": 82,
+  "symbol": "PIDFD_COREDUMP_SKIP",
+  "source": "linux_uapi",
+  "category": "pidfd",
+  "priority": "P1",
+  "target_path": "man/man2/pidfd_open.2",
+  "is_new_page": false,
+  "introduced_commit": "1d8db6fd698de1f73b1a7d72aea578fdd18d9a87",
+  "introduced_version": "Linux 6.16",
+  "attempt": 4,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Clarified PIDFD_COREDUMP_SKIP semantics in pidfd_open(2) (Linux 6.16) and fixed the C verification test to avoid glibc/UAPI fcntl.h header conflicts while verifying PIDFD_COREDUMP_SKIP, PIDFD_COREDUMP_USER, EINVAL, EFAULT, and ENOTTY.",
+  "claims": {
+    "symbols": [
+      "PIDFD_COREDUMP_SKIP"
+    ],
+    "headers": [
+      "linux/pidfd.h"
+    ],
+    "introduced_commit": "1d8db6fd698de1f73b1a7d72aea578fdd18d9a87",
+    "introduced_version": "Linux 6.16",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 94,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 14,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2538,
+      "summary": "Verified 1d8db6fd698d -> Linux 6.16"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 218,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 1502,
+      "summary": "PASS in 7.4.0 (1502 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 124,
+      "summary": "Checked 5 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 34887,
+      "summary": "Tier 1 + Tier 2 PASS (10 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: undumpable task reports PIDFD_COREDUMP_SKIP (mask=0x17, coredump_mask=0x2)\nPASS: dumpable task reports PIDFD_COREDUMP_USER without PIDFD_COREDUMP_SKIP (coredump_mask=0x4)\nPASS: NULL arg fails with EINVAL\nPASS: invalid non-NULL pointer fails with EFAULT\nPASS: undersized PIDFD_GET_INFO command fails with ENOTTY\nPASS: all PIDFD_COREDUMP_SKIP checks succeeded",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "9a0a4cc6999d21d66ec1e049f5b08eb6d59af88e68e27d7c67f31eadca303e97",
+    "man_sha256": "c257a45e3b62c35b05e04166280f29102b1ea21f94c574fd22ab72fcfc47cd50"
+  }
+}
