@@ -118,6 +118,8 @@ Linux 6.9.
 Linux 6.15
 (the underlying sentinel value of
 .B PIDFD_SELF_THREAD_GROUP
+and its alias
+.B PIDFD_SELF_PROCESS
 was redefined in Linux 6.17).
 .TP
 .B PIDFD_INFO_COREDUMP
@@ -592,6 +594,8 @@ In Linux 6.17,
 .\" commit 67fcec2919e4
 the underlying sentinel value of
 .B PIDFD_SELF_THREAD_GROUP
+(and therefore its alias
+.BR PIDFD_SELF_PROCESS )
 was redefined from \-20000 to \-10001;
 user space should always use the symbolic constants
 rather than hardcoding numeric values.
@@ -688,6 +692,8 @@ fails with
 when specifying
 .B PIDFD_SIGNAL_PROCESS_GROUP
 or when a non-leader thread signals
+.B PIDFD_SELF_PROCESS
+or
 .BR PIDFD_SELF_THREAD_GROUP ).
 .IP \[bu]
 Passing any other negative value that is not a recognized sentinel fails with
