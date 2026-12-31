@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -221,6 +222,48 @@ int main(void)
         goto cleanup;
     }
     printf("PASS: setxattrat empty pathname without AT_EMPTY_PATH returns ENOENT\n");
+
+    /* 12. Oversized usize (> PAGE_SIZE) returns E2BIG */
+    errno = 0;
+    ret = sys_setxattrat(dirfd, "target", 0, "user.test", &args, 8192UL);
+    if (ret != -1 || errno != E2BIG) {
+        fprintf(stderr, "FAIL: expected E2BIG for oversized usize, got ret=%ld errno=%d\n", ret, errno);
+        goto cleanup;
+    }
+    printf("PASS: setxattrat oversized usize returns E2BIG\n");
+
+    /* 13. Unmapped args returns EFAULT */
+    void *bad_p = mmap(NULL, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (bad_p == MAP_FAILED) goto cleanup;
+    errno = 0;
+    ret = sys_setxattrat(dirfd, "target", 0, "user.test", (const struct xattr_args *)bad_p, sizeof(args));
+    munmap(bad_p, 4096);
+    if (ret != -1 || errno != EFAULT) {
+        fprintf(stderr, "FAIL: expected EFAULT for unmapped args, got ret=%ld errno=%d\n", ret, errno);
+        goto cleanup;
+    }
+    printf("PASS: setxattrat unmapped args returns EFAULT\n");
+
+    /* 14. Non-directory dirfd with relative path returns ENOTDIR */
+    errno = 0;
+    ret = sys_setxattrat(filefd, "child", 0, "user.test", &args, sizeof(args));
+    if (ret != -1 || errno != ENOTDIR) {
+        fprintf(stderr, "FAIL: expected ENOTDIR for non-dir dirfd, got ret=%ld errno=%d\n", ret, errno);
+        goto cleanup;
+    }
+    printf("PASS: setxattrat non-directory dirfd returns ENOTDIR\n");
+
+    /* 15. Unsupported filesystem (/proc/self/stat) returns ENOTSUP/EOPNOTSUPP */
+    int pfd = open("/proc/self/stat", O_RDONLY | O_CLOEXEC);
+    if (pfd < 0) goto cleanup;
+    errno = 0;
+    ret = sys_setxattrat(pfd, "", AT_EMPTY_PATH, "user.test", &args, sizeof(args));
+    close(pfd);
+    if (ret != -1 || (errno != EOPNOTSUPP && errno != ENOTSUP)) {
+        fprintf(stderr, "FAIL: expected ENOTSUP on /proc/self/stat, got ret=%ld errno=%d\n", ret, errno);
+        goto cleanup;
+    }
+    printf("PASS: setxattrat on /proc/self/stat returns ENOTSUP\n");
 
     rc = 0;
 

@@ -8,50 +8,81 @@
   "is_new_page": true,
   "introduced_commit": "6140be90ec70c39fa844741ca3cc807dd0866394",
   "introduced_version": "Linux 6.13",
-  "attempt": 2,
+  "attempt": 3,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Add man/man2/setxattrat.2 documenting the Linux 6.13 setxattrat(2) syscall and struct xattr_args, with a C test verifying XATTR_CREATE/XATTR_REPLACE, AT_EMPTY_PATH with empty/NULL pathnames on regular fds, EBADF on O_PATH fds, AT_SYMLINK_NOFOLLOW, and EINVAL/ENOENT/ENODATA/EEXIST error cases.",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "setxattrat"
+    ],
+    "headers": [
+      "fcntl.h",
+      "linux/xattr.h",
+      "sys/syscall.h",
+      "unistd.h"
+    ],
+    "introduced_commit": "6140be90ec70c39fa844741ca3cc807dd0866394",
+    "introduced_version": "Linux 6.13",
+    "errno_cases": [
+      "E2BIG",
+      "EBADF",
+      "EEXIST",
+      "EFAULT",
+      "EINVAL",
+      "ENODATA",
+      "ENOENT",
+      "ENOTDIR",
+      "ENOTSUP",
+      "EPERM"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 25,
-      "summary": "groff + mandoc + structure clean"
+      "duration_ms": 56,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 20,
+      "duration_ms": 25,
       "summary": "Verified 1 symbol(s) against 4 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 2937,
+      "duration_ms": 3144,
       "summary": "Verified 6140be90ec70 -> Linux 6.13"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 180,
-      "summary": "Compiled cleanly with -static -Wall -Wextra -Werror"
+      "duration_ms": 269,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1363,
-      "summary": "PASS in 7.4.0 (1363 ms, rc=0)"
+      "duration_ms": 1571,
+      "summary": "PASS in 7.4.0 (1571 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 6,
-      "summary": "Checked 6 constant(s), 9 errno ref(s), 0 embedded example(s)"
+      "duration_ms": 46,
+      "summary": "Checked 6 constant(s), 9 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 44164,
+      "summary": "Tier 1 + Tier 2 PASS (26 claims checked)"
     }
   ],
-  "qemu_output": "PASS: setxattrat XATTR_CREATE via dirfd + relative path\nPASS: setxattrat XATTR_CREATE on existing attribute returns EEXIST\nPASS: setxattrat XATTR_REPLACE updates existing attribute\nPASS: setxattrat XATTR_REPLACE on missing attribute returns ENODATA\nPASS: setxattrat AT_EMPTY_PATH empty string on regular fd\nPASS: setxattrat AT_EMPTY_PATH NULL pathname on regular fd\nPASS: setxattrat AT_EMPTY_PATH on O_PATH fd returns EBADF\nPASS: setxattrat symlink dereference and AT_SYMLINK_NOFOLLOW EPERM\nPASS: setxattrat invalid at_flags returns EINVAL\nPASS: setxattrat undersized args struct returns EINVAL\nPASS: setxattrat empty pathname without AT_EMPTY_PATH returns ENOENT",
+  "qemu_output": "PASS: setxattrat XATTR_CREATE via dirfd + relative path\nPASS: setxattrat XATTR_CREATE on existing attribute returns EEXIST\nPASS: setxattrat XATTR_REPLACE updates existing attribute\nPASS: setxattrat XATTR_REPLACE on missing attribute returns ENODATA\nPASS: setxattrat AT_EMPTY_PATH empty string on regular fd\nPASS: setxattrat AT_EMPTY_PATH NULL pathname on regular fd\nPASS: setxattrat AT_EMPTY_PATH on O_PATH fd returns EBADF\nPASS: setxattrat symlink dereference and AT_SYMLINK_NOFOLLOW EPERM\nPASS: setxattrat invalid at_flags returns EINVAL\nPASS: setxattrat undersized args struct returns EINVAL\nPASS: setxattrat empty pathname without AT_EMPTY_PATH returns ENOENT\nPASS: setxattrat oversized usize returns E2BIG\nPASS: setxattrat unmapped args returns EFAULT\nPASS: setxattrat non-directory dirfd returns ENOTDIR\nPASS: setxattrat on /proc/self/stat returns ENOTSUP",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -69,7 +100,7 @@
     ],
     "uapi_ref": "v7.4",
     "glibc_ref": null,
-    "test_c_sha256": "fb3229dfaab4d2ebf33751e02f3f9ff7f6c8d7c2312a9a81c8bd8a3c8a7eb1d0",
-    "man_sha256": "c1ce1f4bd472d7610844c6c1536827d4ddb8e8ba8aa7762e6ad30786bffe2da1"
+    "test_c_sha256": "a3b3e8fc30289aad5e529940efc2ecf83634ef19ca962c183c418aa9b2add798",
+    "man_sha256": "0449b8fa81162d1c62c40ef073d77efb7b6d40645aa2c3b28a3b44c52d64add4"
   }
 }
