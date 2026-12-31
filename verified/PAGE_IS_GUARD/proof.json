@@ -8,16 +8,27 @@
   "is_new_page": false,
   "introduced_commit": "a516403787e08119b70ce8bfff985272ef318a58",
   "introduced_version": "Linux 6.16",
-  "attempt": 1,
+  "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented the PAGE_IS_GUARD flag (introduced in Linux 6.16) in PAGEMAP_SCAN(2const), modernized cross-references to .MR, and added a C test verifying guard region detection, coalescing, removal, and EINVAL/EFAULT error paths.",
+  "claims": {
+    "symbols": [
+      "PAGE_IS_GUARD"
+    ],
+    "headers": [
+      "linux/fs.h"
+    ],
+    "introduced_commit": "a516403787e08119b70ce8bfff985272ef318a58",
+    "introduced_version": "Linux 6.16",
+    "errno_cases": []
+  },
   "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 72,
+      "duration_ms": 77,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
@@ -29,26 +40,32 @@
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 2294,
+      "duration_ms": 2429,
       "summary": "Verified a516403787e0 -> Linux 6.16"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 260,
+      "duration_ms": 210,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1444,
-      "summary": "PASS in 7.4.0 (1444 ms, rc=0)"
+      "duration_ms": 1718,
+      "summary": "PASS in 7.4.0 (1718 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 1459,
+      "duration_ms": 43,
       "summary": "Checked 2 constant(s), 0 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 13423,
+      "summary": "Tier 1 + Tier 2 PASS (6 claims checked)"
     }
   ],
   "qemu_output": "PASS: initial scan found 0 PAGE_IS_GUARD regions\nPASS: PAGEMAP_SCAN reported all 5 alternating PAGE_IS_GUARD regions\nPASS: adjacent PAGE_IS_GUARD pages coalesced into 3-page region\nPASS: MADV_GUARD_REMOVE cleared all PAGE_IS_GUARD regions\nPASS: invalid category bit returned EINVAL\nPASS: invalid arg.size returned EINVAL\nPASS: NULL arg pointer returned EFAULT",
