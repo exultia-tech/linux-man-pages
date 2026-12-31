@@ -3,6 +3,7 @@
 .\" Copyright 2003, Andries E. Brouwer <aeb@cwi.nl>
 .\" Copyright 2020, Michael Kerrisk <mtk.manpages@gmail.com>
 .\" Copyright, the authors of the Linux man-pages project
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
 .\"
 .\" SPDX-License-Identifier: Linux-man-pages-copyleft
 .\"
@@ -25,12 +26,12 @@ Real-time library
 .SY int\~clock_getres(
 .BI clockid_t\~ clockid ,
 .BI struct\~timespec\~*_Nullable\~ res );
-.YS .
+.YS
 .P
 .SY int\~clock_gettime(
 .BI clockid_t\~ clockid ,
 .BI struct\~timespec\~* tp );
-.YS .
+.YS
 .SY int\~clock_settime(
 .BI clockid_t\~ clockid ,
 .BI const\~struct\~timespec\~* tp );
@@ -38,7 +39,7 @@ Real-time library
 .P
 .RS -4
 Feature Test Macro Requirements for glibc (see
-.BR feature_test_macros (7)):
+.MR feature_test_macros 7 ):
 .RE
 .P
 .BR clock_getres (),
@@ -81,7 +82,7 @@ The
 and
 .I tp
 arguments are
-.BR timespec (3)
+.MR timespec 3
 structures.
 .P
 The
@@ -110,11 +111,11 @@ Setting this clock requires appropriate privileges.
 This clock is affected by discontinuous jumps in the system time
 (e.g., if the system administrator manually changes the clock),
 and by frequency adjustments performed by NTP and similar applications via
-.BR adjtime (3),
-.BR adjtimex (2),
-.BR clock_adjtime (2),
+.MR adjtime 3 ,
+.MR adjtimex 2 ,
+.MR clock_adjtime 2 ,
 and
-.BR ntp_adjtime (3).
+.MR ntp_adjtime 3 .
 This clock normally counts the number of seconds since
 1970-01-01 00:00:00 Coordinated Universal Time (UTC)
 except that it ignores leap seconds;
@@ -128,7 +129,7 @@ but settable only indirectly by setting
 .BR CLOCK_REALTIME ,
 and behaves differently if the system is suspended.
 See
-.BR timer_create (2).
+.MR timer_create 2 .
 .TP
 .BR CLOCK_REALTIME_COARSE " (since Linux 2.6.32; Linux-specific)"
 .\" Added in commit da15cfdae03351c689736f8d142618592e3cebc3
@@ -139,7 +140,7 @@ It is settable only indirectly by setting
 Use when you need very fast, but not fine-grained timestamps.
 Requires per-architecture support,
 and probably also architecture support for this flag in the
-.BR vdso (7).
+.MR vdso 7 .
 .TP
 .BR CLOCK_TAI " (since Linux 3.10; Linux-specific)"
 .\" commit 1ff3c9677bff7e468e0c487d0ffefe4e901d33f4
@@ -200,7 +201,7 @@ A faster but less precise version of
 Use when you need very fast, but not fine-grained timestamps.
 Requires per-architecture support,
 and probably also architecture support for this flag in the
-.BR vdso (7).
+.MR vdso 7 .
 .TP
 .BR CLOCK_MONOTONIC_RAW " (since Linux 2.6.28; Linux-specific)"
 .\" Added in commit 2d42244ae71d6c7b0884b5664cf2eda30fb2ae68, John Stultz
@@ -220,7 +221,7 @@ This allows applications to get a suspend-aware monotonic clock
 without having to deal with the complications of
 .BR CLOCK_REALTIME ,
 which may have discontinuities if the time is changed using
-.BR settimeofday (2)
+.MR settimeofday 2
 or similar.
 .TP
 .BR CLOCK_BOOTTIME_ALARM " (since Linux 3.0; Linux-specific)"
@@ -228,7 +229,7 @@ Like
 .BR CLOCK_BOOTTIME ,
 but behaves differently if the system is suspended.
 See
-.BR timer_create (2).
+.MR timer_create 2 .
 .TP
 .BR CLOCK_PROCESS_CPUTIME_ID " (since Linux 2.6.12)"
 This clock measures CPU time consumed by this process
@@ -238,6 +239,43 @@ On Linux, this clock is not settable.
 .BR CLOCK_THREAD_CPUTIME_ID " (since Linux 2.6.12)"
 This clock measures CPU time consumed by this thread.
 On Linux, this clock is not settable.
+.TP
+.BR CLOCK_AUX " (since Linux 6.17; Linux-specific)"
+.\" commit 9094c72c3d81bf2416b7c79d12c8494ab8fbac20
+Base clock ID for auxiliary POSIX clocks
+(defined in
+.IR <linux/time.h> ).
+The kernel reserves
+.B MAX_AUX_CLOCKS
+(8) auxiliary clock IDs starting at
+.B CLOCK_AUX
+(equal to
+.BR MAX_CLOCKS ,
+16)
+through
+.B CLOCK_AUX_LAST
+.RB ( CLOCK_AUX\~+\~MAX_AUX_CLOCKS\~\-\~1 ).
+.IP
+Auxiliary clocks are dynamically configured by enabling a clock ID
+and can be steered independently of the core timekeeper,
+which controls
+.BR CLOCK_REALTIME ,
+.BR CLOCK_MONOTONIC ,
+.BR CLOCK_BOOTTIME ,
+and
+.BR CLOCK_TAI .
+They are useful for independent clock domains
+(such as Precision Time Protocol clocks)
+that are not correlated to the TAI/NTP notion of time,
+including lockless time accessors where supported via
+.MR vdso 7 .
+The maximum number of auxiliary clocks the kernel can support is
+.BR MAX_AUX_CLOCKS ,
+while the actual number of supported clocks depends on
+the presence of related devices
+and potential architecture constraints on available
+.MR vdso 7
+space.
 .P
 Linux also implements dynamic clock instances as described below.
 .SS Dynamic clocks
@@ -252,7 +290,7 @@ descriptors may be converted into clock IDs and passed to
 .BR clock_gettime (),
 .BR clock_settime (),
 and
-.BR clock_adjtime (2).
+.MR clock_adjtime 2 .
 The following example shows how to convert a file descriptor into a
 dynamic clock ID.
 .P
@@ -355,7 +393,7 @@ range in other situations, the behavior is undefined.
 does not have permission to set the clock indicated.
 .SH ATTRIBUTES
 For an explanation of the terms used in this section, see
-.BR attributes (7).
+.MR attributes 7 .
 .TS
 allbox;
 lbx lb lb
@@ -400,12 +438,19 @@ On Linux, these clocks are not settable
 On some architectures, an implementation of
 .BR clock_gettime ()
 is provided in the
-.BR vdso (7).
+.MR vdso 7 .
 .SH STANDARDS
 POSIX.1-2024.
 .SH HISTORY
 POSIX.1-1996,
 Linux 2.6.
+.P
+.B CLOCK_AUX
+(along with
+.B MAX_AUX_CLOCKS
+and
+.BR CLOCK_AUX_LAST )
+was added in Linux 6.17.
 .P
 On POSIX systems on which these functions are available, the symbol
 .B _POSIX_TIMERS
@@ -424,7 +469,7 @@ indicate that
 .B CLOCK_THREAD_CPUTIME_ID
 are available.
 (See also
-.BR sysconf (3).)
+.MR sysconf 3 .)
 .\"
 .P
 POSIX.1-2024 made
@@ -561,18 +606,18 @@ main(int argc, char *[])
 .EE
 .\" SRC END
 .SH SEE ALSO
-.BR date (1),
-.BR gettimeofday (2),
-.BR settimeofday (2),
-.BR time (2),
-.BR adjtime (3),
-.BR clock_getcpuclockid (3),
-.BR ctime (3),
-.BR ftime (3),
-.BR pthread_getcpuclockid (3),
-.BR sysconf (3),
-.BR timespec (3),
-.BR time (7),
-.BR time_namespaces (7),
-.BR vdso (7),
-.BR hwclock (8)
+.MR date 1 ,
+.MR gettimeofday 2 ,
+.MR settimeofday 2 ,
+.MR time 2 ,
+.MR adjtime 3 ,
+.MR clock_getcpuclockid 3 ,
+.MR ctime 3 ,
+.MR ftime 3 ,
+.MR pthread_getcpuclockid 3 ,
+.MR sysconf 3 ,
+.MR timespec 3 ,
+.MR time 7 ,
+.MR time_namespaces 7 ,
+.MR vdso 7 ,
+.MR hwclock 8
