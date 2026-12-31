@@ -8,47 +8,64 @@
   "is_new_page": false,
   "introduced_commit": "e83f0b5d10dcf62833008327cb661c7d118bca85",
   "introduced_version": "Linux 6.18",
-  "attempt": 1,
+  "attempt": 2,
   "backend": "agy",
   "model": "agy-default",
   "summary": "Documented the FD_NSFS_ROOT (-10003) sentinel introduced in Linux 6.18 in man/man2/fcntl.2 and added a C test verifying exhaustive nsfs file handle reopening via open_by_handle_at(FD_NSFS_ROOT, ...) and EBADF when passing FD_NSFS_ROOT to fcntl().",
-  "verified_uname": "Linux 7.4.0 #2 SMP PREEMPT_DYNAMIC Tue Dec 29 11:43:08 EST 2026 x86_64",
+  "claims": {
+    "symbols": [
+      "FD_NSFS_ROOT"
+    ],
+    "headers": [
+      "linux/fcntl.h"
+    ],
+    "introduced_commit": "e83f0b5d10dcf62833008327cb661c7d118bca85",
+    "introduced_version": "Linux 6.18",
+    "errno_cases": []
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
       "passed": true,
-      "duration_ms": 91,
+      "duration_ms": 76,
       "summary": "groff + mandoc + upstream share/mk lint clean"
     },
     {
       "gate_name": "uapi_header_verify",
       "passed": true,
-      "duration_ms": 14,
+      "duration_ms": 13,
       "summary": "Verified 1 symbol(s) against 1 header(s)"
     },
     {
       "gate_name": "git_provenance",
       "passed": true,
-      "duration_ms": 1749,
+      "duration_ms": 1769,
       "summary": "Verified e83f0b5d10dc -> Linux 6.18"
     },
     {
       "gate_name": "test_compile",
       "passed": true,
-      "duration_ms": 219,
+      "duration_ms": 183,
       "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
     },
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1393,
-      "summary": "PASS in 7.4.0 (1393 ms, rc=0)"
+      "duration_ms": 1542,
+      "summary": "PASS in 7.4.0 (1542 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
       "passed": true,
-      "duration_ms": 1354,
+      "duration_ms": 25,
       "summary": "Checked 1 constant(s), 1 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 19009,
+      "summary": "Tier 1 + Tier 2 PASS (7 claims checked)"
     }
   ],
   "qemu_output": "PASS: open_by_handle_at(FD_NSFS_ROOT) reopened /proc/self/ns/uts (ino=4026531838)\nPASS: open_by_handle_at(FD_NSFS_ROOT) reopened /proc/self/ns/net (ino=4026531833)\nPASS: fcntl(FD_NSFS_ROOT, F_GETFD) failed with EBADF",
