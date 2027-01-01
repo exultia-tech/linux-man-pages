@@ -1,0 +1,94 @@
+{
+  "item_id": 14,
+  "symbol": "PR_LOCK_SHADOW_STACK_STATUS",
+  "source": "linux_uapi",
+  "category": "prctl",
+  "priority": "P1",
+  "target_path": "man/man2const/PR_LOCK_SHADOW_STACK_STATUS.2const",
+  "is_new_page": true,
+  "introduced_commit": "91e102e79740ae43ded050ccac71aa3371db4f33",
+  "introduced_version": "Linux 6.13",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Document PR_LOCK_SHADOW_STACK_STATUS (Linux 6.13) in man/man2const/PR_LOCK_SHADOW_STACK_STATUS.2const and verify its UAPI constants, nonzero unused argument EINVAL checks, and architecture fallback or locking semantics at runtime.",
+  "claims": {
+    "symbols": [
+      "PR_LOCK_SHADOW_STACK_STATUS"
+    ],
+    "headers": [
+      "linux/prctl.h"
+    ],
+    "introduced_commit": "91e102e79740ae43ded050ccac71aa3371db4f33",
+    "introduced_version": "Linux 6.13",
+    "errno_cases": [
+      "EINVAL"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 50,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 14,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2938,
+      "summary": "Verified 91e102e79740 -> Linux 6.13"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 275,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3478,
+      "summary": "PASS in 7.4.0 (3478 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 1298,
+      "summary": "Checked 6 constant(s), 1 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 26703,
+      "summary": "Tier 1 + Tier 2 PASS (13 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: UAPI constants verified (PR_LOCK_SHADOW_STACK_STATUS=76)\nPASS: PR_LOCK_SHADOW_STACK_STATUS nonzero arg3 returned EINVAL\nPASS: PR_LOCK_SHADOW_STACK_STATUS nonzero arg4 returned EINVAL\nPASS: PR_LOCK_SHADOW_STACK_STATUS nonzero arg5 returned EINVAL\nPASS: PR_LOCK_SHADOW_STACK_STATUS(0) returned EINVAL (arch fallback)\nPASS: PR_LOCK_SHADOW_STACK_STATUS(PR_SHADOW_STACK_ENABLE) returned EINVAL\nPASS: PR_LOCK_SHADOW_STACK_STATUS(ULONG_MAX) returned EINVAL\nPASS: PR_GET_SHADOW_STACK_STATUS returned EINVAL",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "78f1b6b6b114056eebcb9155def55059b5cd4bc660f56314a2b44a80e65f77c1",
+    "man_sha256": "535e43a216486b9a9408045efa6446ab65db5aa139072586329fde75662eeddd"
+  }
+}

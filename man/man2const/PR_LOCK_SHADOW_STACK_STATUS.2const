@@ -1,0 +1,87 @@
+.TH PR_LOCK_SHADOW_STACK_STATUS 2 "2027-01-01" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_lock_shadow_stack_status \- lock shadow stack configuration
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>  /* Definition of PR_* constants */
+#include <sys/prctl.h>
+.EE
+.PP
+.EX
+int prctl(PR_LOCK_SHADOW_STACK_STATUS, unsigned long status,
+          0L, 0L, 0L);
+.EE
+.SH DESCRIPTION
+The
+.B PR_LOCK_SHADOW_STACK_STATUS
+operation of
+.BR prctl (2)
+prevents further changes to the shadow stack configuration bits
+specified in
+.I status
+for the calling thread.
+.PP
+The
+.I status
+argument is a bit mask specifying which shadow stack features to lock
+at their current settings (as configured via
+.B PR_SET_SHADOW_STACK_STATUS
+and queried via
+.BR PR_GET_SHADOW_STACK_STATUS ).
+The following feature bits are defined in
+.IR <linux/prctl.h> :
+.TP
+.B PR_SHADOW_STACK_ENABLE
+Tracking and enforcement of shadow stacks, including allocation of a
+shadow stack if one is not already allocated.
+.TP
+.B PR_SHADOW_STACK_WRITE
+Writes to specific addresses in the shadow stack.
+.TP
+.B PR_SHADOW_STACK_PUSH
+Pushing additional values onto the shadow stack.
+.PP
+Any bit in
+.I status
+may be locked, including currently undefined bits, to allow for future
+proofing.
+Once a bit is locked, subsequent
+.B PR_SET_SHADOW_STACK_STATUS
+calls cannot change that feature bit, while unlocked bits remain
+modifiable.
+.PP
+Shadow stack settings are inherited by newly created threads and cleared
+across
+.BR execve (2).
+.PP
+The remaining unused arguments must be specified as 0.
+.PP
+This interface provides architecture\-independent shadow stack control
+on architectures that implement it (such as arm64 and RISC\-V);
+x86 instead uses
+.BR arch_prctl (2).
+.SH RETURN VALUE
+On success, 0 is returned.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EINVAL
+One or more of the unused arguments (the third, fourth, or fifth
+argument to
+.BR prctl (2))
+is nonzero; or shadow stack configuration via
+.B PR_LOCK_SHADOW_STACK_STATUS
+is not supported by the architecture or kernel.
+.SH VERSIONS
+Added in Linux 6.13.
+RISC\-V support was added in Linux 7.0.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR arch_prctl (2),
+.BR execve (2),
+.BR prctl (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
