@@ -54,8 +54,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1482,
-      "summary": "PASS in 7.4.0 (1482 ms, rc=0)"
+      "duration_ms": 1458,
+      "summary": "PASS in 7.4.0 (1458 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -70,7 +70,7 @@
       "summary": "Tier 1 + Tier 2 PASS (10 claims checked)"
     }
   ],
-  "qemu_output": "PASS: UAPI constants CLOCK_AUX=16 MAX_AUX_CLOCKS=8 CLOCK_AUX_LAST=23\nPASS: CLOCK_REALTIME getres=(0.000000001) gettime=(1798763285.413318817)\nPASS: CLOCK_MONOTONIC gettime=(0.761505885)\nPASS: CLOCK_AUX+0 (id=16) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+0 (id=16) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) inactive gettime errno=22 (Invalid argument)\nPASS: clock_gettime(CLOCK_AUX - 1=15) returned EINVAL\nPASS: clock_gettime(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_getres(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_settime(CLOCK_AUX_LAST + 1=24) returned EINVAL",
+  "qemu_output": "PASS: UAPI constants CLOCK_AUX=16 MAX_AUX_CLOCKS=8 CLOCK_AUX_LAST=23\nPASS: CLOCK_REALTIME getres=(0.000000001) gettime=(1798773647.787705219)\nPASS: CLOCK_MONOTONIC gettime=(0.738871966)\nPASS: CLOCK_AUX+0 (id=16) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+0 (id=16) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) inactive gettime errno=22 (Invalid argument)\nPASS: clock_gettime(CLOCK_AUX - 1=15) returned EINVAL\nPASS: clock_gettime(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_getres(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_settime(CLOCK_AUX_LAST + 1=24) returned EINVAL",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
