@@ -1,0 +1,97 @@
+{
+  "item_id": 228,
+  "symbol": "FUTEX_UNLOCK_PI_LIST64_PRIVATE",
+  "source": "linux_uapi",
+  "category": "futex",
+  "priority": "P1",
+  "target_path": "man/man2/futex.2",
+  "is_new_page": false,
+  "introduced_commit": "3ca9595d9fb6cce6633a5b03d98c2aecb5499838",
+  "introduced_version": "Linux 7.2",
+  "attempt": 3,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Added an executable C verification suite for FUTEX_UNLOCK_PI_LIST64_PRIVATE (Linux 7.2, already documented in man/man2/futex.2) verifying macro composition, uncontended and contended PI unlocking with 64-bit robust list pending-op clearing, and ENOSYS/EPERM/EINVAL/EFAULT error paths.",
+  "claims": {
+    "symbols": [
+      "FUTEX_UNLOCK_PI_LIST64_PRIVATE"
+    ],
+    "headers": [
+      "linux/futex.h"
+    ],
+    "introduced_commit": "3ca9595d9fb6cce6633a5b03d98c2aecb5499838",
+    "introduced_version": "Linux 7.2",
+    "errno_cases": [
+      "ENOSYS",
+      "EPERM",
+      "EINVAL",
+      "EFAULT"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 131,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 19,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 989,
+      "summary": "Verified 3ca9595d9fb6 -> Linux 7.2"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 369,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3659,
+      "summary": "PASS in 7.4.0 (3659 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 142,
+      "summary": "Checked 0 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 23457,
+      "summary": "Tier 1 + Tier 2 PASS (12 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: FUTEX_UNLOCK_PI_LIST64_PRIVATE with FUTEX_CLOCK_REALTIME returned ENOSYS and preserved pending op\nPASS: uncontended FUTEX_UNLOCK_PI_LIST64_PRIVATE unlocked PI futex and cleared full 64-bit pending op\nPASS: contended FUTEX_UNLOCK_PI_LIST64_PRIVATE unlocked PI futex, woke waiter, and cleared robust_list_head::list_op_pending\nPASS: FUTEX_UNLOCK_PI_LIST64_PRIVATE returned EPERM when caller does not own futex and preserved pending op\nPASS: FUTEX_UNLOCK_PI_LIST64_PRIVATE with unaligned uaddr returned EINVAL and preserved pending op\nPASS: FUTEX_UNLOCK_PI_LIST64_PRIVATE with PROT_NONE uaddr returned EFAULT and preserved pending op\nPASS: all FUTEX_UNLOCK_PI_LIST64_PRIVATE tests passed",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "87e6511a25e0829396cabe9e2ad8c2d997c4754ba5d3f7b0abb6e806a3df7439",
+    "man_sha256": "a15e5f38a852b064c4bef1285586f02620d5a400d692c2589f7818837c5e95cc"
+  }
+}
