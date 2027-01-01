@@ -1,5 +1,5 @@
 {
-  "ran_at": "2027-01-01T17:17:14Z",
+  "ran_at": "2027-01-01T19:16:58Z",
   "offline": false,
   "next_kernel_preview": {
     "stable_ref": "v7.4",
@@ -340,10 +340,46 @@
     ]
   },
   "debian": {
-    "ok": false,
-    "error": "HTTP Error 502: Bad Gateway",
-    "patches": [],
-    "exclusions": []
+    "ok": true,
+    "project": "debian/manpages",
+    "default_branch": "debian/latest",
+    "last_activity_at": "2026-12-21T22:54:02.588Z",
+    "patches": [
+      "0001-fclose.3.patch",
+      "0002-getpwent.3.patch",
+      "0003-getpwnam.3.patch",
+      "0004-nl_langinfo.3.patch",
+      "0005-console_codes.4.patch",
+      "0006-dir_colors.5.patch",
+      "0007-motd.5.patch",
+      "0008-nsswitch.conf.5.patch",
+      "0009-resolv.conf.5.patch",
+      "0010-tzfile.5.patch",
+      "0013-rtnetlink.7.patch",
+      "0014-set-proper-installation-path.patch",
+      "0016-set-fhs-mansections.patch"
+    ],
+    "exclusions": [
+      "man1/diffman-git.1",
+      "man1/git-bisect-rebase.1",
+      "man1/grepc.1",
+      "man1/grepc_c.1",
+      "man1/mansect.1",
+      "man1/mansectf.1",
+      "man1/pdfman.1",
+      "man1/sortman.1",
+      "man1/time.1",
+      "man2/intro.2",
+      "man3/crypt.3",
+      "man3/crypt_r.3",
+      "man3/intro.3",
+      "man4/fd.4",
+      "man4/sk98lin.4",
+      "man5/ftpusers.5",
+      "man5/nscd.conf.5",
+      "man5/passwd.5",
+      "man8/nscd.8"
+    ]
   },
   "fedora": {
     "ok": true,
@@ -378,7 +414,7 @@
     ]
   },
   "packaging_conflicts": {
-    "debian_exclusion_count": 0,
+    "debian_exclusion_count": 19,
     "fedora_exclusion_count": 20,
     "verified_collisions": [],
     "collision_count": 0
