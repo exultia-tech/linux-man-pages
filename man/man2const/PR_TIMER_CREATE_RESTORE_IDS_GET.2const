@@ -1,0 +1,156 @@
+.TH PR_TIMER_CREATE_RESTORE_IDS_GET 2 "2027-01-01" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_timer_create_restore_ids_get \- query POSIX timer ID restore mode
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>
+#include <sys/prctl.h>
+.EE
+.PP
+.EX
+int prctl(PR_TIMER_CREATE_RESTORE_IDS,
+          PR_TIMER_CREATE_RESTORE_IDS_GET, 0L, 0L, 0L);
+.EE
+.SH DESCRIPTION
+The
+.B PR_TIMER_CREATE_RESTORE_IDS
+.BR prctl (2)
+operation controls whether
+.BR timer_create (2)
+allocates POSIX timers using explicit user\-supplied timer IDs for
+Checkpoint/Restore in Userspace (CRIU) restore operations.
+The setting is maintained per process in the thread group's signal state
+and is disabled by default.
+.PP
+Passing
+.B PR_TIMER_CREATE_RESTORE_IDS_GET
+as
+.I arg2
+queries the current restore mode of the calling process.
+Arguments
+.IR arg3 ,
+.IR arg4 ,
+and
+.I arg5
+must be 0.
+.PP
+The mode is controlled by passing one of the following values in
+.IR arg2 :
+.TP
+.B PR_TIMER_CREATE_RESTORE_IDS_OFF
+Disable explicit timer ID restore mode (default).
+When disabled,
+.BR timer_create (2)
+allocates the next available timer ID without reading from the
+user\-space
+.I timerid
+pointer.
+.TP
+.B PR_TIMER_CREATE_RESTORE_IDS_ON
+Enable explicit timer ID restore mode.
+When enabled, the raw
+.BR timer_create (2)
+system call reads the requested timer ID from the user\-space
+.I timerid
+pointer and attempts to allocate a timer with that exact ID.
+Valid requested IDs are in the range 0 through
+.BR INT_MAX .
+On successful allocation of an explicit ID, the kernel advances the
+process's next sequential timer ID counter to one past the requested ID
+so subsequent normal allocations do not collide with the restored ID.
+.TP
+.B PR_TIMER_CREATE_RESTORE_IDS_GET
+Query the current restore mode without modifying it.
+.PP
+This mode is intended only for CRIU restore operations and should not be
+enabled during normal operation.
+The restore mode is reset to
+.B PR_TIMER_CREATE_RESTORE_IDS_OFF
+across
+.BR execve (2).
+.SH RETURN VALUE
+For
+.BR PR_TIMER_CREATE_RESTORE_IDS_GET ,
+on success,
+.BR prctl (2)
+returns 0 (corresponding to
+.BR PR_TIMER_CREATE_RESTORE_IDS_OFF )
+if explicit timer ID restore mode is disabled, or 1 (corresponding to
+.BR PR_TIMER_CREATE_RESTORE_IDS_ON )
+if it is enabled.
+For
+.B PR_TIMER_CREATE_RESTORE_IDS_OFF
+and
+.BR PR_TIMER_CREATE_RESTORE_IDS_ON ,
+0 is returned on success.
+.PP
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EBUSY
+In
+.BR timer_create (2)
+while restore mode is enabled:
+the requested timer ID is already allocated in the calling process.
+.TP
+.B EFAULT
+In
+.BR timer_create (2)
+while restore mode is enabled:
+the
+.I timerid
+pointer does not reference readable user\-space memory.
+.TP
+.B EINVAL
+In
+.BR prctl (2):
+.IR arg3 ,
+.IR arg4 ,
+or
+.I arg5
+is nonzero;
+.I arg2
+is not one of
+.BR PR_TIMER_CREATE_RESTORE_IDS_OFF ,
+.BR PR_TIMER_CREATE_RESTORE_IDS_ON ,
+or
+.BR PR_TIMER_CREATE_RESTORE_IDS_GET ;
+or the kernel was not configured with
+.BR CONFIG_POSIX_TIMERS .
+In
+.BR timer_create (2)
+while restore mode is enabled:
+the requested timer ID is outside the valid range 0 through
+.BR INT_MAX .
+.SH VERSIONS
+Added in Linux 6.15.
+.SH STANDARDS
+Linux.
+.SH EXAMPLES
+.EX
+#include <linux/prctl.h>
+#include <stdio.h>
+#include <sys/prctl.h>
+int
+main(void)
+{
+    int mode = prctl(PR_TIMER_CREATE_RESTORE_IDS,
+                     PR_TIMER_CREATE_RESTORE_IDS_GET,
+                     0L, 0L, 0L);
+    if (mode == \-1) {
+        perror("prctl");
+        return 1;
+    }
+    printf("restore mode: %d\en", mode);
+    return 0;
+}
+.EE
+.SH SEE ALSO
+.BR execve (2),
+.BR prctl (2),
+.BR timer_create (2),
+.BR timer_delete (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause

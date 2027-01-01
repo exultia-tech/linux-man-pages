@@ -1,0 +1,100 @@
+{
+  "item_id": 71,
+  "symbol": "PR_TIMER_CREATE_RESTORE_IDS_GET",
+  "source": "linux_uapi",
+  "category": "prctl",
+  "priority": "P1",
+  "target_path": "man/man2const/PR_TIMER_CREATE_RESTORE_IDS_GET.2const",
+  "is_new_page": true,
+  "introduced_commit": "ec2d0c04624b3c8a7eb1682e006717fa20cfbe24",
+  "introduced_version": "Linux 6.15",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Added man/man2const/PR_TIMER_CREATE_RESTORE_IDS_GET.2const documenting PR_TIMER_CREATE_RESTORE_IDS_GET (Linux 6.15) with an executable C test verifying mode toggling, explicit timer ID allocation, next-ID advancement, execve reset, and EBUSY, EFAULT, and EINVAL error paths.",
+  "claims": {
+    "symbols": [
+      "PR_TIMER_CREATE_RESTORE_IDS_GET",
+      "PR_TIMER_CREATE_RESTORE_IDS",
+      "PR_TIMER_CREATE_RESTORE_IDS_OFF",
+      "PR_TIMER_CREATE_RESTORE_IDS_ON"
+    ],
+    "headers": [
+      "linux/prctl.h",
+      "sys/prctl.h"
+    ],
+    "introduced_commit": "ec2d0c04624b3c8a7eb1682e006717fa20cfbe24",
+    "introduced_version": "Linux 6.15",
+    "errno_cases": [
+      "EBUSY",
+      "EFAULT",
+      "EINVAL"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 53,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 61,
+      "summary": "Verified 4 symbol(s) against 2 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2612,
+      "summary": "Verified ec2d0c04624b -> Linux 6.15"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 274,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3991,
+      "summary": "PASS in 7.4.0 (3991 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 103,
+      "summary": "Checked 6 constant(s), 3 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 21619,
+      "summary": "Tier 1 + Tier 2 PASS (18 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: initial PR_TIMER_CREATE_RESTORE_IDS_GET returned 0 (OFF)\nPASS: PR_TIMER_CREATE_RESTORE_IDS_GET returned 1 (ON)\nPASS: timer_create allocated explicit timer ID 42\nPASS: duplicate explicit timer_create failed with EBUSY\nPASS: negative explicit timer ID in timer_create failed with EINVAL\nPASS: unreadable timerid pointer in timer_create failed with EFAULT\nPASS: PR_TIMER_CREATE_RESTORE_IDS_GET returned 0 (OFF) after disabling\nPASS: normal timer_create after OFF allocated sequential ID 43\nPASS: invalid arg2 for PR_TIMER_CREATE_RESTORE_IDS failed with EINVAL\nPASS: nonzero arg3 for PR_TIMER_CREATE_RESTORE_IDS_GET failed with EINVAL\nPASS: nonzero arg4 for PR_TIMER_CREATE_RESTORE_IDS_GET failed with EINVAL\nPASS: nonzero arg5 for PR_TIMER_CREATE_RESTORE_IDS_GET failed with EINVAL\nPASS: execve reset PR_TIMER_CREATE_RESTORE_IDS_GET to 0 (OFF)",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "e9c7f32aa4c72c7d99a4b7ce03cb4708a905cfdcc87a78da6b139741be43c35a",
+    "man_sha256": "d139bf5d3659f9ae7f3ed06a03257a954942e3de733c5a405c75d4ee2001282e"
+  }
+}
