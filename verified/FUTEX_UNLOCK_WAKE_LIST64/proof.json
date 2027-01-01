@@ -1,0 +1,96 @@
+{
+  "item_id": 231,
+  "symbol": "FUTEX_UNLOCK_WAKE_LIST64",
+  "source": "linux_uapi",
+  "category": "futex",
+  "priority": "P1",
+  "target_path": "man/man2/futex.2",
+  "is_new_page": false,
+  "introduced_commit": "3ca9595d9fb6cce6633a5b03d98c2aecb5499838",
+  "introduced_version": "Linux 7.2",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Added a live C verification test for FUTEX_UNLOCK_WAKE_LIST64 (already documented in man/man2/futex.2 for Linux 7.2) verifying cross-process robust unlock, 64-bit list_op_pending clearing, waiter wakeup, 0-waiter unlock, and EINVAL/EFAULT/ENOSYS error handling.",
+  "claims": {
+    "symbols": [
+      "FUTEX_UNLOCK_WAKE_LIST64"
+    ],
+    "headers": [
+      "linux/futex.h"
+    ],
+    "introduced_commit": "3ca9595d9fb6cce6633a5b03d98c2aecb5499838",
+    "introduced_version": "Linux 7.2",
+    "errno_cases": [
+      "EFAULT",
+      "EINVAL",
+      "ENOSYS"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 112,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 14,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 957,
+      "summary": "Verified 3ca9595d9fb6 -> Linux 7.2"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 422,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3457,
+      "summary": "PASS in 7.4.0 (3457 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 1426,
+      "summary": "Checked 0 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 24149,
+      "summary": "Tier 1 + Tier 2 PASS (13 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: FUTEX_UNLOCK_WAKE_LIST64 unlocked futex, cleared 64-bit list_op_pending, and woke 1 waiter\nPASS: FUTEX_UNLOCK_WAKE_LIST64 with 0 waiters unlocked futex and cleared list_op_pending\nPASS: EINVAL on misaligned uaddr with FUTEX_UNLOCK_WAKE_LIST64\nPASS: EFAULT on unmapped uaddr with FUTEX_UNLOCK_WAKE_LIST64\nPASS: ENOSYS on FUTEX_UNLOCK_WAKE_LIST64 | FUTEX_CLOCK_REALTIME",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "4e11ed914890b04fa634f42c30e5e22a4ea14c8a94a7e287ba71d07e1195a81a",
+    "man_sha256": "a15e5f38a852b064c4bef1285586f02620d5a400d692c2589f7818837c5e95cc"
+  }
+}
