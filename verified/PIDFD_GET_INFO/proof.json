@@ -1,0 +1,102 @@
+{
+  "item_id": 21,
+  "symbol": "PIDFD_GET_INFO",
+  "source": "linux_uapi",
+  "category": "pidfd",
+  "priority": "P1",
+  "target_path": "man/man2/pidfd_open.2",
+  "is_new_page": false,
+  "introduced_commit": "cdda1f26e74bac732eca537a69f19f6a37b641be",
+  "introduced_version": "Linux 6.13",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Verified existing PIDFD_GET_INFO documentation in man/man2/pidfd_open.2 and added an executable C test covering live PID/CREDS/CGROUPID queries, VER0 struct compatibility, unknown mask handling, reaped task PIDFD_INFO_EXIT retrieval, and all documented PIDFD_GET_INFO error cases (EINVAL, EFAULT, ENOTTY, EREMOTE, ESRCH) with leak-free file descriptor cleanup.",
+  "claims": {
+    "symbols": [
+      "PIDFD_GET_INFO",
+      "PIDFD_INFO_PID",
+      "PIDFD_INFO_CREDS",
+      "PIDFD_INFO_CGROUPID",
+      "PIDFD_INFO_SIZE_VER0"
+    ],
+    "headers": [
+      "linux/pidfd.h"
+    ],
+    "introduced_commit": "cdda1f26e74bac732eca537a69f19f6a37b641be",
+    "introduced_version": "Linux 6.13",
+    "errno_cases": [
+      "EFAULT",
+      "EINVAL",
+      "ENOTTY",
+      "EREMOTE",
+      "ESRCH"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 145,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 64,
+      "summary": "Verified 5 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 3157,
+      "summary": "Verified cdda1f26e74b -> Linux 6.13"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 412,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3410,
+      "summary": "PASS in 7.4.0 (3410 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 104,
+      "summary": "Checked 0 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 33419,
+      "summary": "Tier 1 + Tier 2 PASS (22 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: PIDFD_GET_INFO returned PID (71/71/1), CREDS, mask=0x7\nPASS: PIDFD_GET_INFO ignored and cleared unknown mask bit\nPASS: PIDFD_GET_INFO accepted PIDFD_INFO_SIZE_VER0 (64 bytes)\nPASS: PIDFD_GET_INFO with NULL pointer returned EINVAL\nPASS: PIDFD_GET_INFO with inaccessible pointer returned EFAULT\nPASS: PIDFD_GET_INFO with undersized struct returned ENOTTY\nPASS: PIDFD_GET_INFO on non-pidfd returned ENOTTY\nPASS: PIDFD_GET_INFO from child PID namespace returned EREMOTE\nPASS: PIDFD_GET_INFO on reaped task without PIDFD_INFO_EXIT returned ESRCH\nPASS: PIDFD_GET_INFO with PIDFD_INFO_EXIT returned exit status 42",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "7c1b1c513df2de5dcfcfdd8346684c46a103675df1593ee36112ca544ef3b25e",
+    "man_sha256": "db139b257e9ab06009f7ffe6fb691cffd344788961cde76f1c886ba0f2ea7d26"
+  }
+}
