@@ -1,0 +1,96 @@
+{
+  "item_id": 230,
+  "symbol": "FUTEX_UNLOCK_PI_LIST32_PRIVATE",
+  "source": "linux_uapi",
+  "category": "futex",
+  "priority": "P1",
+  "target_path": "man/man2/futex.2",
+  "is_new_page": false,
+  "introduced_commit": "3ca9595d9fb6cce6633a5b03d98c2aecb5499838",
+  "introduced_version": "Linux 7.2",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Verified FUTEX_UNLOCK_PI_LIST32_PRIVATE (already documented in man/man2/futex.2 for Linux 7.2) with a C test covering uncontended and contended PI futex unlocks that clear only the 32-bit pending-op slot via uaddr2 while preserving adjacent 32-bit memory, as well as EPERM, EINVAL, and EFAULT error paths that leave the pending-op slot unmodified.",
+  "claims": {
+    "symbols": [
+      "FUTEX_UNLOCK_PI_LIST32_PRIVATE"
+    ],
+    "headers": [
+      "linux/futex.h"
+    ],
+    "introduced_commit": "3ca9595d9fb6cce6633a5b03d98c2aecb5499838",
+    "introduced_version": "Linux 7.2",
+    "errno_cases": [
+      "EFAULT",
+      "EINVAL",
+      "EPERM"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 110,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 15,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 995,
+      "summary": "Verified 3ca9595d9fb6 -> Linux 7.2"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 394,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3513,
+      "summary": "PASS in 7.4.0 (3513 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 142,
+      "summary": "Checked 0 constant(s), 0 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 25704,
+      "summary": "Tier 1 + Tier 2 PASS (13 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: uncontended FUTEX_UNLOCK_PI_LIST32_PRIVATE unlocked futex and cleared only 32-bit pending slot\nPASS: contended FUTEX_UNLOCK_PI_LIST32_PRIVATE handed off PI lock to waiter and cleared only 32-bit pending slot\nPASS: FUTEX_UNLOCK_PI_LIST32_PRIVATE returned EPERM for non-owner and preserved pending slot\nPASS: FUTEX_UNLOCK_PI_LIST32_PRIVATE returned EINVAL for unaligned uaddr and preserved pending slot\nPASS: FUTEX_UNLOCK_PI_LIST32_PRIVATE returned EFAULT for inaccessible uaddr and preserved pending slot\nPASS: all FUTEX_UNLOCK_PI_LIST32_PRIVATE tests succeeded",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "2208fac2fd573833adf50163555588057bab91a60c03ca20d2d3cb4d4dca4631",
+    "man_sha256": "a15e5f38a852b064c4bef1285586f02620d5a400d692c2589f7818837c5e95cc"
+  }
+}
