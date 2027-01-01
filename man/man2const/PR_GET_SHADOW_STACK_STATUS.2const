@@ -1,0 +1,79 @@
+.TH PR_GET_SHADOW_STACK_STATUS 2 "2027-01-01" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_get_shadow_stack_status \- get shadow stack configuration
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>
+#include <sys/prctl.h>
+.PP
+int prctl(PR_GET_SHADOW_STACK_STATUS, unsigned long *status,
+          0L, 0L, 0L);
+.EE
+.SH DESCRIPTION
+The
+.B PR_GET_SHADOW_STACK_STATUS
+operation retrieves the current shadow stack configuration of the calling
+thread and writes the resulting bit mask into the
+.I unsigned long
+pointed to by
+.IR status .
+The retrieved value reflects the configuration set via
+.BR PR_SET_SHADOW_STACK_STATUS .
+.PP
+The unused trailing arguments (arguments 3, 4, and 5 of
+.BR prctl (2))
+must be zero.
+.PP
+The bit mask stored in
+.I *status
+may contain zero or more of the following flags:
+.TP
+.B PR_SHADOW_STACK_ENABLE
+Shadow stack tracking and enforcement is enabled for the thread
+(enabling this via
+.B PR_SET_SHADOW_STACK_STATUS
+allocates a shadow stack if one is not already allocated).
+.TP
+.B PR_SHADOW_STACK_WRITE
+Writes to specific addresses in the shadow stack are permitted.
+.TP
+.B PR_SHADOW_STACK_PUSH
+Pushing additional values onto the shadow stack is permitted.
+.PP
+Shadow stack configuration flags are inherited by new threads and cleared
+across
+.BR execve (2).
+Further changes to specified configuration bits can be prevented using
+.BR PR_LOCK_SHADOW_STACK_STATUS .
+.PP
+Not all architectures or CPUs support the shadow stack
+.BR prctl (2)
+interface or every flag listed above.
+.SH RETURN VALUE
+On success, 0 is returned, and the shadow stack configuration of the calling
+thread is stored in
+.IR *status .
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+.I status
+is an invalid or inaccessible user space pointer.
+.TP
+.B EINVAL
+One of the unused trailing arguments (arguments 3, 4, or 5 of
+.BR prctl (2))
+is nonzero; or shadow stacks are not supported by the architecture or CPU.
+.SH VERSIONS
+Added in Linux 6.13.
+RISC\-V support was added in Linux 7.0.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR arch_prctl (2),
+.BR prctl (2),
+.BR syscall (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
