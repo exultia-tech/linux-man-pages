@@ -56,8 +56,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1416,
-      "summary": "PASS in 7.4.0 (1416 ms, rc=0)"
+      "duration_ms": 1420,
+      "summary": "PASS in 7.4.0 (1420 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -72,7 +72,7 @@
       "summary": "Tier 1 + Tier 2 PASS (8 claims checked)"
     }
   ],
-  "qemu_output": "PASS: FUTEX_ROBUST_MOD_PI (0x1) and FUTEX_ROBUST_MOD_MASK (0x1) verified\nPASS: list_op_pending with FUTEX_ROBUST_MOD_PI set FUTEX_OWNER_DIED (0x40000000)\nPASS: robust list entry with FUTEX_ROBUST_MOD_PI transferred PI lock with FUTEX_OWNER_DIED (0xc0000048)\nPASS: list_op_pending with FUTEX_ROBUST_MOD_PI left futex owned by another thread untouched\nPASS: EINVAL returned for misaligned futex address and invalid set_robust_list size\nPASS: EFAULT returned for NULL futex address in FUTEX_LOCK_PI",
+  "qemu_output": "PASS: FUTEX_ROBUST_MOD_PI (0x1) and FUTEX_ROBUST_MOD_MASK (0x1) verified\nPASS: list_op_pending with FUTEX_ROBUST_MOD_PI set FUTEX_OWNER_DIED (0x40000000)\nPASS: robust list entry with FUTEX_ROBUST_MOD_PI transferred PI lock with FUTEX_OWNER_DIED (0xc0000045)\nPASS: list_op_pending with FUTEX_ROBUST_MOD_PI left futex owned by another thread untouched\nPASS: EINVAL returned for misaligned futex address and invalid set_robust_list size\nPASS: EFAULT returned for NULL futex address in FUTEX_LOCK_PI",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
