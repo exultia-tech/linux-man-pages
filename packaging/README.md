@@ -48,6 +48,8 @@ Build using `alpine/APKBUILD` (`abuild -r`).
 - `man/man2const/PR_RSEQ_SLICE_EXTENSION_SET.2const`
 - `man/man2const/PR_RSEQ_SLICE_EXT_ENABLE.2const`
 - `man/man2const/PR_SET_CFI.2const`
+- `man/man2const/PR_SHADOW_STACK_PUSH.2const`
+- `man/man2const/PR_SHADOW_STACK_WRITE.2const`
 - `man/man2const/PR_SYS_DISPATCH_EXCLUSIVE_ON.2const`
 - `man/man2const/PR_SYS_DISPATCH_INCLUSIVE_ON.2const`
 - `man/man2const/PR_TIMER_CREATE_RESTORE_IDS_GET.2const`
