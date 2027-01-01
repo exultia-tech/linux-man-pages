@@ -1,10 +1,10 @@
 Name:           xul-man-pages-extra
-Version:        7.4.20261231
+Version:        7.4.20270101
 Release:        1%{?dist}
 Summary:        Supplemental BSD-3-Clause Linux 6.13-7.4 and glibc 2.42-2.44 manual pages
 License:        BSD-3-Clause
 URL:            https://obol.exultia.tech/man
-Source0:        https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20261231.tar.xz
+Source0:        https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20270101.tar.xz
 BuildArch:      noarch
 
 %description
@@ -26,5 +26,5 @@ make DESTDIR=%{buildroot} PREFIX=%{_prefix} install
 %{_mandir}/man*/*
 
 %changelog
-* Wed Dec 30 2026 William S. Strika <info@exultia.tech> - 7.4.20261231-1
+* Wed Dec 30 2026 William S. Strika <info@exultia.tech> - 7.4.20270101-1
 - Initial supplemental release with zero upstream conflicts

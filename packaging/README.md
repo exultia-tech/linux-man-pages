@@ -49,6 +49,7 @@ Build using `alpine/APKBUILD` (`abuild -r`).
 - `man/man2const/PR_SET_CFI.2const`
 - `man/man2const/PR_SYS_DISPATCH_EXCLUSIVE_ON.2const`
 - `man/man2const/PR_SYS_DISPATCH_INCLUSIVE_ON.2const`
+- `man/man2const/PR_TIMER_CREATE_RESTORE_IDS_OFF.2const`
 - `man/man3/cfsetbaud.3`
 - `man/man3/free_aligned_sized.3`
 - `man/man3/free_sized.3`

@@ -1,12 +1,12 @@
 pkgbase = xul-man-pages-extra
 	pkgdesc = Supplemental BSD-3-Clause Linux 6.13-7.4 and glibc 2.42-2.44 manual pages (zero conflicts)
-	pkgver = 7.4.20261231
+	pkgver = 7.4.20270101
 	pkgrel = 1
 	url = https://obol.exultia.tech/man
 	arch = any
 	license = BSD-3-Clause
 	optdepends = man-pages: upstream base manual pages
-	source = https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20261231.tar.xz
-	sha256sums = cf576d9b9d35d285ef7abc95a3f6a5693f0eb4f5b6c6cfbe59836dbe1f96e9b9
+	source = https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20270101.tar.xz
+	sha256sums = edc63b880afd94aa8422bef73632aea7f84a5e088b346d269f8264f21aeaf239
 
 pkgname = xul-man-pages-extra
