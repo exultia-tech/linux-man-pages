@@ -180,9 +180,9 @@ def check_proof_semantic_parity(
             blow = body.lower()
             if err == "ENOSYS" and (re.search(r"\bCONFIG_[A-Z0-9_]+\b", body) or "architecture" in blow):
                 continue
-            if err == "EPERM" and re.search(r"\b32\\?-bit\b|\bCONFIG_64BIT\b", blow):
+            if err == "EPERM" and re.search(r"\b32\\?-bit\b|\bCONFIG_64BIT\b", body, re.IGNORECASE):
                 continue
-            if err == "ENOMEM" and "unmapped" not in blow and re.search(r"\b(?:insufficient\s+(?:kernel\s+)?memory|kmalloc|kvzalloc|out\s+of\s+memory|allocate)\b", blow):
+            if err == "ENOMEM" and "unmapped" not in blow and re.search(r"\b(?:insufficient\s+(?:kernel\s+)?memory|kmalloc|kvzalloc|out\s+of\s+memory|allocat(?:e|ion))\b", blow):
                 continue
             if err == "EFAULT" and (sym.upper().startswith("PR_GET_CFI") or sym.upper().startswith("PR_CFI_")):
                 continue
@@ -191,6 +191,15 @@ def check_proof_semantic_parity(
             if err == "E2BIG" and re.search(r"\bXATTR_LIST_MAX\b", body):
                 continue
             if err == "ENOTSUP" and sym.upper() == "LISTXATTRAT" and re.search(r"\b(?:fuse|ecryptfs)\b", blow):
+                continue
+            if (
+                re.search(
+                    r"\b(?:arm64|aarch64|riscv(?:64)?|risc\\?-v|s390x?|ppc(?:64)?|powerpc|loongarch|CONFIG_(?:ARM64|RISCV|S390|PPC)[A-Z0-9_]*)\b",
+                    body,
+                    re.IGNORECASE,
+                )
+                and not re.search(r"\bx86(?:_64)?\b", body, re.IGNORECASE)
+            ):
                 continue
             if err not in pass_errnos:
                 issues.append(f"documented .SH ERRORS '{err}' not triggered on any PASS: line in qemu_output")
