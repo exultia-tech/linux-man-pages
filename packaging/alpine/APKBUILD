@@ -15,4 +15,4 @@ package() {
     install -Dm644 "$builddir/COPYING" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
 
-sha512sums="5f6500346e0d2287c002049ab2199a180ab5d9663ccacf2bbd49cdbcd60281c9c2107402a9e056dc45472c62304c03d11a932c67c7ab3f125f47d8e406a87686  xul-man-pages-extra-7.4.20270101.tar.xz"
+sha512sums="5d63a8fdca1569ee56339667ef530df171e1edaab77e05f1f84d821a169e906bdaa151bd69a9f9608ac8c144f203248a094324e3d74c40d9a0c1c2e2d346d91c  xul-man-pages-extra-7.4.20270101.tar.xz"
