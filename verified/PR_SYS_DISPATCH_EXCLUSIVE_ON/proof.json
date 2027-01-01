@@ -56,8 +56,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1443,
-      "summary": "PASS in 7.4.0 (1443 ms, rc=0)"
+      "duration_ms": 1456,
+      "summary": "PASS in 7.4.0 (1456 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -72,7 +72,7 @@
       "summary": "Tier 1 + Tier 2 PASS (14 claims checked)"
     }
   ],
-  "qemu_output": "PASS: EINVAL offset=1 len=0 -> -1 with errno=22 (Invalid argument)\nPASS: EINVAL offset=-1 len=0 -> -1 with errno=22 (Invalid argument)\nPASS: EINVAL offset+len overflow -> -1 with errno=22 (Invalid argument)\nPASS: EFAULT invalid selector -> -1 with errno=14 (Bad address)\nPASS: sysctl syscall_user_dispatch=0 rejected arming with EPERM\nPASS: prctl(PR_SYS_DISPATCH_EXCLUSIVE_ON, 0, 0, &selector) succeeded\nPASS: ALLOW selector executes syscall directly (pid=71)\nPASS: BLOCK intercepted syscall outside range (pc=0x420a19, nr=39)\nPASS: syscall inside [offset, offset+len) bypassed dispatch under BLOCK\nPASS: syscall outside [offset, offset+len) triggered SIGSYS under BLOCK\nPASS: PR_SYS_DISPATCH_OFF disabled dispatch cleanly",
+  "qemu_output": "PASS: EINVAL offset=1 len=0 -> -1 with errno=22 (Invalid argument)\nPASS: EINVAL offset=-1 len=0 -> -1 with errno=22 (Invalid argument)\nPASS: EINVAL offset+len overflow -> -1 with errno=22 (Invalid argument)\nPASS: EFAULT invalid selector -> -1 with errno=14 (Bad address)\nPASS: sysctl syscall_user_dispatch=0 rejected arming with EPERM\nPASS: prctl(PR_SYS_DISPATCH_EXCLUSIVE_ON, 0, 0, &selector) succeeded\nPASS: ALLOW selector executes syscall directly (pid=68)\nPASS: BLOCK intercepted syscall outside range (pc=0x420a19, nr=39)\nPASS: syscall inside [offset, offset+len) bypassed dispatch under BLOCK\nPASS: syscall outside [offset, offset+len) triggered SIGSYS under BLOCK\nPASS: PR_SYS_DISPATCH_OFF disabled dispatch cleanly",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",

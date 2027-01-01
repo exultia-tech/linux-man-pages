@@ -58,8 +58,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1400,
-      "summary": "PASS in 7.4.0 (1400 ms, rc=0)"
+      "duration_ms": 1436,
+      "summary": "PASS in 7.4.0 (1436 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -74,7 +74,7 @@
       "summary": "Tier 1 + Tier 2 PASS (14 claims checked)"
     }
   ],
-  "qemu_output": "PASS: live child PIDFD_GET_INFO omits PIDFD_INFO_EXIT (pid=71)\nPASS: unreaped zombie PIDFD_GET_INFO omits PIDFD_INFO_EXIT\nPASS: reaped child PIDFD_GET_INFO without PIDFD_INFO_EXIT returned ESRCH\nPASS: reaped child PIDFD_INFO_EXIT returned WIFEXITED status 42 (cgroupid=1)\nPASS: SIGKILL reaped child without PIDFD_INFO_EXIT returned ESRCH\nPASS: reaped SIGKILL child PIDFD_INFO_EXIT returned WIFSIGNALED SIGKILL\nPASS: PIDFD_GET_INFO with NULL arg returned EINVAL\nPASS: PIDFD_GET_INFO with PROT_NONE arg returned EFAULT\nPASS: undersized PIDFD_GET_INFO command returned ENOTTY\nPASS: PIDFD_GET_INFO across PID namespace returned EREMOTE\nPASS: all PIDFD_INFO_EXIT tests passed",
+  "qemu_output": "PASS: live child PIDFD_GET_INFO omits PIDFD_INFO_EXIT (pid=72)\nPASS: unreaped zombie PIDFD_GET_INFO omits PIDFD_INFO_EXIT\nPASS: reaped child PIDFD_GET_INFO without PIDFD_INFO_EXIT returned ESRCH\nPASS: reaped child PIDFD_INFO_EXIT returned WIFEXITED status 42 (cgroupid=1)\nPASS: SIGKILL reaped child without PIDFD_INFO_EXIT returned ESRCH\nPASS: reaped SIGKILL child PIDFD_INFO_EXIT returned WIFSIGNALED SIGKILL\nPASS: PIDFD_GET_INFO with NULL arg returned EINVAL\nPASS: PIDFD_GET_INFO with PROT_NONE arg returned EFAULT\nPASS: undersized PIDFD_GET_INFO command returned ENOTTY\nPASS: PIDFD_GET_INFO across PID namespace returned EREMOTE\nPASS: all PIDFD_INFO_EXIT tests passed",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
