@@ -175,8 +175,7 @@ if the target task exits after
 returns,
 but a successful call guarantees that the values
 referred to the target task at the time they were collected.
-Since Linux 7.4,
-if the task is reaped or its PID ownership changes concurrently
+If the task is reaped or its PID ownership changes concurrently
 (for example, when a non-leader thread calls
 .MR execve 2 ),
 the kernel retries internally
