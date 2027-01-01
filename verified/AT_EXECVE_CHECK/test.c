@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mount.h>
+#include <linux/mount.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -24,6 +24,17 @@ static int sys_execveat(int dirfd, const char *path, char *const argv[],
 			char *const envp[], int flags)
 {
 	return (int)syscall(__NR_execveat, dirfd, path, argv, envp, flags);
+}
+
+static int sys_mount(const char *src, const char *tgt, const char *fstype,
+		     unsigned long flags, const void *data)
+{
+	return (int)syscall(__NR_mount, src, tgt, fstype, flags, data);
+}
+
+static int sys_umount(const char *tgt)
+{
+	return (int)syscall(__NR_umount2, tgt, 0);
 }
 
 static int create_file(const char *path, mode_t mode, const char *content)
@@ -208,7 +219,7 @@ int main(void)
 			strerror(errno));
 		goto cleanup;
 	}
-	if (mount("tmpfs", mnt_dir, "tmpfs", MS_NOEXEC, NULL) != 0) {
+	if (sys_mount("tmpfs", mnt_dir, "tmpfs", MS_NOEXEC, NULL) != 0) {
 		fprintf(stderr, "FAIL: mount(tmpfs, %s, MS_NOEXEC) failed: %s\n",
 			mnt_dir, strerror(errno));
 		goto cleanup;
@@ -247,7 +258,7 @@ cleanup:
 		close(fd);
 	if (mounted) {
 		unlink(mnt_prog);
-		umount(mnt_dir);
+		sys_umount(mnt_dir);
 	}
 	rmdir(mnt_dir);
 	unlink(noexec_path);
