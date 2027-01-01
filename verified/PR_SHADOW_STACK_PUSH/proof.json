@@ -1,0 +1,94 @@
+{
+  "item_id": 13,
+  "symbol": "PR_SHADOW_STACK_PUSH",
+  "source": "linux_uapi",
+  "category": "prctl",
+  "priority": "P1",
+  "target_path": "man/man2const/PR_SHADOW_STACK_PUSH.2const",
+  "is_new_page": true,
+  "introduced_commit": "91e102e79740ae43ded050ccac71aa3371db4f33",
+  "introduced_version": "Linux 6.13",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Add PR_SHADOW_STACK_PUSH.2const documenting the Linux 6.13 shadow stack push flag for prctl(2) without kernel-internal register symbols, along with a C test verifying UAPI values, EINVAL validation, and enable/lock behavior.",
+  "claims": {
+    "symbols": [
+      "PR_SHADOW_STACK_PUSH"
+    ],
+    "headers": [
+      "linux/prctl.h"
+    ],
+    "introduced_commit": "91e102e79740ae43ded050ccac71aa3371db4f33",
+    "introduced_version": "Linux 6.13",
+    "errno_cases": [
+      "EINVAL"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 50,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 15,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 3030,
+      "summary": "Verified 91e102e79740 -> Linux 6.13"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 218,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3591,
+      "summary": "PASS in 7.4.0 (3591 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 33,
+      "summary": "Checked 6 constant(s), 2 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 27299,
+      "summary": "Tier 1 + Tier 2 PASS (15 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: PR_SHADOW_STACK_PUSH UAPI constants verified (0x4)\nPASS: shadow stack prctls with nonzero arg3/arg4/arg5 failed with EINVAL\nPASS: PR_SET_SHADOW_STACK_STATUS with invalid flags failed with EINVAL\nPASS: PR_SHADOW_STACK_PUSH prctls returned EINVAL on unsupported architecture",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "70ef09476731a0cbb387573e07f638ca5473ae3b33819ab49d4bd684d5ee94cf",
+    "man_sha256": "6be7dde91dec75d21c8e84ddc5429484d658adbc719bf612171390caa24f102c"
+  }
+}

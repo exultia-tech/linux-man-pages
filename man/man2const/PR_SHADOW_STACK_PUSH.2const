@@ -1,0 +1,137 @@
+.TH PR_SHADOW_STACK_PUSH 2 "2027-01-01" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_shadow_stack_push \- allow pushing additional values onto shadow stack
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>
+#include <sys/prctl.h>
+.PP
+int prctl(PR_SET_SHADOW_STACK_STATUS, unsigned long flags,
+          0L, 0L, 0L);
+int prctl(PR_GET_SHADOW_STACK_STATUS, unsigned long *flags,
+          0L, 0L, 0L);
+int prctl(PR_LOCK_SHADOW_STACK_STATUS, unsigned long flags,
+          0L, 0L, 0L);
+.EE
+.SH DESCRIPTION
+.B PR_SHADOW_STACK_PUSH
+(value
+.BR "1UL << 2" )
+is a bit flag used with the architecture\-agnostic shadow stack
+.BR prctl (2)
+operations to control whether the calling thread is permitted to push
+additional values onto its shadow stack.
+.PP
+The shadow stack configuration bit mask for a thread consists of the
+following flags defined in
+.IR <linux/prctl.h> :
+.TP
+.B PR_SHADOW_STACK_ENABLE
+Enable tracking and enforcement of shadow stacks, allocating a shadow
+stack for the thread if one is not already allocated.
+.TP
+.B PR_SHADOW_STACK_WRITE
+Allow writes to specific addresses in the shadow stack.
+.TP
+.B PR_SHADOW_STACK_PUSH
+Allow pushing additional values onto the shadow stack.
+.PP
+These flags allow applications to enable or disable individual shadow
+stack subfeatures so they can limit exposure to features they do not
+need.
+The flags are manipulated using the following
+.BR prctl (2)
+operations, each of which requires
+.IR arg3 ,
+.IR arg4 ,
+and
+.I arg5
+to be 0:
+.TP
+.B PR_SET_SHADOW_STACK_STATUS
+Set the calling thread's shadow stack configuration to the bit mask
+specified in
+.IR flags .
+Setting
+.B PR_SHADOW_STACK_PUSH
+enables pushing additional values onto the shadow stack; clearing it
+disables that subfeature.
+Unknown or unsupported bits are rejected.
+.TP
+.B PR_GET_SHADOW_STACK_STATUS
+Store the calling thread's current shadow stack configuration bit mask,
+as configured via
+.BR PR_SET_SHADOW_STACK_STATUS ,
+into the
+.I unsigned long
+pointed to by
+.IR flags .
+.TP
+.B PR_LOCK_SHADOW_STACK_STATUS
+Lock the shadow stack configuration bits specified in
+.I flags
+to prevent further changes via
+.BR PR_SET_SHADOW_STACK_STATUS .
+All bits, including undefined bits, may be locked; bits that are not
+locked remain modifiable.
+.PP
+Shadow stack feature flags, including
+.BR PR_SHADOW_STACK_PUSH ,
+are inherited by newly created threads and cleared across
+.BR execve (2).
+.PP
+On architectures that do not implement these
+.BR prctl (2)
+operations (such as x86, which uses a separate architecture\-specific
+interface), these calls fail with
+.BR EINVAL .
+On arm64,
+.B PR_SHADOW_STACK_PUSH
+is supported for native threads when hardware and kernel support for
+guarded control stacks is present.
+.SH RETURN VALUE
+On success, 0 is returned.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EINVAL
+The architecture, hardware, or kernel configuration does not support
+shadow stack configuration via
+.BR prctl (2)
+(including compatibility threads on arm64).
+.TP
+.B EINVAL
+.IR arg3 ,
+.IR arg4 ,
+or
+.I arg5
+was nonzero.
+.TP
+.B EINVAL
+For
+.BR PR_SET_SHADOW_STACK_STATUS ,
+an unsupported flag bit was specified in
+.IR flags ,
+or an attempt was made on arm64 to re\-enable
+.B PR_SHADOW_STACK_ENABLE
+when a shadow stack was already allocated.
+.TP
+.B EPERM
+On arm64,
+.B PR_SET_SHADOW_STACK_STATUS
+attempted to modify the
+.B PR_SHADOW_STACK_PUSH
+bit (or another shadow stack status bit) after that bit was locked with
+.BR PR_LOCK_SHADOW_STACK_STATUS .
+.SH VERSIONS
+.B PR_SHADOW_STACK_PUSH
+was added in Linux 6.13.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR execve (2),
+.BR prctl (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
