@@ -350,6 +350,67 @@ passing it to
 .MR fchdir 2
 fails with
 .BR EBADF ).
+.SS Execution check flags
+The Linux UAPI header
+.I <linux/fcntl.h>
+defines the following flag for use with
+.MR execveat 2 :
+.TP
+.BR AT_EXECVE_CHECK " (since Linux 6.14)"
+Only perform a check on a regular file to determine whether execution
+would be allowed,
+returning 0 on success without executing the file or modifying the
+calling process.
+The file format and any related interpreter dependencies
+(such as ELF libraries or a script's shebang)
+are ignored,
+so unknown file formats do not fail with
+.BR ENOEXEC .
+.IP
+This flag is intended for user-space script interpreters and dynamic
+linkers to check indirect execution of scripts,
+libraries,
+and other executable dependencies against the kernel's execution
+security policy
+(including mount options such as
+.BR noexec ,
+file permissions,
+and LSM checks),
+so that indirect execution aligns with direct execution.
+Unlike
+.MR faccessat 2
+with
+.BR X_OK ,
+which checks only a subset of access rights
+(inode permissions and mount options),
+.B AT_EXECVE_CHECK
+applies the kernel's execution access checks,
+including LSM execution checks
+(such as IPE policy evaluation since Linux 6.19).
+The result of this check is typically enforced according to the
+.B SECBIT_EXEC_RESTRICT_FILE
+or
+.B SECBIT_EXEC_DENY_INTERACTIVE
+securebits
+(added in Linux 6.14).
+.IP
+.B AT_EXECVE_CHECK
+may be combined with
+.B AT_EMPTY_PATH
+and
+.BR AT_SYMLINK_NOFOLLOW .
+To avoid time-of-check to time-of-use (TOCTOU) race conditions,
+.B AT_EXECVE_CHECK
+should be used together with
+.B AT_EMPTY_PATH
+to check an open file descriptor rather than a pathname.
+Passing unrecognized flags to
+.MR execveat 2
+(or passing
+.B AT_EXECVE_CHECK
+on kernels prior to Linux 6.14)
+fails with
+.BR EINVAL .
 .SH RETURN VALUE
 For a successful call, the return value depends on the operation.
 .P
@@ -357,6 +418,19 @@ On error, \-1 is returned, and
 .I errno
 is set to indicate the error.
 .SH ERRORS
+.TP
+.B EACCES
+For
+.MR execveat 2
+with
+.BR AT_EXECVE_CHECK ,
+execution of the specified file is not permitted
+(for example,
+the file is not a regular file,
+lacks execute permission,
+resides on a filesystem mounted
+.BR noexec ,
+or is denied by an LSM).
 .TP
 .BR EACCES " or " EAGAIN
 Operation is prohibited by locks held by other processes.
@@ -379,7 +453,15 @@ passed to
 .B EINVAL
 The value specified in
 .I op
-is not recognized by this kernel.
+is not recognized by this kernel;
+or,
+for
+.MR execveat 2 ,
+an unrecognized flag was specified in
+.I flags
+(including
+.B AT_EXECVE_CHECK
+on kernels prior to Linux 6.14).
 .TP
 .B ENOENT
 For
@@ -419,6 +501,9 @@ but Linux doesn't support them.
 .SH STANDARDS
 POSIX.1-2024.
 .TP
+.B AT_EXECVE_CHECK
+Linux.
+.TP
 .B O_EMPTYPATH
 Linux.
 .TP
@@ -437,6 +522,9 @@ Linux.
 SVr4,
 POSIX.1-1988.
 .TP
+.B AT_EXECVE_CHECK
+Linux 6.14.
+.TP
 .B FD_PIDFS_ROOT
 Linux 6.17.
 .TP
@@ -451,6 +539,8 @@ Linux 7.3.
 .SH SEE ALSO
 .MR chdir 2 ,
 .MR dup2 2 ,
+.MR execveat 2 ,
+.MR faccessat 2 ,
 .MR flock 2 ,
 .MR open 2 ,
 .MR open_by_handle_at 2 ,

@@ -1,0 +1,95 @@
+{
+  "item_id": 41,
+  "symbol": "AT_EXECVE_CHECK",
+  "source": "linux_uapi",
+  "category": "fcntl",
+  "priority": "P1",
+  "target_path": "man/man2/fcntl.2",
+  "is_new_page": false,
+  "introduced_commit": "a5874fde3c0884a33ed4145101052318c5e17c74",
+  "introduced_version": "Linux 6.14",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Document AT_EXECVE_CHECK (Linux 6.14) in man/man2/fcntl.2 with its execveat(2) semantics, EACCES/EINVAL errors, and STANDARDS/HISTORY/SEE ALSO entries, and add a C test verifying positive path/fd/AT_SYMLINK_NOFOLLOW checks plus EACCES (non-executable file, directory, MS_NOEXEC mount) and EINVAL (invalid flag) failures.",
+  "claims": {
+    "symbols": [
+      "AT_EXECVE_CHECK"
+    ],
+    "headers": [
+      "linux/fcntl.h"
+    ],
+    "introduced_commit": "a5874fde3c0884a33ed4145101052318c5e17c74",
+    "introduced_version": "Linux 6.14",
+    "errno_cases": [
+      "EACCES",
+      "EINVAL"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 95,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 15,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 2751,
+      "summary": "Verified a5874fde3c08 -> Linux 6.14"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 346,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3823,
+      "summary": "PASS in 7.4.0 (3823 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 1443,
+      "summary": "Checked 6 constant(s), 3 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 25704,
+      "summary": "Tier 1 + Tier 2 PASS (12 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: execveat(AT_EXECVE_CHECK) on executable regular file by path returned 0 (no process replacement, no ENOEXEC)\nPASS: execveat(AT_EXECVE_CHECK | AT_EMPTY_PATH) on open fd returned 0\nPASS: execveat(AT_EXECVE_CHECK | AT_SYMLINK_NOFOLLOW) returned 0\nPASS: execveat(AT_EXECVE_CHECK) on non-executable regular file failed with EACCES\nPASS: execveat(AT_EXECVE_CHECK | AT_EMPTY_PATH) on directory failed with EACCES\nPASS: execveat(AT_EXECVE_CHECK) on MS_NOEXEC mount failed with EACCES\nPASS: execveat(AT_EXECVE_CHECK | 0x20000) failed with EINVAL",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "test_c_sha256": "0837c75cf45b0d367e5164c1821b620cec43552881035ed0ee6743288688b7db",
+    "man_sha256": "45d1195a3eee42d9c0fbca35fa142c0d5a0daea5817799016addc3cc5f6bcc14"
+  }
+}
