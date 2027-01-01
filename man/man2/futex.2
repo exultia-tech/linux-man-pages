@@ -150,6 +150,40 @@ The operation to perform on the futex is specified in the
 .I op
 argument.
 .\"
+.SS Robust list entry modifiers
+When a thread registers a robust futex list using
+.MR set_robust_list 2 ,
+the low bits of the
+.I "struct robust_list"
+pointers stored in
+.IR head\->list.next ,
+.IR entry\->next ,
+and
+.I head\->list_op_pending
+may carry modifier flags defined in
+.I <linux/futex.h>
+(since Linux 7.2; previously bit 0 was used without UAPI macro definitions).
+When walking the robust list on thread exit,
+the kernel extracts the modifier bits using
+.B FUTEX_ROBUST_MOD_MASK
+and clears those bits before dereferencing each entry pointer
+and applying
+.I head\->futex_offset
+to locate the futex word.
+.TP
+.BR FUTEX_ROBUST_MOD_PI " (0x1UL, since Linux 7.2)"
+.\" commit 2cb5251d3d64d57c172185b9b608f704b3015f26
+Marks the referenced robust list entry as a priority-inheritance (PI) futex.
+During robust list cleanup on thread exit,
+the kernel treats the futex as a PI futex
+rather than a regular (non-PI) futex.
+.TP
+.BR FUTEX_ROBUST_MOD_MASK " (since Linux 7.2)"
+.\" commit 2cb5251d3d64d57c172185b9b608f704b3015f26
+Bitmask of all valid robust list entry modifier bits
+(currently equal to
+.BR FUTEX_ROBUST_MOD_PI ).
+.\"
 .\""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 .\"
 .SS Futex operations
@@ -627,9 +661,11 @@ described in this page was introduced in Linux 2.5.40.
 A fifth argument was added in Linux 2.5.70,
 and a sixth argument was added in Linux 2.6.7.
 .P
-.B FUTEX_ROBUST_UNLOCK
+.BR FUTEX_ROBUST_UNLOCK ,
+.BR FUTEX_ROBUST_LIST32 ,
+.BR FUTEX_ROBUST_MOD_PI ,
 and
-.B FUTEX_ROBUST_LIST32
+.B FUTEX_ROBUST_MOD_MASK
 were added in Linux 7.2.
 .SH EXAMPLES
 The program below demonstrates use of futexes in a program where a parent
