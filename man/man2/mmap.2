@@ -2,6 +2,7 @@
 .\" Copyright 1996, Andries E. Brouwer <aeb@cwi.nl>
 .\" Copyright 2006-2007, Michael Kerrisk <mtk.manpages@gmail.com>
 .\" Copyright, the authors of the Linux man-pages project
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
 .\"
 .\" SPDX-License-Identifier: Linux-man-pages-copyleft
 .\"
@@ -312,6 +313,69 @@ on systems that support multiple hugetlb page sizes.
 More generally, the desired huge page size can be configured by encoding
 the base-2 logarithm of the desired page size in the six bits at the offset
 .BR MAP_HUGE_SHIFT .
+.TP
+.BR SHADOW_STACK_SET_MARKER " (since Linux 6.13)"
+.\" commit 3630e82ab6bd2642f0fc03b574783ccf2fb0c955
+Flag for the
+.BR map_shadow_stack ()
+system call
+(defined in
+.IR <asm\-generic/mman.h> ,
+not accepted by
+.BR mmap ()).
+Indicates that a top-of-stack marker
+suitable for use by unwinders
+should be added at the top of the newly mapped shadow stack region,
+above the stack-switch restore token
+placed when
+.B SHADOW_STACK_SET_TOKEN
+is also specified.
+.IP
+On arm64 (Guarded Control Stack),
+the top-of-stack marker is all bits 0;
+when
+.B SHADOW_STACK_SET_MARKER
+is combined with
+.B SHADOW_STACK_SET_TOKEN
+in
+.I flags
+to
+.BR map_shadow_stack (),
+an extra
+.I sizeof(unsigned long)
+(8-byte)
+zeroed frame is left at the top of the allocated region
+and the capability token is placed below it
+at
+.IR "addr + size \- 2 * sizeof(unsigned long)" .
+On arm64,
+.BR map_shadow_stack ()
+fails with
+.B EOPNOTSUPP
+if the system does not support Guarded Control Stack,
+.B EOVERFLOW
+if rounding
+.I size
+up to a page boundary overflows,
+.B EFAULT
+if writing the capability token fails,
+or
+.B EINVAL
+if
+.I flags
+contains bits other than
+.B SHADOW_STACK_SET_TOKEN
+and
+.BR SHADOW_STACK_SET_MARKER ,
+.I addr
+is not page-aligned,
+or
+.I size
+is 8 or not 8-byte aligned.
+When shadow stack support is not enabled in the kernel,
+.BR map_shadow_stack ()
+fails with
+.BR ENOSYS .
 (A value of zero in this bit field provides the default huge page size;
 the default huge page size can be discovered via the
 .I Hugepagesize
@@ -539,6 +603,12 @@ and
 .I length
 clashes with an existing mapping.
 .TP
+.B EFAULT
+For
+.BR map_shadow_stack ()
+on arm64,
+writing the capability token to the newly mapped shadow stack failed.
+.TP
 .B EINVAL
 We don't like
 .IR addr ,
@@ -559,6 +629,21 @@ contained none of
 .BR MAP_SHARED ,
 or
 .BR MAP_SHARED_VALIDATE .
+.TP
+.B EINVAL
+For
+.BR map_shadow_stack ()
+on arm64,
+.I flags
+contained bits other than
+.B SHADOW_STACK_SET_TOKEN
+and
+.BR SHADOW_STACK_SET_MARKER ,
+.I addr
+was not page-aligned,
+or
+.I size
+was 8 or not 8-byte aligned.
 .TP
 .B ENFILE
 .\" This is for shared anonymous segments
@@ -769,6 +854,13 @@ to a value greater than 0.
 .\" POSIX.1-2001: It shall be defined to -1 or 0 or 200112L.
 .\" -1: unavailable, 0: ask using sysconf().
 .\" glibc defines it to 1.
+.P
+.B SHADOW_STACK_SET_MARKER
+was added in Linux 6.13,
+alongside moving
+.B SHADOW_STACK_SET_TOKEN
+to
+.IR <asm\-generic/mman.h> .
 .SH NOTES
 Memory mapped by
 .BR mmap ()
