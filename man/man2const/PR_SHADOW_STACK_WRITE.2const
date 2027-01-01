@@ -1,0 +1,128 @@
+.TH PR_SHADOW_STACK_WRITE 2 "2027-01-01" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_shadow_stack_write \- allow writes to specific addresses in the shadow stack
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>  /* Definition of PR_* constants */
+#include <sys/prctl.h>
+.EE
+.PP
+.EX
+int prctl(PR_SET_SHADOW_STACK_STATUS, unsigned long status,
+          0L, 0L, 0L);
+int prctl(PR_GET_SHADOW_STACK_STATUS, unsigned long *status,
+          0L, 0L, 0L);
+int prctl(PR_LOCK_SHADOW_STACK_STATUS, unsigned long status,
+          0L, 0L, 0L);
+.EE
+.SH DESCRIPTION
+.B PR_SHADOW_STACK_WRITE
+(defined as
+.B (1UL << 1)
+in
+.IR <linux/prctl.h> )
+is a status bit flag for the shadow stack
+.BR prctl (2)
+interface.
+When set in
+.I status
+for
+.BR PR_SET_SHADOW_STACK_STATUS ,
+it enables writes to specific addresses in the shadow stack
+for the calling thread.
+.PP
+.B PR_SHADOW_STACK_WRITE
+may be combined by bitwise OR with the other shadow stack status flags:
+.TP
+.B PR_SHADOW_STACK_ENABLE
+Enable tracking and enforcement of shadow stacks,
+allocating a shadow stack for the calling thread
+if one is not already allocated.
+.TP
+.B PR_SHADOW_STACK_PUSH
+Enable pushing additional values onto the shadow stack.
+.PP
+Because each subfeature is controlled by an independent bit,
+an application can enable or disable
+.B PR_SHADOW_STACK_WRITE
+separately to limit exposure to features it does not need.
+.PP
+The calling thread's current shadow stack status bit mask
+(as configured via
+.BR PR_SET_SHADOW_STACK_STATUS )
+can be retrieved with
+.BR PR_GET_SHADOW_STACK_STATUS ,
+which writes the current mask to the
+.I unsigned long
+pointed to by
+.IR status .
+.PP
+Further changes to
+.B PR_SHADOW_STACK_WRITE
+(or any other bit, including undefined bits)
+can be prevented by locking those bits with
+.BR PR_LOCK_SHADOW_STACK_STATUS .
+.PP
+For all three shadow stack
+.BR prctl (2)
+operations, the trailing arguments
+.IR arg3 ,
+.IR arg4 ,
+and
+.I arg5
+must be zero.
+.PP
+On arm64 systems with Guarded Control Stack (GCS) support,
+.B PR_SHADOW_STACK_WRITE
+controls the
+.B GCSCRE0_EL1_STREn
+bit in the thread's EL0 GCS configuration.
+On architectures that do not implement the shadow stack
+.BR prctl (2)
+operations
+(for example, x86, which controls shadow stacks via
+.BR arch_prctl (2)),
+these operations fail with
+.BR EINVAL .
+.SH RETURN VALUE
+On success,
+.BR prctl (2)
+returns 0.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EINVAL
+The trailing arguments
+.IR arg3 ,
+.IR arg4 ,
+or
+.I arg5
+were nonzero;
+the architecture does not implement the shadow stack
+.BR prctl (2)
+interface;
+an unsupported bit was specified in
+.I status
+for
+.BR PR_SET_SHADOW_STACK_STATUS ;
+or, on arm64, the system does not support Guarded Control Stack (GCS)
+or the calling thread is a compatibility thread.
+.TP
+.B EPERM
+When supported on arm64,
+.B PR_SET_SHADOW_STACK_STATUS
+attempted to modify
+.B PR_SHADOW_STACK_WRITE
+or another status bit that was previously locked with
+.BR PR_LOCK_SHADOW_STACK_STATUS .
+.SH VERSIONS
+Added in Linux 6.13.
+.SH STANDARDS
+Linux.
+.SH SEE ALSO
+.BR arch_prctl (2),
+.BR prctl (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
