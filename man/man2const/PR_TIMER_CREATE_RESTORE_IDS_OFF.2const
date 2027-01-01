@@ -1,0 +1,160 @@
+.TH PR_TIMER_CREATE_RESTORE_IDS_OFF 2 "2027-01-01" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+pr_timer_create_restore_ids_off \- disable explicit timer ID restoration mode for timer_create
+.SH SYNOPSIS
+.EX
+#include <linux/prctl.h>
+#include <sys/prctl.h>
+.EE
+.PP
+.EX
+int prctl(PR_TIMER_CREATE_RESTORE_IDS, unsigned long ctrl,
+          0L, 0L, 0L);
+.EE
+.SH DESCRIPTION
+.B PR_TIMER_CREATE_RESTORE_IDS_OFF
+is a control value for the
+.B PR_TIMER_CREATE_RESTORE_IDS
+operation of
+.BR prctl (2),
+which controls the timer ID allocation mode of
+.BR timer_create (2)
+for Checkpoint/Restore in Userspace (CRIU) restore operations.
+.PP
+Passing
+.B PR_TIMER_CREATE_RESTORE_IDS_OFF
+as
+.I ctrl
+disables explicit timer ID restoration mode.
+When disabled,
+.BR timer_create (2)
+operates in its normal mode:
+it does not read from the user space
+.I timerid
+pointer and allocates the next available monotonically increasing timer ID.
+.PP
+Timer ID restoration mode is disabled by default.
+Explicitly allocating a timer ID while restoration mode is enabled advances
+the next timer ID counter past that ID, so after disabling restoration mode
+with
+.BR PR_TIMER_CREATE_RESTORE_IDS_OFF ,
+subsequent normal
+.BR timer_create (2)
+calls continue allocating timer IDs from that counter.
+.PP
+The valid values for
+.I ctrl
+are:
+.TP
+.B PR_TIMER_CREATE_RESTORE_IDS_OFF
+Disable explicit timer ID restoration mode.
+.TP
+.B PR_TIMER_CREATE_RESTORE_IDS_ON
+Enable explicit timer ID restoration mode.
+While enabled,
+.BR timer_create (2)
+reads the requested timer ID (in the range 0 to
+.BR INT_MAX )
+from the user space
+.I timerid
+pointer and allocates that ID if it is valid and not already in use.
+.TP
+.B PR_TIMER_CREATE_RESTORE_IDS_GET
+Return the current timer ID restoration mode state
+(0 if disabled, 1 if enabled).
+.PP
+The third, fourth, and fifth arguments to
+.BR prctl (2)
+must be 0.
+.PP
+This operation is intended for CRIU restore operations and should not be
+used for normal operations, as the result might be undefined.
+.SH RETURN VALUE
+On success,
+.BR prctl (2)
+with
+.B PR_TIMER_CREATE_RESTORE_IDS_OFF
+or
+.B PR_TIMER_CREATE_RESTORE_IDS_ON
+returns 0, and with
+.B PR_TIMER_CREATE_RESTORE_IDS_GET
+returns 0 if restoration mode is disabled or 1 if it is enabled.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EINVAL
+.I ctrl
+is not one of
+.BR PR_TIMER_CREATE_RESTORE_IDS_OFF ,
+.BR PR_TIMER_CREATE_RESTORE_IDS_ON ,
+or
+.BR PR_TIMER_CREATE_RESTORE_IDS_GET ;
+or any of the third, fourth, or fifth arguments to
+.BR prctl (2)
+is nonzero;
+or the kernel was built without
+.B CONFIG_POSIX_TIMERS
+support.
+.SH VERSIONS
+Added in Linux 6.15.
+.SH STANDARDS
+Linux.
+.SH EXAMPLES
+The following program enables explicit timer ID restoration mode,
+allocates a POSIX timer with an explicit ID using the raw
+.BR timer_create (2)
+system call, disables restoration mode with
+.BR PR_TIMER_CREATE_RESTORE_IDS_OFF ,
+and verifies that subsequent timer allocation resumes normal sequential
+assignment.
+.EX
+#include <linux/prctl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/prctl.h>
+#include <sys/syscall.h>
+#include <time.h>
+#include <unistd.h>
+int
+main(void)
+{
+    int id = 8;
+    if (prctl(PR_TIMER_CREATE_RESTORE_IDS,
+              PR_TIMER_CREATE_RESTORE_IDS_ON,
+              0L, 0L, 0L) == \-1) {
+        perror("prctl(ON)");
+        exit(EXIT_FAILURE);
+    }
+    if (syscall(SYS_timer_create, CLOCK_MONOTONIC,
+                NULL, &id) == \-1) {
+        perror("timer_create");
+        exit(EXIT_FAILURE);
+    }
+    if (syscall(SYS_timer_delete, id) == \-1) {
+        perror("timer_delete");
+        exit(EXIT_FAILURE);
+    }
+    if (prctl(PR_TIMER_CREATE_RESTORE_IDS,
+              PR_TIMER_CREATE_RESTORE_IDS_OFF,
+              0L, 0L, 0L) == \-1) {
+        perror("prctl(OFF)");
+        exit(EXIT_FAILURE);
+    }
+    if (syscall(SYS_timer_create, CLOCK_MONOTONIC,
+                NULL, &id) == \-1) {
+        perror("timer_create");
+        exit(EXIT_FAILURE);
+    }
+    printf("Next timer ID: %d\en", id);
+    syscall(SYS_timer_delete, id);
+    exit(EXIT_SUCCESS);
+}
+.EE
+.SH SEE ALSO
+.BR prctl (2),
+.BR timer_create (2),
+.BR timer_delete (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
