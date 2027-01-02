@@ -29,8 +29,9 @@ quick user-space access to the current CPU number and node ID;
 scheduler time slice extensions.
 .PP
 When
-.I flags
-is 0,
+.B RSEQ_FLAG_UNREGISTER
+is not set in
+.IR flags ,
 .BR rseq ()
 registers the
 .I rseq_len
@@ -38,18 +39,53 @@ bytes at
 .I rseq
 with abort-instruction signature
 .IR sig .
-Upon successful registration, the kernel zeroes
-.I rseq\->slice_ctrl
-and writes the read-only feature flags into
-.IR rseq\->flags .
+Upon successful registration, the kernel writes the read-only feature
+flags into
+.I rseq\->flags
+and, for extended registrations when
+.B CONFIG_RSEQ_SLICE_EXTENSION
+is enabled, zeroes
+.IR rseq\->slice_ctrl .
+.PP
+The
+.I flags
+argument may be 0 or one of the following values:
+.TP
+.B RSEQ_FLAG_SLICE_EXT_DEFAULT_ON
+Enable scheduler time slice extensions for the calling thread at
+registration time, avoiding a separate
+.BR prctl (2)
+call.
 When
+.B CONFIG_RSEQ_SLICE_EXTENSION
+is enabled at build and boot time and the registration uses the extended
+ABI (with
+.I rseq_len
+greater than the original 32-byte
+.I struct rseq
+size on an architecture using
+.BR CONFIG_GENERIC_IRQ_ENTRY ,
+aligned to
+.B AT_RSEQ_ALIGN
+and at least
+.B AT_RSEQ_FEATURE_SIZE
+bytes),
+the kernel enables time slice extensions for the calling thread and sets
+both
+.B RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE
+and
+.B RSEQ_CS_FLAG_SLICE_EXT_ENABLED
+in
+.IR rseq\->flags .
+If time slice extensions are not available or a legacy 32-byte
+registration is used, registration still succeeds without setting
+.BR RSEQ_CS_FLAG_SLICE_EXT_ENABLED .
+.TP
 .B RSEQ_FLAG_UNREGISTER
-is specified in
-.IR flags ,
-.BR rseq ()
-unregisters the previously registered area;
+Unregister the previously registered area.
 .B RSEQ_FLAG_UNREGISTER
-must not be combined with any other flag bits.
+must not be combined with any other flag bits (including
+.BR RSEQ_FLAG_SLICE_EXT_DEFAULT_ON ).
 .SS Time slice extension flags and control structure
 The
 .I flags
@@ -119,9 +155,14 @@ extension was granted; must only be read by user space.
 .SS Scheduler time slice extension workflow
 Using scheduler time slice extensions requires
 .B CONFIG_RSEQ_SLICE_EXTENSION
-enabled at build and boot time (enabled by default), a registered
+enabled at build and boot time (enabled by default), an extended
 .I struct rseq
-area for the thread, and per-thread enablement via
+area registered for the thread, and per-thread enablement either at
+registration time by passing
+.B RSEQ_FLAG_SLICE_EXT_DEFAULT_ON
+in
+.I flags
+or via
 .BR prctl (2):
 .PP
 .EX
@@ -187,12 +228,18 @@ points to an invalid or unwritable user-space address.
 .TP
 .B EINVAL
 .I flags
-contains an invalid combination of flags (such as combining
+contains unsupported flag bits or an invalid combination of flags (such as
+combining
 .B RSEQ_FLAG_UNREGISTER
-with other flag bits), or
+with
+.B RSEQ_FLAG_SLICE_EXT_DEFAULT_ON
+or other flag bits),
 .I rseq
-is misaligned.
+is misaligned, or
+.I rseq_len
+is invalid.
 .SH VERSIONS
+.BR RSEQ_FLAG_SLICE_EXT_DEFAULT_ON ,
 .BR RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT ,
 .BR RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE ,
 .BR RSEQ_CS_FLAG_SLICE_EXT_ENABLED_BIT ,
@@ -204,13 +251,19 @@ were added in Linux 7.0.
 Linux.
 .SH EXAMPLES
 The following program prints the
+.B RSEQ_FLAG_SLICE_EXT_DEFAULT_ON
+and
 .B RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT
-constant and verifies that an invalid flag combination returns
+constants and verifies that combining
+.B RSEQ_FLAG_UNREGISTER
+with
+.B RSEQ_FLAG_SLICE_EXT_DEFAULT_ON
+returns
 .BR EINVAL .
 Expected output:
 .PP
 .EX
-avail_bit=4 mask=0x10
+default_on=0x2 avail_bit=4 mask=0x10
 invalid_flags: EINVAL
 .EE
 .PP
@@ -228,11 +281,13 @@ main(void)
 {
     struct rseq rs = { 0 };
     long ret;
-    printf("avail_bit=%u mask=0x%x\en",
+    printf("default_on=0x%x avail_bit=%u mask=0x%x\en",
+           RSEQ_FLAG_SLICE_EXT_DEFAULT_ON,
            RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT,
            RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE);
     ret = syscall(SYS_rseq, &rs, sizeof(rs),
-                  RSEQ_FLAG_UNREGISTER | (1 << 30), 0);
+                  RSEQ_FLAG_UNREGISTER
+                  | RSEQ_FLAG_SLICE_EXT_DEFAULT_ON, 0);
     if (ret == \-1 && errno == EINVAL)
         printf("invalid_flags: EINVAL\en");
     return 0;
