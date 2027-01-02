@@ -103,7 +103,7 @@
       "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
     },
     "test_c_sha256": "55c80b018b6ff048d05f78044bae3cfa292ec94d726540b45e863339e1b946d7",
-    "man_sha256": "d4799939103c14fb0b96c4799b3c2b74ec45066e73ea491597e81a7590c68a07"
+    "man_sha256": "8f06a218126db40c8d3c9ea7f8acf7b5d05bbf048891199195441e0a4163e2fa"
   },
   "kernel_build": {
     "image": "bzImage-v7.4",
