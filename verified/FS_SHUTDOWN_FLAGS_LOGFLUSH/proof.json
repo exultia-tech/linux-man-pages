@@ -62,8 +62,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1409,
-      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1409 ms, rc=0)"
+      "duration_ms": 1408,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1408 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -78,7 +78,7 @@
       "summary": "Tier 1 + Tier 2 PASS (14 claims checked)"
     }
   ],
-  "qemu_output": "PASS: FS_SHUTDOWN_FLAGS_LOGFLUSH (0x1) and FS_IOC_SHUTDOWN constants verified\nPASS: ioctl(FS_IOC_SHUTDOWN) on /dev/null failed with ENOTTY\nPASS: ioctl(FS_IOC_SHUTDOWN) with NULL pointer failed with EFAULT\nPASS: ioctl(FS_IOC_SHUTDOWN) with invalid flag 0x3 failed with EINVAL\nPASS: ioctl(FS_IOC_SHUTDOWN) with FS_SHUTDOWN_FLAGS_LOGFLUSH succeeded[    0.768541] EXT4-fs (loop0): shut down requested (1)\n\nPASS: repeated ioctl(FS_IOC_SHUTDOWN) with FS_SHUTDOWN_FLAGS_LOGFLUSH returned 0\nPASS: fsync() after FS_SHUTDOWN_FLAGS_LOGFLUSH failed with EIO",
+  "qemu_output": "PASS: FS_SHUTDOWN_FLAGS_LOGFLUSH (0x1) and FS_IOC_SHUTDOWN constants verified\nPASS: ioctl(FS_IOC_SHUTDOWN) on /dev/null failed with ENOTTY\nPASS: ioctl(FS_IOC_SHUTDOWN) with NULL pointer failed with EFAULT\nPASS: ioctl(FS_IOC_SHUTDOWN) with invalid flag 0x3 failed with EINVAL\nPASS: ioctl(FS_IOC_SHUTDOWN) with FS_SHUTDOWN_FLAGS_LOGFLUSH succeeded[    0.774128] EXT4-fs (loop0): shut down requested (1)\n\nPASS: repeated ioctl(FS_IOC_SHUTDOWN) with FS_SHUTDOWN_FLAGS_LOGFLUSH returned 0\nPASS: fsync() after FS_SHUTDOWN_FLAGS_LOGFLUSH failed with EIO",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",

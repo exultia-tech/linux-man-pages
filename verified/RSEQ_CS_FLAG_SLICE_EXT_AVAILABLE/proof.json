@@ -57,8 +57,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 3920,
-      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 3920 ms, rc=0)"
+      "duration_ms": 1441,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1441 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -73,7 +73,7 @@
       "summary": "Tier 1 + Tier 2 PASS (9 claims checked)"
     }
   ],
-  "qemu_output": "PASS: constants RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT=4 RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE=0x10\nPASS: EINVAL returned for invalid rseq flags combination\nPASS: EINVAL returned for misaligned rseq pointer\nPASS: EFAULT returned for unwritable PROT_READ rseq area\nPASS: v1 rseq registration (len=32) left RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE clear (flags=0x0)\nPASS: v2 rseq registration (len=64) set RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE (flags=0x10, slice_ctrl=0, cpu_id=1)\nPASS: prctl PR_RSEQ_SLICE_EXTENSION toggled RSEQ_CS_FLAG_SLICE_EXT_ENABLED while preserving RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE\nPASS: v2 rseq registration with RSEQ_FLAG_SLICE_EXT_DEFAULT_ON set RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE | RSEQ_CS_FLAG_SLICE_EXT_ENABLED (flags=0x30)",
+  "qemu_output": "PASS: constants RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT=4 RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE=0x10\nPASS: EINVAL returned for invalid rseq flags combination\nPASS: EINVAL returned for misaligned rseq pointer\nPASS: EFAULT returned for unwritable PROT_READ rseq area\nPASS: v1 rseq registration (len=32) left RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE clear (flags=0x0)\nPASS: v2 rseq registration (len=64) set RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE (flags=0x10, slice_ctrl=0, cpu_id=0)\nPASS: prctl PR_RSEQ_SLICE_EXTENSION toggled RSEQ_CS_FLAG_SLICE_EXT_ENABLED while preserving RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE\nPASS: v2 rseq registration with RSEQ_FLAG_SLICE_EXT_DEFAULT_ON set RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE | RSEQ_CS_FLAG_SLICE_EXT_ENABLED (flags=0x30)",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
