@@ -127,18 +127,22 @@ def check_proof_semantic_parity(
     test_c_code: str,
     qemu_output: str,
     is_new_page: bool,
+    *,
+    doc_modified: bool = True,
+    claimed_errnos: list[str] | None = None,
 ) -> list[str]:
     """Standalone Tier 1 semantic parity checks for CI/security_scan (no kernel git tree needed)."""
-    if not is_new_page:
+    if not is_new_page and doc_modified:
         return []
     issues: list[str] = []
-    upper_words = set(re.findall(r"\b[A-Z][A-Z0-9_]{3,}\b", man_content))
-    bad_internal = sorted(upper_words & _BANNED_INTERNAL_ERRNOS)
-    if bad_internal:
-        issues.append(f"banned internal errno(s) in new page: {', '.join(bad_internal)}")
-    sm = _SAFETY_ATTR_RE.search(man_content)
-    if sm:
-        issues.append(f"unverified safety attribute in new page: {sm.group(0)}")
+    if is_new_page:
+        upper_words = set(re.findall(r"\b[A-Z][A-Z0-9_]{3,}\b", man_content))
+        bad_internal = sorted(upper_words & _BANNED_INTERNAL_ERRNOS)
+        if bad_internal:
+            issues.append(f"banned internal errno(s) in new page: {', '.join(bad_internal)}")
+        sm = _SAFETY_ATTR_RE.search(man_content)
+        if sm:
+            issues.append(f"unverified safety attribute in new page: {sm.group(0)}")
 
     m_err = _SH_ERRORS_RE.search(man_content)
     errors_sec = m_err.group(1) if m_err else ""
@@ -176,33 +180,43 @@ def check_proof_semantic_parity(
                 fail_errnos.add(mr.group(1))
 
     if qemu_output.strip():
-        for err, body in body_map.items():
-            blow = body.lower()
-            if err == "ENOSYS" and (re.search(r"\bCONFIG_[A-Z0-9_]+\b", body) or "architecture" in blow):
-                continue
-            if err == "EPERM" and re.search(r"\b32\\?-bit\b|\bCONFIG_64BIT\b", body, re.IGNORECASE):
-                continue
-            if err == "ENOMEM" and "unmapped" not in blow and re.search(r"\b(?:insufficient\s+(?:kernel\s+)?memory|kmalloc|kvzalloc|out\s+of\s+memory|allocat(?:e|ion))\b", blow):
-                continue
-            if err == "EFAULT" and (sym.upper().startswith("PR_GET_CFI") or sym.upper().startswith("PR_CFI_")):
-                continue
-            if err == "ENOTSUPP" and "524" in body:
-                continue
-            if err == "E2BIG" and re.search(r"\bXATTR_LIST_MAX\b", body):
-                continue
-            if err == "ENOTSUP" and sym.upper() == "LISTXATTRAT" and re.search(r"\b(?:fuse|ecryptfs)\b", blow):
-                continue
-            if (
-                re.search(
-                    r"\b(?:arm64|aarch64|riscv(?:64)?|risc\\?-v|s390x?|ppc(?:64)?|powerpc|loongarch|CONFIG_(?:ARM64|RISCV|S390|PPC)[A-Z0-9_]*)\b",
-                    body,
-                    re.IGNORECASE,
-                )
-                and not re.search(r"\bx86(?:_64)?\b", body, re.IGNORECASE)
-            ):
-                continue
-            if err not in pass_errnos:
-                issues.append(f"documented .SH ERRORS '{err}' not triggered on any PASS: line in qemu_output")
+        if not doc_modified and not is_new_page:
+            for ec in claimed_errnos or []:
+                ecs = str(ec)
+                if not re.fullmatch(r"E[A-Z0-9]{2,}", ecs):
+                    continue
+                if body_map and ecs not in body_map:
+                    issues.append(f"baseline claimed errno '{ecs}' not found in .SH ERRORS")
+                if ecs not in pass_errnos:
+                    issues.append(f"baseline claimed errno '{ecs}' not triggered on any PASS: line in qemu_output")
+        else:
+            for err, body in body_map.items():
+                blow = body.lower()
+                if err == "ENOSYS" and (re.search(r"\bCONFIG_[A-Z0-9_]+\b", body) or "architecture" in blow):
+                    continue
+                if err == "EPERM" and re.search(r"\b32\\?-bit\b|\bCONFIG_64BIT\b", body, re.IGNORECASE):
+                    continue
+                if err == "ENOMEM" and "unmapped" not in blow and re.search(r"\b(?:insufficient\s+(?:kernel\s+)?memory|kmalloc|kvzalloc|out\s+of\s+memory|allocat(?:e|ion))\b", blow):
+                    continue
+                if err == "EFAULT" and (sym.upper().startswith("PR_GET_CFI") or sym.upper().startswith("PR_CFI_")):
+                    continue
+                if err == "ENOTSUPP" and "524" in body:
+                    continue
+                if err == "E2BIG" and re.search(r"\bXATTR_LIST_MAX\b", body):
+                    continue
+                if err == "ENOTSUP" and sym.upper() == "LISTXATTRAT" and re.search(r"\b(?:fuse|ecryptfs)\b", blow):
+                    continue
+                if (
+                    re.search(
+                        r"\b(?:arm64|aarch64|riscv(?:64)?|risc\\?-v|s390x?|ppc(?:64)?|powerpc|loongarch|CONFIG_(?:ARM64|RISCV|S390|PPC)[A-Z0-9_]*)\b",
+                        body,
+                        re.IGNORECASE,
+                    )
+                    and not re.search(r"\bx86(?:_64)?\b", body, re.IGNORECASE)
+                ):
+                    continue
+                if err not in pass_errnos:
+                    issues.append(f"documented .SH ERRORS '{err}' not triggered on any PASS: line in qemu_output")
 
         is_sec23 = bool(re.search(r"\.(?:2|3)(?:const|type)?$", target_path))
         if is_sec23:
@@ -814,9 +828,20 @@ def scan_verified_dir(
         except (OSError, json.JSONDecodeError):
             mf_bz_sha = ""
 
+    all_proof_paths = sorted(verified_dir.glob("*/proof.json"))
+    modified_man_paths: set[Path] = set()
+    for _pp in all_proof_paths:
+        try:
+            _pd = json.loads(_pp.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        _tr = str(_pd.get("target_path") or "").strip()
+        if _tr and bool(_pd.get("doc_modified", True)):
+            modified_man_paths.add(root / _tr)
+
     with tempfile.TemporaryDirectory(prefix="manpages-exscan-") as td:
         td_path = Path(td)
-        for proof_path in sorted(verified_dir.glob("*/proof.json")):
+        for proof_path in all_proof_paths:
             checked_proofs += 1
             rel_proof = _rel(proof_path, root)
             try:
@@ -879,6 +904,8 @@ def scan_verified_dir(
                     test_c_code=test_txt_for_sem,
                     qemu_output=str(proof.get("qemu_output") or ""),
                     is_new_page=bool(proof.get("is_new_page")),
+                    doc_modified=bool(proof.get("doc_modified", True)),
+                    claimed_errnos=list(((proof.get("claims") or {}).get("errno_cases")) or []),
                 ):
                     findings.append(_finding("proof-semantic-mismatch", "error", rel_proof, 1, sem_err))
 
@@ -988,22 +1015,23 @@ def scan_verified_dir(
             has_tbl_hdr = first_ln.endswith('\\" t')
             if has_ts != has_tbl_hdr:
                 findings.append(_finding("roff-tbl-header", "error", rel_man, 1, "Upstream lint-man-tbl: mismatch between '\\\" t' header and .TS table"))
-            for ex_idx, (ex_line, code) in enumerate(extract_c_examples(man_txt)):
-                checked_examples += 1
-                ex_file = td_path / f"{man_fp.stem}_ex{ex_idx}.c"
-                ex_file.write_text(code, encoding="utf-8")
-                ex_findings = scan_c_file(
-                    ex_file,
-                    root=td_path,
-                    uapi_dir=uapi_dir,
-                    glibc_inc=glibc_inc,
-                    compat_header=compat_header,
-                    display_rel=f"{rel_man}#.EX-{ex_idx}",
-                    extra_warnings=False,
-                )
-                for ef in ex_findings:
-                    ef["line"] = ex_line
-                findings.extend(ex_findings)
+            if man_fp in modified_man_paths:
+                for ex_idx, (ex_line, code) in enumerate(extract_c_examples(man_txt)):
+                    checked_examples += 1
+                    ex_file = td_path / f"{man_fp.stem}_ex{ex_idx}.c"
+                    ex_file.write_text(code, encoding="utf-8")
+                    ex_findings = scan_c_file(
+                        ex_file,
+                        root=td_path,
+                        uapi_dir=uapi_dir,
+                        glibc_inc=glibc_inc,
+                        compat_header=compat_header,
+                        display_rel=f"{rel_man}#.EX-{ex_idx}",
+                        extra_warnings=False,
+                    )
+                    for ef in ex_findings:
+                        ef["line"] = ex_line
+                    findings.extend(ex_findings)
 
     return checked_proofs, checked_examples, findings
 

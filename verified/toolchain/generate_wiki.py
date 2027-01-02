@@ -829,9 +829,10 @@ def _render_verified_page(
         "",
     ]
     buckets = [
-        ("P0 Linux Syscalls", [p for p in proofs if p.get("priority") == "P0"]),
-        ("P1 Linux UAPI Flags & Ioctls", [p for p in proofs if p.get("priority") != "P0" and p.get("source") != "glibc_symbol"]),
-        ("glibc 2.42–2.44 Symbols", [p for p in proofs if p.get("source") == "glibc_symbol"]),
+        ("P0 Linux Syscalls", [p for p in proofs if p.get("priority") == "P0" and p.get("doc_modified", True) is not False]),
+        ("P1 Linux UAPI Flags & Ioctls", [p for p in proofs if p.get("priority") not in ("P0", "P3") and p.get("source") != "glibc_symbol" and p.get("doc_modified", True) is not False]),
+        ("glibc 2.42–2.44 Symbols", [p for p in proofs if p.get("source") == "glibc_symbol" and p.get("doc_modified", True) is not False]),
+        ("P3 Legacy Baseline Verifications (0 Doc Edits)", [p for p in proofs if p.get("priority") == "P3" or p.get("doc_modified") is False]),
     ]
     for heading, items in buckets:
         lines.extend([f"## {heading} ({len(items)})", ""])
@@ -839,8 +840,8 @@ def _render_verified_page(
             lines.extend(["_None yet._", ""])
             continue
         lines.extend([
-            "| Symbol | Release | Target Page | KVM Build | KVM Time | Commit | Artifacts |",
-            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+            "| Symbol | Release | Target Page | Doc Lineage | KVM Build | KVM Time | Commit | Artifacts |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
         ])
         for p in items:
             sym = str(p.get("symbol") or "")
@@ -848,6 +849,13 @@ def _render_verified_page(
             tgt = str(p.get("target_path") or "")
             wslug = slug_by_full_rel.get(tgt, "")
             tgt_lbl = f"[{md_code(tgt)}]({wslug})" if wslug else md_code(tgt)
+            vmode = str(p.get("verification_mode") or "")
+            if vmode == "new_page" or p.get("is_new_page"):
+                lin_lbl = "New Page"
+            elif vmode == "baseline_verified" or p.get("doc_modified") is False:
+                lin_lbl = "Baseline (0 edits)"
+            else:
+                lin_lbl = "Updated Doc"
             kb = p.get("kernel_build") or ((p.get("toolchain") or {}).get("kernel_build") if isinstance(p.get("toolchain"), dict) else None) or {}
             kb_rel = str(kb.get("kernel_release") or "")
             if not kb_rel:
@@ -863,6 +871,8 @@ def _render_verified_page(
             sha = str(p.get("introduced_commit") or "")
             if sha and p.get("source") == "glibc_symbol":
                 c_cell = f"[`{sha[:12]}`](https://sourceware.org/git/?p=glibc.git;a=commit;h={sha})"
+            elif sha and str(p.get("source") or "").startswith("legacy_"):
+                c_cell = f"[`{sha[:12]}`](https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/commit/?id={sha})"
             elif sha:
                 c_cell = f"[`{sha[:12]}`](https://git.kernel.org/torvalds/c/{sha[:12]})"
             else:
@@ -873,7 +883,7 @@ def _render_verified_page(
                 f"[proof.json]({_blob_url(repo_slug, branch, f'verified/{sym}/proof.json')})",
             ]
             lines.append(
-                f"| {md_code(sym)} | {ver} | {tgt_lbl} | {kb_cell} | `{q_ms} ms` | {c_cell} | {' · '.join(links)} |"
+                f"| {md_code(sym)} | {ver} | {tgt_lbl} | {lin_lbl} | {kb_cell} | `{q_ms} ms` | {c_cell} | {' · '.join(links)} |"
             )
         lines.append("")
     return "\n".join(lines)

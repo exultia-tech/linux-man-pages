@@ -62,8 +62,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1493,
-      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1493 ms, rc=0)"
+      "duration_ms": 1448,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1448 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -78,7 +78,7 @@
       "summary": "Tier 1 + Tier 2 PASS (16 claims checked)"
     }
   ],
-  "qemu_output": "PASS: PIDFD_INFO_PID returned automatically with mask=0 (pid=70, tgid=70, ppid=1)\nPASS: PIDFD_INFO_PID succeeded on PIDFD_THREAD pidfd\nPASS: PIDFD_INFO_PID returned matching pid/tgid/ppid for live child\nPASS: PIDFD_INFO_SIZE_VER0 populated PIDFD_INFO_PID and cleared oversized bits\nPASS: PIDFD_INFO_SUPPORTED_MASK advertises PIDFD_INFO_PID\nPASS: PIDFD_GET_INFO returned ESRCH for reaped task without PIDFD_INFO_EXIT\nPASS: PIDFD_INFO_PID cleared on reaped task when PIDFD_INFO_EXIT is returned\nPASS: PIDFD_GET_INFO returned EINVAL for NULL argument\nPASS: PIDFD_GET_INFO returned EFAULT for inaccessible argument\nPASS: PIDFD_GET_INFO returned ENOTTY for undersized command (< PIDFD_INFO_SIZE_VER0)\nPASS: PIDFD_GET_INFO returned EREMOTE for task outside caller PID namespace",
+  "qemu_output": "PASS: PIDFD_INFO_PID returned automatically with mask=0 (pid=71, tgid=71, ppid=1)\nPASS: PIDFD_INFO_PID succeeded on PIDFD_THREAD pidfd\nPASS: PIDFD_INFO_PID returned matching pid/tgid/ppid for live child\nPASS: PIDFD_INFO_SIZE_VER0 populated PIDFD_INFO_PID and cleared oversized bits\nPASS: PIDFD_INFO_SUPPORTED_MASK advertises PIDFD_INFO_PID\nPASS: PIDFD_GET_INFO returned ESRCH for reaped task without PIDFD_INFO_EXIT\nPASS: PIDFD_INFO_PID cleared on reaped task when PIDFD_INFO_EXIT is returned\nPASS: PIDFD_GET_INFO returned EINVAL for NULL argument\nPASS: PIDFD_GET_INFO returned EFAULT for inaccessible argument\nPASS: PIDFD_GET_INFO returned ENOTTY for undersized command (< PIDFD_INFO_SIZE_VER0)\nPASS: PIDFD_GET_INFO returned EREMOTE for task outside caller PID namespace",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -126,5 +126,7 @@
     "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
     "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
     "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
-  }
+  },
+  "doc_modified": true,
+  "verification_mode": "drift_updated"
 }

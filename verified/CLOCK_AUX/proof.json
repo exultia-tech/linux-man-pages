@@ -54,8 +54,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1637,
-      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1637 ms, rc=0)"
+      "duration_ms": 1518,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1518 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -70,7 +70,7 @@
       "summary": "Tier 1 + Tier 2 PASS (10 claims checked)"
     }
   ],
-  "qemu_output": "PASS: UAPI constants CLOCK_AUX=16 MAX_AUX_CLOCKS=8 CLOCK_AUX_LAST=23\nPASS: CLOCK_REALTIME getres=(0.000000001) gettime=(1798856534.523681916)\nPASS: CLOCK_MONOTONIC gettime=(0.730529986)\nPASS: CLOCK_AUX+0 (id=16) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+0 (id=16) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) inactive gettime errno=22 (Invalid argument)\nPASS: clock_gettime(CLOCK_AUX - 1=15) returned EINVAL\nPASS: clock_gettime(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_getres(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_settime(CLOCK_AUX_LAST + 1=24) returned EINVAL",
+  "qemu_output": "PASS: UAPI constants CLOCK_AUX=16 MAX_AUX_CLOCKS=8 CLOCK_AUX_LAST=23\nPASS: CLOCK_REALTIME getres=(0.000000001) gettime=(1798860784.194496096)\nPASS: CLOCK_MONOTONIC gettime=(0.750676839)\nPASS: CLOCK_AUX+0 (id=16) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+0 (id=16) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+1 (id=17) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+2 (id=18) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+3 (id=19) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+4 (id=20) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+5 (id=21) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+6 (id=22) inactive gettime errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) getres inactive errno=22 (Invalid argument)\nPASS: CLOCK_AUX+7 (id=23) inactive gettime errno=22 (Invalid argument)\nPASS: clock_gettime(CLOCK_AUX - 1=15) returned EINVAL\nPASS: clock_gettime(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_getres(CLOCK_AUX_LAST + 1=24) returned EINVAL\nPASS: clock_settime(CLOCK_AUX_LAST + 1=24) returned EINVAL",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -118,5 +118,7 @@
     "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
     "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
     "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
-  }
+  },
+  "doc_modified": true,
+  "verification_mode": "drift_updated"
 }
