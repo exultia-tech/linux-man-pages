@@ -4,52 +4,60 @@ fs_ioc_shutdown \- force a filesystem shutdown
 .SH SYNOPSIS
 .EX
 #include <linux/fs.h>
+#include <stdint.h>
 #include <sys/ioctl.h>
-int ioctl(int fd, FS_IOC_SHUTDOWN, __u32 *flags);
+.PP
+int ioctl(int fd, FS_IOC_SHUTDOWN, uint32_t *flags);
 .EE
 .SH DESCRIPTION
 The
 .B FS_IOC_SHUTDOWN
-.BR ioctl (2)
-operation forces a shutdown of the mounted filesystem associated with
-the file descriptor
+operation (
+.B _IOR('X', 125, __u32)
+) forces a shutdown of the filesystem containing the file referred to by
 .IR fd .
-Once a filesystem has been shut down, subsequent filesystem operations
-such as
-.BR fsync (2)
-or
-.BR syncfs (2)
-fail with
-.BR EIO .
-If the filesystem is already shut down, invoking
-.B FS_IOC_SHUTDOWN
-again succeeds and returns 0.
 .PP
-The third argument,
-.IR flags ,
-points to an unsigned 32\-bit integer specifying how pending log and
-data writes are handled before the shutdown takes effect.
-It must be one of the following constants defined in
-.IR <linux/fs.h> :
+Historically, individual filesystems such as XFS, ext4, and Btrfs
+implemented filesystem-specific shutdown or going down ioctls using the
+same numeric request value.
+.B FS_IOC_SHUTDOWN
+provides a generic VFS definition in
+.I <linux/fs.h>
+with standardized
+.B FS_SHUTDOWN_*
+flag names for filesystems such as NTFS and for unifying existing
+implementations.
+.PP
+The
+.I flags
+argument points to an unsigned 32-bit integer specifying the shutdown
+behavior.
+It must be set to one of the following values:
 .TP
 .B FS_SHUTDOWN_FLAGS_DEFAULT
-(0x0)
-Perform a default shutdown, flushing pending data and log metadata
-before marking the filesystem shut down.
-On filesystems such as ntfs, this freezes and thaws the underlying
-block device before setting the shutdown state.
+Value 0x0.
+Perform the default filesystem shutdown.
+In the NTFS implementation, this freezes and thaws the underlying block
+device before marking the volume shut down.
 .TP
 .B FS_SHUTDOWN_FLAGS_LOGFLUSH
-(0x1)
-Flush the filesystem log without flushing pending file data, then mark
-the filesystem shut down.
-On filesystems such as ntfs, this freezes and thaws the underlying
-block device before setting the shutdown state.
+Value 0x1.
+Flush the log but not data before shutting down the filesystem.
+In the NTFS implementation, this freezes and thaws the underlying block
+device before marking the volume shut down.
 .TP
 .B FS_SHUTDOWN_FLAGS_NOLOGFLUSH
-(0x2)
-Mark the filesystem shut down immediately without flushing the log or
-pending file data.
+Value 0x2.
+Shut down the filesystem without flushing the log or data.
+In the NTFS implementation, this marks the volume shut down immediately
+without freezing or thawing the underlying block device.
+.PP
+If the filesystem is already shut down,
+.B FS_IOC_SHUTDOWN
+returns 0.
+Once a filesystem is marked shut down, subsequent filesystem
+synchronization operations fail with
+.BR EIO .
 .SH RETURN VALUE
 On success, 0 is returned.
 On error, \-1 is returned, and
@@ -84,60 +92,72 @@ The filesystem associated with
 does not support
 .BR FS_IOC_SHUTDOWN .
 .SH VERSIONS
+The generic
 .B FS_IOC_SHUTDOWN
-and the
-.BR FS_SHUTDOWN_FLAGS_DEFAULT ,
-.BR FS_SHUTDOWN_FLAGS_LOGFLUSH ,
-and
-.B FS_SHUTDOWN_FLAGS_NOLOGFLUSH
-definitions were added to
-.I <linux/fs.h>
-in Linux 7.1.
+ioctl and
+.B FS_SHUTDOWN_FLAGS_*
+definitions were added in Linux 7.1.
 .SH STANDARDS
 Linux.
 .SH EXAMPLES
-The following program invokes
-.B FS_IOC_SHUTDOWN
-with an invalid flag value on a file descriptor opened from a
-supporting filesystem mount point, expecting
-.BR EINVAL :
-.PP
+The following program probes an invalid flag value and then forces a
+shutdown of the filesystem containing
+.I argv[1]
+using
+.BR FS_SHUTDOWN_FLAGS_NOLOGFLUSH .
+When invoked on a filesystem that supports
+.BR FS_IOC_SHUTDOWN ,
+the expected output is:
 .EX
-$ ./probe /mnt/fs
-ioctl(FS_IOC_SHUTDOWN): Invalid argument
+invalid flags: errno=22 (Invalid argument)
+FS_SHUTDOWN_FLAGS_NOLOGFLUSH: ret=0
 .EE
-.PP
+.SS Program source
 .EX
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/fs.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
+.PP
 int
 main(int argc, char *argv[])
 {
-    int fd;
-    __u32 flags = 0x3;
-    if (argc != 2)
-        return 1;
+    int       fd;
+    uint32_t  flags;
+.PP
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <path>\en", argv[0]);
+        return EXIT_FAILURE;
+    }
     fd = open(argv[1], O_RDONLY);
     if (fd == \-1) {
         perror("open");
-        return 1;
+        return EXIT_FAILURE;
     }
+    flags = 3;
+    if (ioctl(fd, FS_IOC_SHUTDOWN, &flags) == \-1)
+        printf("invalid flags: errno=%d (%s)\en",
+               errno, strerror(errno));
+    flags = FS_SHUTDOWN_FLAGS_NOLOGFLUSH;
     if (ioctl(fd, FS_IOC_SHUTDOWN, &flags) == \-1) {
-        perror("ioctl(FS_IOC_SHUTDOWN)");
+        perror("FS_IOC_SHUTDOWN");
         close(fd);
-        return errno == EINVAL ? 0 : 1;
+        return EXIT_FAILURE;
     }
+    printf("FS_SHUTDOWN_FLAGS_NOLOGFLUSH: ret=0\en");
     close(fd);
-    return 0;
+    return EXIT_SUCCESS;
 }
 .EE
 .SH SEE ALSO
 .BR fsync (2),
 .BR ioctl (2),
+.BR sync (2),
 .BR syncfs (2)
 .\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
 .\" SPDX-License-Identifier: BSD-3-Clause
