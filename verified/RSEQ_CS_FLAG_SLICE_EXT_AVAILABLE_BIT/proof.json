@@ -1,0 +1,129 @@
+{
+  "item_id": 188,
+  "symbol": "RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT",
+  "source": "linux_uapi",
+  "category": "rseq",
+  "priority": "P1",
+  "target_path": "man/man2/rseq.2",
+  "is_new_page": true,
+  "doc_modified": true,
+  "verification_mode": "new_page",
+  "introduced_commit": "d7a5da7a0f7fa7ff081140c4f6f971db98882703",
+  "introduced_version": "Linux 7.0",
+  "attempt": 4,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Added man/man2/rseq.2 documenting RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT, RSEQ_CS_FLAG_SLICE_EXT_ENABLED_BIT, and struct rseq_slice_ctrl introduced in Linux 7.0, with a C test verifying rseq() registration, slice_ctrl zeroing, flag consistency with PR_RSEQ_SLICE_EXTENSION, and EFAULT/EINVAL error paths.",
+  "claims": {
+    "symbols": [
+      "RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT",
+      "RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE",
+      "RSEQ_CS_FLAG_SLICE_EXT_ENABLED_BIT",
+      "RSEQ_CS_FLAG_SLICE_EXT_ENABLED",
+      "struct rseq_slice_ctrl"
+    ],
+    "headers": [
+      "linux/rseq.h"
+    ],
+    "introduced_commit": "d7a5da7a0f7fa7ff081140c4f6f971db98882703",
+    "introduced_version": "Linux 7.0",
+    "errno_cases": [
+      "EFAULT",
+      "EINVAL"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 58,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 88,
+      "summary": "Verified 5 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 1522,
+      "summary": "Verified d7a5da7a0f7f -> Linux 7.0"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 378,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3682,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 3682 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 131,
+      "summary": "Checked 16 constant(s), 2 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 39523,
+      "summary": "Tier 1 + Tier 2 PASS (21 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: UAPI constants RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT=4 (0x10) and RSEQ_CS_FLAG_SLICE_EXT_ENABLED_BIT=5 (0x20) verified\nPASS: rseq() with RSEQ_FLAG_UNREGISTER | (1 << 30) failed with EINVAL\nPASS: rseq() with misaligned pointer failed with EINVAL\nPASS: rseq() with PROT_NONE buffer failed with EFAULT\nPASS: rseq() registration succeeded; slice_ctrl zeroed; flags=0x10 (avail=1)\nPASS: PR_RSEQ_SLICE_EXTENSION enable/query/disable matched RSEQ_CS_FLAG_SLICE_EXT_ENABLED_BIT\nPASS: rseq() unregistration succeeded",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "kernel_build": {
+      "image": "bzImage-v7.4",
+      "label": "v7.4",
+      "ref": "v7.4",
+      "kernel_release": "7.4.0-g87b69755cfd3",
+      "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+      "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+      "kernel_git_short": "87b69755cfd3",
+      "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+      "tree_clean": true,
+      "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+      "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+      "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+    },
+    "test_c_sha256": "e8e0f73ea098bdacf174da1cd6277e721bfa3f48effa21bf0ed65f71f3b509ab",
+    "man_sha256": "e47ebf8ec0f58a774f3c5fd001473914e31c4231b7252169e3fb689e7b97f22f"
+  },
+  "kernel_build": {
+    "image": "bzImage-v7.4",
+    "label": "v7.4",
+    "ref": "v7.4",
+    "kernel_release": "7.4.0-g87b69755cfd3",
+    "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+    "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+    "kernel_git_short": "87b69755cfd3",
+    "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+    "tree_clean": true,
+    "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+    "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+    "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+  }
+}

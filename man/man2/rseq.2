@@ -1,0 +1,245 @@
+.TH RSEQ 2 "2027-01-02" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+rseq \- register or unregister a restartable sequences area
+.SH SYNOPSIS
+.EX
+#include <linux/rseq.h>
+#include <stdint.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+.EE
+.PP
+.EX
+int syscall(SYS_rseq, struct rseq *rseq, uint32_t rseq_len,
+            int flags, uint32_t sig);
+.EE
+.SH DESCRIPTION
+The
+.BR rseq ()
+system call registers or unregisters a per-thread user-space
+.I struct rseq
+memory area shared between the kernel and user space.
+This area supports three purposes:
+.IP \(bu 3
+user-space restartable sequences for per-CPU updates without heavyweight
+atomic operations;
+.IP \(bu 3
+quick user-space access to the current CPU number and node ID;
+.IP \(bu 3
+scheduler time slice extensions.
+.PP
+When
+.I flags
+is 0,
+.BR rseq ()
+registers the
+.I rseq_len
+bytes at
+.I rseq
+with abort-instruction signature
+.IR sig .
+Upon successful registration, the kernel zeroes
+.I rseq\->slice_ctrl
+and writes the read-only feature flags into
+.IR rseq\->flags .
+When
+.B RSEQ_FLAG_UNREGISTER
+is specified in
+.IR flags ,
+.BR rseq ()
+unregisters the previously registered area;
+.B RSEQ_FLAG_UNREGISTER
+must not be combined with any other flag bits.
+.SS Time slice extension flags and control structure
+The
+.I flags
+field of
+.I struct rseq
+exposes read-only feature and status bits so user space can query time
+slice extension availability and enablement without a system call:
+.TP
+.B RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT
+Bit 4 (mask
+.BR RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE ).
+Set by the kernel on registration when
+.B CONFIG_RSEQ_SLICE_EXTENSION
+is enabled, indicating that scheduler time slice extensions are available.
+.TP
+.B RSEQ_CS_FLAG_SLICE_EXT_ENABLED_BIT
+Bit 5 (mask
+.BR RSEQ_CS_FLAG_SLICE_EXT_ENABLED ).
+Set by the kernel when scheduler time slice extensions are enabled for the
+calling thread.
+.PP
+Both bits are read-only for user space and are provided for informational
+purposes.
+Bits 0 through 2,
+.BR RSEQ_CS_FLAG_NO_RESTART_ON_PREEMPT_BIT ,
+.BR RSEQ_CS_FLAG_NO_RESTART_ON_SIGNAL_BIT ,
+and
+.BR RSEQ_CS_FLAG_NO_RESTART_ON_MIGRATE_BIT ,
+along with their masks
+.BR RSEQ_CS_FLAG_NO_RESTART_ON_PREEMPT ,
+.BR RSEQ_CS_FLAG_NO_RESTART_ON_SIGNAL ,
+and
+.BR RSEQ_CS_FLAG_NO_RESTART_ON_MIGRATE ,
+are historical and unsupported, with bit 3 left as an intentional gap.
+.PP
+The
+.I slice_ctrl
+member of
+.I struct rseq
+is a
+.I struct rseq_slice_ctrl
+used for CPU-local communication of time slice extension requests and
+grants between user space and the kernel:
+.PP
+.EX
+struct rseq_slice_ctrl {
+    union {
+        __u32   all;
+        struct {
+            __u8    request;
+            __u8    granted;
+        };
+    };
+};
+.EE
+.TP
+.I all
+Compound 32-bit representation of the control structure.
+.TP
+.I request
+Set to 1 by user space to request a time slice extension; cleared by user
+space or the kernel.
+.TP
+.I granted
+Set to 1 and cleared by the kernel to indicate whether a time slice
+extension was granted; must only be read by user space.
+.SS Scheduler time slice extension workflow
+Using scheduler time slice extensions requires
+.B CONFIG_RSEQ_SLICE_EXTENSION
+enabled at build and boot time (enabled by default), a registered
+.I struct rseq
+area for the thread, and per-thread enablement via
+.BR prctl (2):
+.PP
+.EX
+prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_SET,
+      PR_RSEQ_SLICE_EXT_ENABLE, 0, 0);
+.EE
+.PP
+The current enablement state can also be queried with
+.BR prctl (2):
+.PP
+.EX
+prctl(PR_RSEQ_SLICE_EXTENSION, PR_RSEQ_SLICE_EXTENSION_GET,
+      0, 0, 0);
+.EE
+.PP
+Once enabled, a thread requests an extension before entering a critical
+section by setting
+.I rseq\->slice_ctrl.request
+to 1.
+If the thread is interrupted and the interrupt results in a reschedule
+request, the kernel may grant a time slice extension (whose length is
+determined by the
+.I rseq_slice_extension_nsec
+sysctl), clear
+.IR rseq\->slice_ctrl.request ,
+set
+.I rseq\->slice_ctrl.granted
+to 1, and return to user space instead of scheduling out.
+If the thread is later rescheduled, the kernel clears
+.IR rseq\->slice_ctrl.granted .
+.PP
+Upon leaving the critical section, user space clears
+.I rseq\->slice_ctrl.request
+and checks
+.IR rseq\->slice_ctrl.granted .
+If
+.I granted
+is set, user space invokes
+.BR rseq_slice_yield ()
+to relinquish the CPU; the kernel arms a timer to prevent abuse if user
+space fails to yield.
+If both
+.I request
+and
+.I granted
+are 0, the grant was revoked and no further action is needed.
+Issuing a system call other than
+.BR rseq_slice_yield ()
+during a granted extension revokes the grant and relinquishes the CPU
+immediately upon entering the kernel.
+.SH RETURN VALUE
+On success,
+.BR rseq ()
+returns 0.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EFAULT
+.I rseq
+points to an invalid or unwritable user-space address.
+.TP
+.B EINVAL
+.I flags
+contains an invalid combination of flags (such as combining
+.B RSEQ_FLAG_UNREGISTER
+with other flag bits), or
+.I rseq
+is misaligned.
+.SH VERSIONS
+.BR RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT ,
+.BR RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE ,
+.BR RSEQ_CS_FLAG_SLICE_EXT_ENABLED_BIT ,
+.BR RSEQ_CS_FLAG_SLICE_EXT_ENABLED ,
+and
+.I struct rseq_slice_ctrl
+were added in Linux 7.0.
+.SH STANDARDS
+Linux.
+.SH EXAMPLES
+The following program prints the
+.B RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT
+constant and verifies that an invalid flag combination returns
+.BR EINVAL .
+Expected output:
+.PP
+.EX
+avail_bit=4 mask=0x10
+invalid_flags: EINVAL
+.EE
+.PP
+Program source:
+.PP
+.EX
+#define _GNU_SOURCE
+#include <errno.h>
+#include <linux/rseq.h>
+#include <stdio.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+int
+main(void)
+{
+    struct rseq rs = { 0 };
+    long ret;
+    printf("avail_bit=%u mask=0x%x\en",
+           RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE_BIT,
+           RSEQ_CS_FLAG_SLICE_EXT_AVAILABLE);
+    ret = syscall(SYS_rseq, &rs, sizeof(rs),
+                  RSEQ_FLAG_UNREGISTER | (1 << 30), 0);
+    if (ret == \-1 && errno == EINVAL)
+        printf("invalid_flags: EINVAL\en");
+    return 0;
+}
+.EE
+.SH SEE ALSO
+.BR prctl (2),
+.BR syscall (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
