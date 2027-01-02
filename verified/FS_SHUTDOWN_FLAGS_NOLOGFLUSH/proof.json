@@ -62,8 +62,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1457,
-      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1457 ms, rc=0)"
+      "duration_ms": 2849,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 2849 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -78,7 +78,7 @@
       "summary": "Tier 1 + Tier 2 PASS (13 claims checked)"
     }
   ],
-  "qemu_output": "PASS: UAPI macros verified (FS_IOC_SHUTDOWN, FS_SHUTDOWN_FLAGS_DEFAULT=0, FS_SHUTDOWN_FLAGS_LOGFLUSH=1, FS_SHUTDOWN_FLAGS_NOLOGFLUSH=2)\nPASS: ioctl(FS_IOC_SHUTDOWN) on /dev/null rejected with ENOTTY\nPASS: ioctl(FS_IOC_SHUTDOWN) with NULL pointer rejected with EFAULT\nPASS: ioctl(FS_IOC_SHUTDOWN) rejected invalid flags (0x3) with EINVAL\nPASS: ioctl(FS_IOC_SHUTDOWN, FS_SHUTDOWN_FLAGS_NOLOGFLUSH) succeeded (ret=0)[    0.783300] EXT4-fs (loop0): shut down requested (2)\n\nPASS: post-shutdown open(O_CREAT) failed with EIO as expected\nPASS: repeated ioctl(FS_IOC_SHUTDOWN, FS_SHUTDOWN_FLAGS_NOLOGFLUSH) returned 0",
+  "qemu_output": "PASS: UAPI macros verified (FS_IOC_SHUTDOWN, FS_SHUTDOWN_FLAGS_DEFAULT=0, FS_SHUTDOWN_FLAGS_LOGFLUSH=1, FS_SHUTDOWN_FLAGS_NOLOGFLUSH=2)\nPASS: ioctl(FS_IOC_SHUTDOWN) on /dev/null rejected with ENOTTY\nPASS: ioctl(FS_IOC_SHUTDOWN) with NULL pointer rejected with EFAULT\nPASS: ioctl(FS_IOC_SHUTDOWN) rejected invalid flags (0x3) with EINVAL\nPASS: ioctl(FS_IOC_SHUTDOWN, FS_SHUTDOWN_FLAGS_NOLOGFLUSH) succeeded (ret=0)[    1.021065] EXT4-fs (loop0): shut down requested (2)\n\nPASS: post-shutdown open(O_CREAT) failed with EIO as expected\nPASS: repeated ioctl(FS_IOC_SHUTDOWN, FS_SHUTDOWN_FLAGS_NOLOGFLUSH) returned 0",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",

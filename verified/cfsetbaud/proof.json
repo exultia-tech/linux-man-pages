@@ -52,8 +52,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 2287,
-      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 2287 ms, rc=0)"
+      "duration_ms": 2308,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 2308 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
