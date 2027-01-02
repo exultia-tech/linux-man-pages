@@ -1,0 +1,141 @@
+.TH FS_IOC_SHUTDOWN 2 "2027-01-02" "Linux 7.4" "Linux System Calls Manual"
+.SH NAME
+fs_ioc_shutdown \- shut down a mounted filesystem
+.SH SYNOPSIS
+.EX
+#include <linux/fs.h>
+#include <stdint.h>
+#include <sys/ioctl.h>
+.EE
+.PP
+.EX
+int ioctl(int fd, FS_IOC_SHUTDOWN, const uint32_t *flags);
+.EE
+.SH DESCRIPTION
+The
+.B FS_IOC_SHUTDOWN
+.BR ioctl (2)
+operation requests a forced shutdown of the mounted filesystem
+containing the file or directory referred to by the open file
+descriptor
+.IR fd .
+It is defined in
+.I <linux/fs.h>
+as
+.BR _IOR('X', 125, __u32) .
+.PP
+The
+.I flags
+argument points to a
+.I uint32_t
+value specifying one of the following shutdown modes defined in
+.IR <linux/fs.h> :
+.TP
+.B FS_SHUTDOWN_FLAGS_DEFAULT
+Perform the default filesystem shutdown (value 0x0).
+.TP
+.B FS_SHUTDOWN_FLAGS_LOGFLUSH
+Flush the filesystem log, but do not flush file data (value 0x1).
+.TP
+.B FS_SHUTDOWN_FLAGS_NOLOGFLUSH
+Do not flush the filesystem log or file data (value 0x2).
+.PP
+Once a filesystem has been shut down, subsequent operations on it
+(such as opening files) fail with
+.BR EIO .
+Support for
+.B FS_IOC_SHUTDOWN
+and the exact handling of shutdown modes depend on the underlying
+filesystem implementation.
+.SH RETURN VALUE
+On success, 0 is returned.
+On error, \-1 is returned, and
+.I errno
+is set to indicate the error.
+.SH ERRORS
+.TP
+.B EBADF
+.I fd
+is not a valid open file descriptor.
+.TP
+.B EFAULT
+.I flags
+points outside the caller's accessible address space.
+.TP
+.B EINVAL
+.I *flags
+specifies an invalid or unsupported shutdown flag value.
+.TP
+.B ENOTTY
+The filesystem or file referred to by
+.I fd
+does not support
+.BR FS_IOC_SHUTDOWN .
+.TP
+.B EPERM
+The calling process does not have sufficient privilege to shut down
+the filesystem.
+.SH VERSIONS
+The generic
+.B FS_IOC_SHUTDOWN
+and
+.B FS_SHUTDOWN_FLAGS_*
+definitions were added in Linux 7.1.
+Several filesystems (such as XFS, ext4, and btrfs) implemented
+equivalent shutdown ioctls with the same numeric value prior to
+Linux 7.1.
+.SH STANDARDS
+Linux.
+.SH EXAMPLES
+The following program invokes
+.B FS_IOC_SHUTDOWN
+on a path given on the command line with an invalid flag value (0x3)
+so that it does not shut down the filesystem.
+When invoked on a filesystem that supports
+.BR FS_IOC_SHUTDOWN ,
+the expected output is:
+.PP
+.EX
+FS_IOC_SHUTDOWN: EINVAL
+.EE
+.PP
+Program source:
+.PP
+.EX
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/fs.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+int
+main(int argc, char *argv[])
+{
+    int       fd;
+    uint32_t  flags = 0x3;
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <path>\en", argv[0]);
+        return EXIT_FAILURE;
+    }
+    fd = open(argv[1], O_RDONLY);
+    if (fd == \-1) {
+        perror("open");
+        return EXIT_FAILURE;
+    }
+    if (ioctl(fd, FS_IOC_SHUTDOWN, &flags) == \-1) {
+        if (errno == EINVAL)
+            printf("FS_IOC_SHUTDOWN: EINVAL\en");
+        else
+            perror("ioctl");
+    }
+    close(fd);
+    return EXIT_SUCCESS;
+}
+.EE
+.SH SEE ALSO
+.BR ioctl (2),
+.BR open (2)
+.\" Copyright (c) 2026, William S. Strika <info@exultia.tech>, Exultia Technologies, PBC
+.\" SPDX-License-Identifier: BSD-3-Clause
