@@ -62,8 +62,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1469,
-      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1469 ms, rc=0)"
+      "duration_ms": 1388,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1388 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -78,7 +78,7 @@
       "summary": "Tier 1 + Tier 2 PASS (22 claims checked)"
     }
   ],
-  "qemu_output": "PASS: PIDFD_GET_INFO returned PID (70/70/1), CREDS, mask=0x7\nPASS: PIDFD_GET_INFO ignored and cleared unknown mask bit\nPASS: PIDFD_GET_INFO accepted PIDFD_INFO_SIZE_VER0 (64 bytes)\nPASS: PIDFD_GET_INFO with NULL pointer returned EINVAL\nPASS: PIDFD_GET_INFO with inaccessible pointer returned EFAULT\nPASS: PIDFD_GET_INFO with undersized struct returned ENOTTY\nPASS: PIDFD_GET_INFO on non-pidfd returned ENOTTY\nPASS: PIDFD_GET_INFO from child PID namespace returned EREMOTE\nPASS: PIDFD_GET_INFO on reaped task without PIDFD_INFO_EXIT returned ESRCH\nPASS: PIDFD_GET_INFO with PIDFD_INFO_EXIT returned exit status 42",
+  "qemu_output": "PASS: PIDFD_GET_INFO returned PID (71/71/1), CREDS, mask=0x7\nPASS: PIDFD_GET_INFO ignored and cleared unknown mask bit\nPASS: PIDFD_GET_INFO accepted PIDFD_INFO_SIZE_VER0 (64 bytes)\nPASS: PIDFD_GET_INFO with NULL pointer returned EINVAL\nPASS: PIDFD_GET_INFO with inaccessible pointer returned EFAULT\nPASS: PIDFD_GET_INFO with undersized struct returned ENOTTY\nPASS: PIDFD_GET_INFO on non-pidfd returned ENOTTY\nPASS: PIDFD_GET_INFO from child PID namespace returned EREMOTE\nPASS: PIDFD_GET_INFO on reaped task without PIDFD_INFO_EXIT returned ESRCH\nPASS: PIDFD_GET_INFO with PIDFD_INFO_EXIT returned exit status 42",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",

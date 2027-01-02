@@ -56,8 +56,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1396,
-      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1396 ms, rc=0)"
+      "duration_ms": 1372,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1372 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -72,7 +72,7 @@
       "summary": "Tier 1 + Tier 2 PASS (12 claims checked)"
     }
   ],
-  "qemu_output": "PASS: sched_getattr(SCHED_GETATTR_FLAG_DL_DYNAMIC) on non-SCHED_DEADLINE thread failed with EINVAL\nPASS: sched_getattr(flags=0) returned static SCHED_DEADLINE parameters (runtime=50000000 deadline=200000000 period=200000000)\nPASS: sched_getattr(SCHED_GETATTR_FLAG_DL_DYNAMIC | 0x02) on SCHED_DEADLINE thread failed with EINVAL\nPASS: sched_getattr(0x02) on SCHED_DEADLINE thread failed with EINVAL\nPASS: sched_getattr(SCHED_GETATTR_FLAG_DL_DYNAMIC) returned remaining runtime (49118004 -> 44114936 ns < static 50000000 ns) and CLOCK_MONOTONIC abs deadline (932729473 ns, delta 296 ns)",
+  "qemu_output": "PASS: sched_getattr(SCHED_GETATTR_FLAG_DL_DYNAMIC) on non-SCHED_DEADLINE thread failed with EINVAL\nPASS: sched_getattr(flags=0) returned static SCHED_DEADLINE parameters (runtime=50000000 deadline=200000000 period=200000000)\nPASS: sched_getattr(SCHED_GETATTR_FLAG_DL_DYNAMIC | 0x02) on SCHED_DEADLINE thread failed with EINVAL\nPASS: sched_getattr(0x02) on SCHED_DEADLINE thread failed with EINVAL\nPASS: sched_getattr(SCHED_GETATTR_FLAG_DL_DYNAMIC) returned remaining runtime (41619485 -> 36601562 ns < static 50000000 ns) and CLOCK_MONOTONIC abs deadline (915944021 ns, delta 275 ns)",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",

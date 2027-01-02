@@ -1,5 +1,5 @@
 {
-  "ran_at": "2027-01-02T12:16:40Z",
+  "ran_at": "2027-01-02T14:16:34Z",
   "offline": false,
   "next_kernel_preview": {
     "stable_ref": "v7.4",
@@ -134,7 +134,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_NEWTIME",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -143,7 +143,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_FS",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -152,7 +152,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_FILES",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -161,7 +161,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_NEWNS",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -170,7 +170,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_SYSVSEM",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -179,7 +179,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_NEWCGROUP",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -188,7 +188,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_NEWUTS",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -197,7 +197,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_NEWIPC",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -206,7 +206,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_NEWUSER",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -215,7 +215,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_NEWPID",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
@@ -224,7 +224,7 @@
         "source": "linux_uapi",
         "category": "sched",
         "symbol": "UNSHARE_NEWNET",
-        "target_man_page": "man/man2/clone.2",
+        "target_man_page": "man/man2/unshare.2",
         "priority": "P1",
         "introduced_commit": "3c4093f07b6c52c46d573b6f2cdd2e20a70652fe",
         "commit_subject": "include/uapi/linux/sched.h: Add UNSHARE_* flags for consistency"
