@@ -25,6 +25,14 @@ else
     echo "[build_kernel] ${LINUX_SRC} already at ${REF} (${LABEL}, ${CUR_HEAD:0:12})"
 fi
 
+TREE_CLEAN="true"
+DIRTY_SUFFIX=""
+if ! git -C "${LINUX_SRC}" diff --quiet "${TGT_HEAD}" --; then
+    TREE_CLEAN="false"
+    DIRTY_SUFFIX="-dirty"
+fi
+LOCALVER="-g${TGT_HEAD:0:12}${DIRTY_SUFFIX}"
+
 mkdir -p "${HDR_BUILD}" "${HDR_OUT}" "${KBUILD}" "${KOUT_DIR}"
 
 echo "[build_kernel] Exporting UAPI headers to ${HDR_OUT}"
@@ -35,6 +43,8 @@ make -C "${LINUX_SRC}" O="${KBUILD}" defconfig kvm_guest.config
 
 "${LINUX_SRC}/scripts/config" --file "${KBUILD}/.config" \
     -e BLK_DEV_INITRD \
+    -e BLK_DEV_LOOP \
+    -e BLK_DEV_INTEGRITY \
     -e DEVTMPFS \
     -e DEVTMPFS_MOUNT \
     -e TMPFS \
@@ -85,6 +95,8 @@ make -C "${LINUX_SRC}" O="${KBUILD}" defconfig kvm_guest.config
     -d DEBUG_INFO \
     -d DEBUG_INFO_BTF \
     -d DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT \
+    -d LOCALVERSION_AUTO \
+    -d WERROR \
     -d MODULES
 
 if [[ "${ENABLE_KASAN:-0}" == "1" ]]; then
@@ -95,12 +107,38 @@ if [[ "${ENABLE_KASAN:-0}" == "1" ]]; then
         -e DEBUG_ATOMIC_SLEEP
 fi
 
-make -C "${LINUX_SRC}" O="${KBUILD}" olddefconfig
+make -C "${LINUX_SRC}" O="${KBUILD}" LOCALVERSION="${LOCALVER}" olddefconfig
 
-echo "[build_kernel] Compiling bzImage with -j$(nproc)"
-make -C "${LINUX_SRC}" O="${KBUILD}" -j"$(nproc)" bzImage
+echo "[build_kernel] Compiling bzImage with LOCALVERSION=${LOCALVER} (-j$(nproc))"
+make -C "${LINUX_SRC}" O="${KBUILD}" LOCALVERSION="${LOCALVER}" -j"$(nproc)" bzImage
 
 cp -f "${KBUILD}/arch/x86/boot/bzImage" "${BZIMAGE_OUT}"
 printf '%s\n' "${TGT_HEAD}" > "${KOUT_DIR}/.bzImage-${LABEL}.sha"
+mkdir -p "${ROOT}/vm/configs"
+cp -f "${KBUILD}/.config" "${ROOT}/vm/configs/kernel-${LABEL}.config"
+BZ_SHA="$(sha256sum "${BZIMAGE_OUT}" | awk '{print $1}')"
+CFG_SHA="$(sha256sum "${KBUILD}/.config" | awk '{print $1}')"
+BZ_SIZE="$(stat -c '%s' "${BZIMAGE_OUT}")"
+python3 - "${KOUT_DIR}/.bzImage-${LABEL}.meta.json" "${LABEL}" "${REF}" "${TGT_HEAD}" "${TREE_CLEAN}" "${LOCALVER}" "${BZ_SHA}" "${BZ_SIZE}" "${CFG_SHA}" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+out_path, label, ref, sha, tree_clean_s, localver, bz_sha, bz_size, cfg_sha = sys.argv[1:]
+doc = {
+    "label": label,
+    "ref": ref,
+    "kernel_git_sha": sha,
+    "kernel_git_short": sha[:12],
+    "upstream_repo": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git",
+    "tree_clean": tree_clean_s == "true",
+    "localversion": localver,
+    "bzimage_sha256": bz_sha,
+    "bzimage_size_bytes": int(bz_size),
+    "kconfig_sha256": cfg_sha,
+    "kconfig_rel_path": f"verified/toolchain/configs/kernel-{label}.config",
+}
+Path(out_path).write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+PY
 ls -lh "${BZIMAGE_OUT}"
-echo "[build_kernel] Done: ${BZIMAGE_OUT} (${TGT_HEAD:0:12})"
+echo "[build_kernel] Done: ${BZIMAGE_OUT} (${TGT_HEAD:0:12}, localversion=${LOCALVER}, sha256=${BZ_SHA:0:12})"

@@ -823,7 +823,7 @@ def _render_verified_page(
     lines = [
         "# KVM Verified Pages",
         "",
-        f"Every page below passed all **6 deterministic Exultia verification gates** (including live QEMU/KVM execution) and is browsable inline at {portal_url}.",
+        f"Every page below passed all **7 deterministic & semantic Exultia verification gates** (including live QEMU/KVM execution) and is browsable inline at {portal_url}.",
         "",
         f"**Total verified symbols:** `{len(proofs)}`",
         "",
@@ -839,8 +839,8 @@ def _render_verified_page(
             lines.extend(["_None yet._", ""])
             continue
         lines.extend([
-            "| Symbol | Release | Target Page | KVM Time | Commit | Artifacts |",
-            "| :--- | :--- | :--- | :--- | :--- | :--- |",
+            "| Symbol | Release | Target Page | KVM Build | KVM Time | Commit | Artifacts |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
         ])
         for p in items:
             sym = str(p.get("symbol") or "")
@@ -848,6 +848,16 @@ def _render_verified_page(
             tgt = str(p.get("target_path") or "")
             wslug = slug_by_full_rel.get(tgt, "")
             tgt_lbl = f"[{md_code(tgt)}]({wslug})" if wslug else md_code(tgt)
+            kb = p.get("kernel_build") or ((p.get("toolchain") or {}).get("kernel_build") if isinstance(p.get("toolchain"), dict) else None) or {}
+            kb_rel = str(kb.get("kernel_release") or "")
+            if not kb_rel:
+                vu = str(p.get("verified_uname") or "").split()
+                kb_rel = vu[1] if len(vu) > 1 else "—"
+            kb_url = str(kb.get("kernel_commit_url") or "")
+            if kb_url and kb_rel != "—":
+                kb_cell = f"[{md_code(kb_rel)}]({kb_url})"
+            else:
+                kb_cell = md_code(kb_rel) if kb_rel != "—" else "—"
             gates = {g.get("gate_name"): g for g in (p.get("gates") or [])}
             q_ms = (gates.get("qemu_vm_exec") or {}).get("duration_ms", 0)
             sha = str(p.get("introduced_commit") or "")
@@ -863,7 +873,7 @@ def _render_verified_page(
                 f"[proof.json]({_blob_url(repo_slug, branch, f'verified/{sym}/proof.json')})",
             ]
             lines.append(
-                f"| {md_code(sym)} | {ver} | {tgt_lbl} | `{q_ms} ms` | {c_cell} | {' · '.join(links)} |"
+                f"| {md_code(sym)} | {ver} | {tgt_lbl} | {kb_cell} | `{q_ms} ms` | {c_cell} | {' · '.join(links)} |"
             )
         lines.append("")
     return "\n".join(lines)
@@ -951,6 +961,29 @@ def _render_toolchain_page(repo_root: Path, repo_slug: str, branch: str) -> str:
         f"| Linux UAPI Ref | {md_code(mf.get('uapi_ref', ''))} |",
         f"| glibc Sysroot Ref | {md_code(mf.get('glibc_ref', ''))} |",
         "",
+    ])
+    kernels = mf.get("kernels") or {}
+    if kernels:
+        lines.extend([
+            "## Booted KVM Kernel Builds",
+            "",
+            "| Label | Release / Localversion | Upstream Commit | bzImage SHA-256 | Kconfig |",
+            "| :--- | :--- | :--- | :--- | :--- |",
+        ])
+        for label in sorted(kernels.keys()):
+            kb = kernels[label] or {}
+            rel = str(kb.get("kernel_release") or kb.get("ref") or label)
+            ksha = str(kb.get("kernel_git_sha") or "")
+            kurl = str(kb.get("kernel_commit_url") or "")
+            kcell = f"[`{ksha[:12]}`]({kurl})" if (ksha and kurl) else (md_code(ksha[:12]) if ksha else "—")
+            bz = str(kb.get("bzimage_sha256") or "")
+            cfg_rel = str(kb.get("kconfig_rel_path") or "")
+            cfg_cell = f"[`{Path(cfg_rel).name}`]({_blob_url(repo_slug, branch, cfg_rel)})" if cfg_rel else "—"
+            lines.append(
+                f"| {md_code(label)} | {md_code(rel)} | {kcell} | {md_code(bz[:16] + '...' if len(bz) > 16 else bz)} | {cfg_cell} |"
+            )
+        lines.append("")
+    lines.extend([
         "## Recorded Artifact SHA-256 Digests",
         "",
         "| Artifact | Size (bytes) | SHA-256 |",

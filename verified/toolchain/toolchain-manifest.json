@@ -7,8 +7,8 @@
     },
     "vm/build_kernel.sh": {
       "path": "vm/build_kernel.sh",
-      "sha256": "e367cfda20580833d9a4ce1b4353ca8f7aa950c411717a42c14ea63e3d0a9f6c",
-      "size_bytes": 2954
+      "sha256": "2663f37ffbef732274dc8da88c7ae417a9921468b5c90b8bbbb2f6ae1b6d244a",
+      "size_bytes": 4480
     },
     "vm/build_musl.sh": {
       "path": "vm/build_musl.sh",
@@ -22,18 +22,18 @@
     },
     "vm/configs/kernel-v6.12.config": {
       "path": "vm/configs/kernel-v6.12.config",
-      "sha256": "165f7546bc0c2cca0e8889c45db378c7fd142b67b44af1ebc47568cf73b3521b",
-      "size_bytes": 142964
+      "sha256": "5946616e2074b72eabc794ad213e1f80c818cd69ceb4df9081be5a370a2d9b87",
+      "size_bytes": 143569
     },
     "vm/configs/kernel-v6.6.config": {
       "path": "vm/configs/kernel-v6.6.config",
-      "sha256": "c38bb50b0a345250c912eef92f7d21a116c271b1423af74930584598f47b0931",
-      "size_bytes": 139069
+      "sha256": "ea74f6c91a640fbf78227e931f8202eca416127972bfdb03df9695adf9389008",
+      "size_bytes": 139724
     },
     "vm/configs/kernel-v7.4.config": {
       "path": "vm/configs/kernel-v7.4.config",
-      "sha256": "b6ad4a7c026df4239f306325e890bce0b7d5d6240a26000c9f5550476b602462",
-      "size_bytes": 149428
+      "sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+      "size_bytes": 150385
     },
     "vm/glibc-sysroot/2.44/lib64/ld-linux-x86-64.so.2": {
       "path": "vm/glibc-sysroot/2.44/lib64/ld-linux-x86-64.so.2",
@@ -52,18 +52,18 @@
     },
     "vm/kernels/bzImage-v6.12": {
       "path": "vm/kernels/bzImage-v6.12",
-      "sha256": "19aca587134705e31550879a2ba36e881d4a54c0a426df4e1d066614fe81467b",
-      "size_bytes": 13915136
+      "sha256": "4dd7927651c99f29f3ef9f6a339faa40fe060ae9053b341cf82d02c6a2950cb6",
+      "size_bytes": 15705088
     },
     "vm/kernels/bzImage-v6.6": {
       "path": "vm/kernels/bzImage-v6.6",
-      "sha256": "435c0a67f300467ae0265f742b13f2c65277a4d3034e57d07cd7c192436e24e2",
-      "size_bytes": 13077344
+      "sha256": "8da1e05708521a44315bac9828d8163b4dbfec7ef4a70eb7351127283d8719a0",
+      "size_bytes": 14795264
     },
     "vm/kernels/bzImage-v7.4": {
       "path": "vm/kernels/bzImage-v7.4",
-      "sha256": "06ccda2efd23b6e9a4df13066dab6daeb030a3bce57437191f7d5b62688046b7",
-      "size_bytes": 15623680
+      "sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+      "size_bytes": 17909248
     },
     "vm/musl-sysroot/1.2.6/lib/libc.a": {
       "path": "vm/musl-sysroot/1.2.6/lib/libc.a",
@@ -100,6 +100,50 @@
   },
   "glibc_ref": "glibc-2.44",
   "groff_version": "GNU groff version 1.23.0",
+  "kernels": {
+    "v6.12": {
+      "bzimage_sha256": "4dd7927651c99f29f3ef9f6a339faa40fe060ae9053b341cf82d02c6a2950cb6",
+      "image": "bzImage-v6.12",
+      "kconfig_rel_path": "verified/toolchain/configs/kernel-v6.12.config",
+      "kconfig_sha256": "5946616e2074b72eabc794ad213e1f80c818cd69ceb4df9081be5a370a2d9b87",
+      "kernel_commit_url": "https://git.kernel.org/torvalds/c/adc218676eef",
+      "kernel_git_sha": "adc218676eef25575469234709c2d87185ca223a",
+      "kernel_git_short": "adc218676eef",
+      "kernel_release": "",
+      "label": "v6.12",
+      "ref": "v6.12",
+      "tree_clean": true,
+      "verified_uname": ""
+    },
+    "v6.6": {
+      "bzimage_sha256": "8da1e05708521a44315bac9828d8163b4dbfec7ef4a70eb7351127283d8719a0",
+      "image": "bzImage-v6.6",
+      "kconfig_rel_path": "verified/toolchain/configs/kernel-v6.6.config",
+      "kconfig_sha256": "ea74f6c91a640fbf78227e931f8202eca416127972bfdb03df9695adf9389008",
+      "kernel_commit_url": "https://git.kernel.org/torvalds/c/ffc253263a13",
+      "kernel_git_sha": "ffc253263a1375a65fa6c9f62a893e9767fbebfa",
+      "kernel_git_short": "ffc253263a13",
+      "kernel_release": "",
+      "label": "v6.6",
+      "ref": "v6.6",
+      "tree_clean": true,
+      "verified_uname": ""
+    },
+    "v7.4": {
+      "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+      "image": "bzImage-v7.4",
+      "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config",
+      "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+      "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+      "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+      "kernel_git_short": "87b69755cfd3",
+      "kernel_release": "",
+      "label": "v7.4",
+      "ref": "v7.4",
+      "tree_clean": true,
+      "verified_uname": ""
+    }
+  },
   "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
   "mandoc_version": "1.14.6-4",
   "python_version": "Python 3.13.5",

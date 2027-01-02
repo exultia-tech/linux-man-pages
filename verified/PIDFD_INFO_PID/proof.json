@@ -33,7 +33,7 @@
       "ESRCH"
     ]
   },
-  "verified_uname": "Linux 7.4.0 #3 SMP PREEMPT_DYNAMIC Thu Dec 31 05:06:53 EST 2026 x86_64",
+  "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
   "gates": [
     {
       "gate_name": "groff_mandoc_lint",
@@ -62,8 +62,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1405,
-      "summary": "PASS in 7.4.0 (1405 ms, rc=0)"
+      "duration_ms": 1493,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1493 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -78,7 +78,7 @@
       "summary": "Tier 1 + Tier 2 PASS (16 claims checked)"
     }
   ],
-  "qemu_output": "PASS: PIDFD_INFO_PID returned automatically with mask=0 (pid=71, tgid=71, ppid=1)\nPASS: PIDFD_INFO_PID succeeded on PIDFD_THREAD pidfd\nPASS: PIDFD_INFO_PID returned matching pid/tgid/ppid for live child\nPASS: PIDFD_INFO_SIZE_VER0 populated PIDFD_INFO_PID and cleared oversized bits\nPASS: PIDFD_INFO_SUPPORTED_MASK advertises PIDFD_INFO_PID\nPASS: PIDFD_GET_INFO returned ESRCH for reaped task without PIDFD_INFO_EXIT\nPASS: PIDFD_INFO_PID cleared on reaped task when PIDFD_INFO_EXIT is returned\nPASS: PIDFD_GET_INFO returned EINVAL for NULL argument\nPASS: PIDFD_GET_INFO returned EFAULT for inaccessible argument\nPASS: PIDFD_GET_INFO returned ENOTTY for undersized command (< PIDFD_INFO_SIZE_VER0)\nPASS: PIDFD_GET_INFO returned EREMOTE for task outside caller PID namespace",
+  "qemu_output": "PASS: PIDFD_INFO_PID returned automatically with mask=0 (pid=70, tgid=70, ppid=1)\nPASS: PIDFD_INFO_PID succeeded on PIDFD_THREAD pidfd\nPASS: PIDFD_INFO_PID returned matching pid/tgid/ppid for live child\nPASS: PIDFD_INFO_SIZE_VER0 populated PIDFD_INFO_PID and cleared oversized bits\nPASS: PIDFD_INFO_SUPPORTED_MASK advertises PIDFD_INFO_PID\nPASS: PIDFD_GET_INFO returned ESRCH for reaped task without PIDFD_INFO_EXIT\nPASS: PIDFD_INFO_PID cleared on reaped task when PIDFD_INFO_EXIT is returned\nPASS: PIDFD_GET_INFO returned EINVAL for NULL argument\nPASS: PIDFD_GET_INFO returned EFAULT for inaccessible argument\nPASS: PIDFD_GET_INFO returned ENOTTY for undersized command (< PIDFD_INFO_SIZE_VER0)\nPASS: PIDFD_GET_INFO returned EREMOTE for task outside caller PID namespace",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
@@ -96,7 +96,35 @@
     ],
     "uapi_ref": "v7.4",
     "glibc_ref": null,
+    "kernel_build": {
+      "image": "bzImage-v7.4",
+      "label": "v7.4",
+      "ref": "v7.4",
+      "kernel_release": "7.4.0-g87b69755cfd3",
+      "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+      "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+      "kernel_git_short": "87b69755cfd3",
+      "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+      "tree_clean": true,
+      "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+      "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+      "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+    },
     "test_c_sha256": "5b8cbd8f7b6c97462f8cd357b49a3de0e644c29229056201ff136838feb26a58",
     "man_sha256": "db139b257e9ab06009f7ffe6fb691cffd344788961cde76f1c886ba0f2ea7d26"
+  },
+  "kernel_build": {
+    "image": "bzImage-v7.4",
+    "label": "v7.4",
+    "ref": "v7.4",
+    "kernel_release": "7.4.0-g87b69755cfd3",
+    "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+    "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+    "kernel_git_short": "87b69755cfd3",
+    "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+    "tree_clean": true,
+    "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+    "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+    "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
   }
 }

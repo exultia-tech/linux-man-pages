@@ -805,6 +805,15 @@ def scan_verified_dir(
     has_groff = shutil.which("groff") is not None
     has_mandoc = shutil.which("mandoc") is not None
 
+    mf_path = root / "verified" / "toolchain" / "toolchain-manifest.json"
+    mf_bz_sha = ""
+    if mf_path.is_file():
+        try:
+            mf_doc = json.loads(mf_path.read_text(encoding="utf-8"))
+            mf_bz_sha = str(((mf_doc.get("artifacts") or {}).get("vm/kernels/bzImage-v7.4") or {}).get("sha256") or "")
+        except (OSError, json.JSONDecodeError):
+            mf_bz_sha = ""
+
     with tempfile.TemporaryDirectory(prefix="manpages-exscan-") as td:
         td_path = Path(td)
         for proof_path in sorted(verified_dir.glob("*/proof.json")):
@@ -892,6 +901,39 @@ def scan_verified_dir(
                     findings.append(
                         _finding("proof-man-sha-mismatch", "error", _rel(man_fp, root), 1, "man page SHA-256 differs from proof.json")
                     )
+                if mf_path.is_file():
+                    kb = proof.get("kernel_build") or tc.get("kernel_build")
+                    if not isinstance(kb, dict):
+                        findings.append(
+                            _finding("proof-kernel-build-missing", "error", rel_proof, 1, "Missing kernel_build provenance block")
+                        )
+                    else:
+                        ksha = str(kb.get("kernel_git_sha") or "")
+                        if not re.fullmatch(r"[0-9a-f]{12,40}", ksha):
+                            findings.append(
+                                _finding("proof-kernel-git-sha-invalid", "error", rel_proof, 1, f"Invalid kernel_git_sha: {ksha!r}")
+                            )
+                        bz_sha = str(kb.get("bzimage_sha256") or "")
+                        if not re.fullmatch(r"[0-9a-f]{64}", bz_sha):
+                            findings.append(
+                                _finding("proof-bzimage-sha-invalid", "error", rel_proof, 1, f"Invalid bzimage_sha256: {bz_sha!r}")
+                            )
+                        elif mf_bz_sha and bz_sha != mf_bz_sha:
+                            findings.append(
+                                _finding("proof-bzimage-sha-mismatch", "error", rel_proof, 1, f"bzimage_sha256 {bz_sha[:12]} != manifest {mf_bz_sha[:12]}")
+                            )
+                        cfg_rel = str(kb.get("kconfig_rel_path") or "")
+                        cfg_sha = str(kb.get("kconfig_sha256") or "")
+                        if cfg_rel and cfg_sha:
+                            cfg_fp = root / cfg_rel
+                            if not cfg_fp.is_file():
+                                findings.append(
+                                    _finding("proof-kconfig-missing", "error", rel_proof, 1, f"Missing kconfig file: {cfg_rel}")
+                                )
+                            elif _sha256_file(cfg_fp) != cfg_sha:
+                                findings.append(
+                                    _finding("proof-kconfig-sha-mismatch", "error", rel_proof, 1, f"kconfig SHA-256 differs from proof.json: {cfg_rel}")
+                                )
 
             target_rel = str(proof.get("target_path") or "")
             man_fp = root / target_rel

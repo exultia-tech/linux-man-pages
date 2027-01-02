@@ -1,7 +1,21 @@
 {
-  "ran_at": "2027-01-02T01:39:11Z",
+  "ran_at": "2027-01-02T02:30:08Z",
   "musl_version": "1.2.6",
   "kernel": "bzImage-v7.4",
+  "kernel_build": {
+    "image": "bzImage-v7.4",
+    "label": "v7.4",
+    "ref": "v7.4",
+    "kernel_release": "7.4.0-g87b69755cfd3",
+    "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+    "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+    "kernel_git_short": "87b69755cfd3",
+    "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+    "tree_clean": true,
+    "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+    "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+    "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+  },
   "total": 104,
   "passed": 88,
   "divergences": 16,
@@ -18,8 +32,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1379,
-      "summary": "PASS in 7.4.0 (1379 ms, rc=0)"
+      "duration_ms": 1415,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1415 ms, rc=0)"
     },
     {
       "symbol": "CGROUP_NS_INIT_INO",
@@ -28,8 +42,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1416,
-      "summary": "PASS in 7.4.0 (1416 ms, rc=0)"
+      "duration_ms": 1352,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1352 ms, rc=0)"
     },
     {
       "symbol": "CLOCK_AUX",
@@ -38,8 +52,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1422,
-      "summary": "PASS in 7.4.0 (1422 ms, rc=0)"
+      "duration_ms": 1468,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1468 ms, rc=0)"
     },
     {
       "symbol": "CLONE_AUTOREAP",
@@ -48,8 +62,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1382,
-      "summary": "PASS in 7.4.0 (1382 ms, rc=0)"
+      "duration_ms": 1397,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1397 ms, rc=0)"
     },
     {
       "symbol": "CLONE_EMPTY_MNTNS",
@@ -58,8 +72,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1368,
-      "summary": "PASS in 7.4.0 (1368 ms, rc=0)"
+      "duration_ms": 1383,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1383 ms, rc=0)"
     },
     {
       "symbol": "CLONE_NNP",
@@ -68,8 +82,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1446,
-      "summary": "PASS in 7.4.0 (1446 ms, rc=0)"
+      "duration_ms": 1383,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1383 ms, rc=0)"
     },
     {
       "symbol": "CLONE_PIDFD_AUTOKILL",
@@ -78,8 +92,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1557,
-      "summary": "PASS in 7.4.0 (1557 ms, rc=0)"
+      "duration_ms": 1563,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1563 ms, rc=0)"
     },
     {
       "symbol": "CLOSE_RANGE_CLOEXEC_ONLY",
@@ -88,8 +102,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1382,
-      "summary": "PASS in 7.4.0 (1382 ms, rc=0)"
+      "duration_ms": 1421,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1421 ms, rc=0)"
     },
     {
       "symbol": "CLOSE_RANGE_EXCEPT",
@@ -98,8 +112,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1429,
-      "summary": "PASS in 7.4.0 (1429 ms, rc=0)"
+      "duration_ms": 1389,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1389 ms, rc=0)"
     },
     {
       "symbol": "FD_FAILFS_ROOT",
@@ -108,8 +122,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1398,
-      "summary": "PASS in 7.4.0 (1398 ms, rc=0)"
+      "duration_ms": 1330,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1330 ms, rc=0)"
     },
     {
       "symbol": "FD_NSFS_ROOT",
@@ -118,8 +132,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1357,
-      "summary": "PASS in 7.4.0 (1357 ms, rc=0)"
+      "duration_ms": 1453,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1453 ms, rc=0)"
     },
     {
       "symbol": "FD_PIDFS_ROOT",
@@ -128,8 +142,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1369,
-      "summary": "PASS in 7.4.0 (1369 ms, rc=0)"
+      "duration_ms": 1420,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1420 ms, rc=0)"
     },
     {
       "symbol": "FSMOUNT_NAMESPACE",
@@ -138,8 +152,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1443,
-      "summary": "PASS in 7.4.0 (1443 ms, rc=0)"
+      "duration_ms": 1451,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1451 ms, rc=0)"
     },
     {
       "symbol": "FS_IOC_GETLBMD_CAP",
@@ -148,8 +162,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1517,
-      "summary": "PASS in 7.4.0 (1517 ms, rc=0)"
+      "duration_ms": 1374,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1374 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_ROBUST_LIST32",
@@ -158,8 +172,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1410,
-      "summary": "PASS in 7.4.0 (1410 ms, rc=0)"
+      "duration_ms": 1402,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1402 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_ROBUST_MOD_PI",
@@ -168,8 +182,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1398,
-      "summary": "PASS in 7.4.0 (1398 ms, rc=0)"
+      "duration_ms": 1400,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1400 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_ROBUST_UNLOCK",
@@ -178,8 +192,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1441,
-      "summary": "PASS in 7.4.0 (1441 ms, rc=0)"
+      "duration_ms": 1397,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1397 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_UNLOCK_PI_LIST32",
@@ -188,8 +202,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1450,
-      "summary": "PASS in 7.4.0 (1450 ms, rc=0)"
+      "duration_ms": 1453,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1453 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_UNLOCK_PI_LIST32_PRIVATE",
@@ -198,8 +212,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1423,
-      "summary": "PASS in 7.4.0 (1423 ms, rc=0)"
+      "duration_ms": 1404,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1404 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_UNLOCK_PI_LIST64",
@@ -208,8 +222,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1360,
-      "summary": "PASS in 7.4.0 (1360 ms, rc=0)"
+      "duration_ms": 1515,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1515 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_UNLOCK_PI_LIST64_PRIVATE",
@@ -218,8 +232,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1396,
-      "summary": "PASS in 7.4.0 (1396 ms, rc=0)"
+      "duration_ms": 1438,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1438 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_UNLOCK_WAKE_LIST32",
@@ -228,8 +242,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1394,
-      "summary": "PASS in 7.4.0 (1394 ms, rc=0)"
+      "duration_ms": 1328,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1328 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_UNLOCK_WAKE_LIST32_PRIVATE",
@@ -238,8 +252,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1343,
-      "summary": "PASS in 7.4.0 (1343 ms, rc=0)"
+      "duration_ms": 1346,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1346 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_UNLOCK_WAKE_LIST64",
@@ -248,8 +262,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1409,
-      "summary": "PASS in 7.4.0 (1409 ms, rc=0)"
+      "duration_ms": 1406,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1406 ms, rc=0)"
     },
     {
       "symbol": "FUTEX_UNLOCK_WAKE_LIST64_PRIVATE",
@@ -258,8 +272,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1426,
-      "summary": "PASS in 7.4.0 (1426 ms, rc=0)"
+      "duration_ms": 1340,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1340 ms, rc=0)"
     },
     {
       "symbol": "IPC_NS_INIT_INO",
@@ -268,8 +282,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1365,
-      "summary": "PASS in 7.4.0 (1365 ms, rc=0)"
+      "duration_ms": 1392,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1392 ms, rc=0)"
     },
     {
       "symbol": "LANDLOCK_PERMISSION_CAPABILITY_USE",
@@ -278,8 +292,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1405,
-      "summary": "PASS in 7.4.0 (1405 ms, rc=0)"
+      "duration_ms": 1449,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1449 ms, rc=0)"
     },
     {
       "symbol": "LANDLOCK_PERMISSION_NAMESPACE_USE",
@@ -288,8 +302,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1386,
-      "summary": "PASS in 7.4.0 (1386 ms, rc=0)"
+      "duration_ms": 1467,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1467 ms, rc=0)"
     },
     {
       "symbol": "LANDLOCK_RESTRICT_SELF_NO_NEW_PRIVS",
@@ -298,8 +312,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1421,
-      "summary": "PASS in 7.4.0 (1421 ms, rc=0)"
+      "duration_ms": 1329,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1329 ms, rc=0)"
     },
     {
       "symbol": "LANDLOCK_RULE_CAPABILITY",
@@ -308,8 +322,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1424,
-      "summary": "PASS in 7.4.0 (1424 ms, rc=0)"
+      "duration_ms": 1435,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1435 ms, rc=0)"
     },
     {
       "symbol": "LANDLOCK_RULE_NAMESPACE",
@@ -318,8 +332,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1628,
-      "summary": "PASS in 7.4.0 (1628 ms, rc=0)"
+      "duration_ms": 1589,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1589 ms, rc=0)"
     },
     {
       "symbol": "LBMD_PI_CSUM_CRC16_T10DIF",
@@ -328,8 +342,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1590,
-      "summary": "PASS in 7.4.0 (1590 ms, rc=0)"
+      "duration_ms": 1557,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1557 ms, rc=0)"
     },
     {
       "symbol": "LBMD_PI_CSUM_CRC64_NVME",
@@ -338,8 +352,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1357,
-      "summary": "PASS in 7.4.0 (1357 ms, rc=0)"
+      "duration_ms": 1427,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1427 ms, rc=0)"
     },
     {
       "symbol": "LBMD_PI_CSUM_IP",
@@ -348,8 +362,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1366,
-      "summary": "PASS in 7.4.0 (1366 ms, rc=0)"
+      "duration_ms": 1480,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1480 ms, rc=0)"
     },
     {
       "symbol": "LBMD_PI_CSUM_NONE",
@@ -358,8 +372,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1389,
-      "summary": "PASS in 7.4.0 (1389 ms, rc=0)"
+      "duration_ms": 1457,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1457 ms, rc=0)"
     },
     {
       "symbol": "MAX_AUX_CLOCKS",
@@ -368,8 +382,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1341,
-      "summary": "PASS in 7.4.0 (1341 ms, rc=0)"
+      "duration_ms": 1407,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1407 ms, rc=0)"
     },
     {
       "symbol": "MNT_NS_INIT_INO",
@@ -378,8 +392,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1362,
-      "summary": "PASS in 7.4.0 (1362 ms, rc=0)"
+      "duration_ms": 1529,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1529 ms, rc=0)"
     },
     {
       "symbol": "NET_NS_INIT_INO",
@@ -388,8 +402,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1375,
-      "summary": "PASS in 7.4.0 (1375 ms, rc=0)"
+      "duration_ms": 1402,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1402 ms, rc=0)"
     },
     {
       "symbol": "NS_GET_ID",
@@ -398,8 +412,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1385,
-      "summary": "PASS in 7.4.0 (1385 ms, rc=0)"
+      "duration_ms": 1453,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1453 ms, rc=0)"
     },
     {
       "symbol": "OPEN_TREE_DROP_MNTNS_MOUNTS",
@@ -408,8 +422,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1406,
-      "summary": "PASS in 7.4.0 (1406 ms, rc=0)"
+      "duration_ms": 1569,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1569 ms, rc=0)"
     },
     {
       "symbol": "OPEN_TREE_NAMESPACE",
@@ -418,8 +432,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1463,
-      "summary": "PASS in 7.4.0 (1463 ms, rc=0)"
+      "duration_ms": 1634,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1634 ms, rc=0)"
     },
     {
       "symbol": "O_EMPTYPATH",
@@ -428,8 +442,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1448,
-      "summary": "PASS in 7.4.0 (1448 ms, rc=0)"
+      "duration_ms": 1624,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1624 ms, rc=0)"
     },
     {
       "symbol": "PAGE_IS_GUARD",
@@ -438,8 +452,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1395,
-      "summary": "PASS in 7.4.0 (1395 ms, rc=0)"
+      "duration_ms": 1500,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1500 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_COREDUMPED",
@@ -448,8 +462,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1445,
-      "summary": "PASS in 7.4.0 (1445 ms, rc=0)"
+      "duration_ms": 1499,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1499 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_COREDUMP_ROOT",
@@ -458,8 +472,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1386,
-      "summary": "PASS in 7.4.0 (1386 ms, rc=0)"
+      "duration_ms": 1471,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1471 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_COREDUMP_SKIP",
@@ -468,8 +482,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1386,
-      "summary": "PASS in 7.4.0 (1386 ms, rc=0)"
+      "duration_ms": 1628,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1628 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_GET_INFO",
@@ -478,8 +492,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1379,
-      "summary": "PASS in 7.4.0 (1379 ms, rc=0)"
+      "duration_ms": 1431,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1431 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_CGROUPID",
@@ -488,8 +502,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1433,
-      "summary": "PASS in 7.4.0 (1433 ms, rc=0)"
+      "duration_ms": 1471,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1471 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_COREDUMP",
@@ -498,8 +512,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1345,
-      "summary": "PASS in 7.4.0 (1345 ms, rc=0)"
+      "duration_ms": 1565,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1565 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_COREDUMP_CODE",
@@ -508,8 +522,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1373,
-      "summary": "PASS in 7.4.0 (1373 ms, rc=0)"
+      "duration_ms": 1467,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1467 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_COREDUMP_SIGNAL",
@@ -518,8 +532,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1389,
-      "summary": "PASS in 7.4.0 (1389 ms, rc=0)"
+      "duration_ms": 1335,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1335 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_EXIT",
@@ -528,8 +542,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1397,
-      "summary": "PASS in 7.4.0 (1397 ms, rc=0)"
+      "duration_ms": 1395,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1395 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_PID",
@@ -538,8 +552,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1508,
-      "summary": "PASS in 7.4.0 (1508 ms, rc=0)"
+      "duration_ms": 1364,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1364 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_SIZE_VER0",
@@ -548,8 +562,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1599,
-      "summary": "PASS in 7.4.0 (1599 ms, rc=0)"
+      "duration_ms": 1395,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1395 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_SIZE_VER1",
@@ -558,8 +572,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1506,
-      "summary": "PASS in 7.4.0 (1506 ms, rc=0)"
+      "duration_ms": 1450,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1450 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_SIZE_VER2",
@@ -568,8 +582,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1466,
-      "summary": "PASS in 7.4.0 (1466 ms, rc=0)"
+      "duration_ms": 1430,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1430 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_INFO_SIZE_VER3",
@@ -578,8 +592,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1460,
-      "summary": "PASS in 7.4.0 (1460 ms, rc=0)"
+      "duration_ms": 1373,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1373 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_SELF",
@@ -588,8 +602,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1510,
-      "summary": "PASS in 7.4.0 (1510 ms, rc=0)"
+      "duration_ms": 1402,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1402 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_SELF_PROCESS",
@@ -598,8 +612,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1441,
-      "summary": "PASS in 7.4.0 (1441 ms, rc=0)"
+      "duration_ms": 1383,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1383 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_SELF_THREAD",
@@ -608,8 +622,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1401,
-      "summary": "PASS in 7.4.0 (1401 ms, rc=0)"
+      "duration_ms": 1603,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1603 ms, rc=0)"
     },
     {
       "symbol": "PIDFD_SELF_THREAD_GROUP",
@@ -618,8 +632,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1450,
-      "summary": "PASS in 7.4.0 (1450 ms, rc=0)"
+      "duration_ms": 1480,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1480 ms, rc=0)"
     },
     {
       "symbol": "PID_NS_INIT_INO",
@@ -628,8 +642,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1460,
-      "summary": "PASS in 7.4.0 (1460 ms, rc=0)"
+      "duration_ms": 1413,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1413 ms, rc=0)"
     },
     {
       "symbol": "PKEY_UNRESTRICTED",
@@ -638,8 +652,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1420,
-      "summary": "PASS in 7.4.0 (1420 ms, rc=0)"
+      "duration_ms": 1399,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1399 ms, rc=0)"
     },
     {
       "symbol": "PR_CFI_BRANCH_LANDING_PADS",
@@ -648,8 +662,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1431,
-      "summary": "PASS in 7.4.0 (1431 ms, rc=0)"
+      "duration_ms": 1382,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1382 ms, rc=0)"
     },
     {
       "symbol": "PR_CFI_ENABLE",
@@ -668,8 +682,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1428,
-      "summary": "PASS in 7.4.0 (1428 ms, rc=0)"
+      "duration_ms": 1373,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1373 ms, rc=0)"
     },
     {
       "symbol": "PR_GET_SHADOW_STACK_STATUS",
@@ -678,8 +692,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1423,
-      "summary": "PASS in 7.4.0 (1423 ms, rc=0)"
+      "duration_ms": 1371,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1371 ms, rc=0)"
     },
     {
       "symbol": "PR_LOCK_SHADOW_STACK_STATUS",
@@ -688,8 +702,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1497,
-      "summary": "PASS in 7.4.0 (1497 ms, rc=0)"
+      "duration_ms": 1392,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1392 ms, rc=0)"
     },
     {
       "symbol": "PR_MTE_STORE_ONLY",
@@ -748,8 +762,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1416,
-      "summary": "PASS in 7.4.0 (1416 ms, rc=0)"
+      "duration_ms": 1407,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1407 ms, rc=0)"
     },
     {
       "symbol": "PR_SHADOW_STACK_PUSH",
@@ -758,8 +772,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1435,
-      "summary": "PASS in 7.4.0 (1435 ms, rc=0)"
+      "duration_ms": 1389,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1389 ms, rc=0)"
     },
     {
       "symbol": "PR_SHADOW_STACK_WRITE",
@@ -768,8 +782,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1428,
-      "summary": "PASS in 7.4.0 (1428 ms, rc=0)"
+      "duration_ms": 1366,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1366 ms, rc=0)"
     },
     {
       "symbol": "PR_SYS_DISPATCH_EXCLUSIVE_ON",
@@ -828,8 +842,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1749,
-      "summary": "PASS in 7.4.0 (1749 ms, rc=0)"
+      "duration_ms": 1475,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1475 ms, rc=0)"
     },
     {
       "symbol": "SHADOW_STACK_SET_MARKER",
@@ -838,8 +852,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1677,
-      "summary": "PASS in 7.4.0 (1677 ms, rc=0)"
+      "duration_ms": 1459,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1459 ms, rc=0)"
     },
     {
       "symbol": "TIME_NS_INIT_INO",
@@ -848,8 +862,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1510,
-      "summary": "PASS in 7.4.0 (1510 ms, rc=0)"
+      "duration_ms": 1414,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1414 ms, rc=0)"
     },
     {
       "symbol": "UNSHARE_EMPTY_MNTNS",
@@ -858,8 +872,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1394,
-      "summary": "PASS in 7.4.0 (1394 ms, rc=0)"
+      "duration_ms": 1416,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1416 ms, rc=0)"
     },
     {
       "symbol": "USER_NS_INIT_INO",
@@ -868,8 +882,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1475,
-      "summary": "PASS in 7.4.0 (1475 ms, rc=0)"
+      "duration_ms": 1440,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1440 ms, rc=0)"
     },
     {
       "symbol": "UTS_NS_INIT_INO",
@@ -878,8 +892,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1429,
-      "summary": "PASS in 7.4.0 (1429 ms, rc=0)"
+      "duration_ms": 1362,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1362 ms, rc=0)"
     },
     {
       "symbol": "cfsetbaud",
@@ -898,8 +912,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1445,
-      "summary": "PASS in 7.4.0 (1445 ms, rc=0)"
+      "duration_ms": 1531,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1531 ms, rc=0)"
     },
     {
       "symbol": "coredump_code",
@@ -908,8 +922,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1458,
-      "summary": "PASS in 7.4.0 (1458 ms, rc=0)"
+      "duration_ms": 1355,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1355 ms, rc=0)"
     },
     {
       "symbol": "coredump_signal",
@@ -918,8 +932,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1441,
-      "summary": "PASS in 7.4.0 (1441 ms, rc=0)"
+      "duration_ms": 1336,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1336 ms, rc=0)"
     },
     {
       "symbol": "fchroot",
@@ -928,8 +942,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1467,
-      "summary": "PASS in 7.4.0 (1467 ms, rc=0)"
+      "duration_ms": 1490,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1490 ms, rc=0)"
     },
     {
       "symbol": "free_aligned_sized",
@@ -958,8 +972,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1476,
-      "summary": "PASS in 7.4.0 (1476 ms, rc=0)"
+      "duration_ms": 1404,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1404 ms, rc=0)"
     },
     {
       "symbol": "handled_permissions",
@@ -968,8 +982,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1425,
-      "summary": "PASS in 7.4.0 (1425 ms, rc=0)"
+      "duration_ms": 1418,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1418 ms, rc=0)"
     },
     {
       "symbol": "listns",
@@ -978,8 +992,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1425,
-      "summary": "PASS in 7.4.0 (1425 ms, rc=0)"
+      "duration_ms": 1427,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1427 ms, rc=0)"
     },
     {
       "symbol": "listxattrat",
@@ -988,8 +1002,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1461,
-      "summary": "PASS in 7.4.0 (1461 ms, rc=0)"
+      "duration_ms": 1397,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1397 ms, rc=0)"
     },
     {
       "symbol": "memalignment",
@@ -1018,8 +1032,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1478,
-      "summary": "PASS in 7.4.0 (1478 ms, rc=0)"
+      "duration_ms": 1412,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1412 ms, rc=0)"
     },
     {
       "symbol": "rseq_slice_yield",
@@ -1028,8 +1042,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1484,
-      "summary": "PASS in 7.4.0 (1484 ms, rc=0)"
+      "duration_ms": 1348,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1348 ms, rc=0)"
     },
     {
       "symbol": "setxattrat",
@@ -1038,8 +1052,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1482,
-      "summary": "PASS in 7.4.0 (1482 ms, rc=0)"
+      "duration_ms": 1476,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1476 ms, rc=0)"
     },
     {
       "symbol": "uprobe",
@@ -1048,8 +1062,8 @@
       "status": "PASS",
       "compile_passed": true,
       "vm_passed": true,
-      "duration_ms": 1524,
-      "summary": "PASS in 7.4.0 (1524 ms, rc=0)"
+      "duration_ms": 1532,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1532 ms, rc=0)"
     }
   ]
 }
