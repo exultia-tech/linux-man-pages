@@ -1,0 +1,130 @@
+{
+  "item_id": 203,
+  "symbol": "FS_SHUTDOWN_FLAGS_LOGFLUSH",
+  "source": "linux_uapi",
+  "category": "fs",
+  "priority": "P1",
+  "target_path": "man/man2const/FS_IOC_SHUTDOWN.2const",
+  "is_new_page": true,
+  "doc_modified": true,
+  "verification_mode": "new_page",
+  "introduced_commit": "1f662195dbc07a66241cb5fe483036e5d07fb642",
+  "introduced_version": "Linux 7.1",
+  "attempt": 2,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Added FS_IOC_SHUTDOWN.2const documenting FS_IOC_SHUTDOWN and FS_SHUTDOWN_FLAGS_LOGFLUSH (plus sibling flags and EFAULT/EINVAL/EIO/ENOTTY errors) introduced in Linux 7.1, with a self-contained ext4 loop-mount C test verifying positive shutdown, idempotency, and all documented errno paths.",
+  "claims": {
+    "symbols": [
+      "FS_IOC_SHUTDOWN",
+      "FS_SHUTDOWN_FLAGS_DEFAULT",
+      "FS_SHUTDOWN_FLAGS_LOGFLUSH",
+      "FS_SHUTDOWN_FLAGS_NOLOGFLUSH"
+    ],
+    "headers": [
+      "linux/fs.h"
+    ],
+    "introduced_commit": "1f662195dbc07a66241cb5fe483036e5d07fb642",
+    "introduced_version": "Linux 7.1",
+    "errno_cases": [
+      "EFAULT",
+      "EINVAL",
+      "EIO",
+      "ENOTTY"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 55,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 63,
+      "summary": "Verified 4 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 1529,
+      "summary": "Verified 1f662195dbc0 -> Linux 7.1"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 438,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3783,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 3783 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 120,
+      "summary": "Checked 5 constant(s), 4 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 24038,
+      "summary": "Tier 1 + Tier 2 PASS (14 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: FS_SHUTDOWN_FLAGS_LOGFLUSH (0x1) and FS_IOC_SHUTDOWN constants verified\nPASS: ioctl(FS_IOC_SHUTDOWN) on /dev/null failed with ENOTTY\nPASS: ioctl(FS_IOC_SHUTDOWN) with NULL pointer failed with EFAULT\nPASS: ioctl(FS_IOC_SHUTDOWN) with invalid flag 0x3 failed with EINVAL\nPASS: ioctl(FS_IOC_SHUTDOWN) with FS_SHUTDOWN_FLAGS_LOGFLUSH succeeded[    1.955069] EXT4-fs (loop0): shut down requested (1)\n\nPASS: repeated ioctl(FS_IOC_SHUTDOWN) with FS_SHUTDOWN_FLAGS_LOGFLUSH returned 0\nPASS: fsync() after FS_SHUTDOWN_FLAGS_LOGFLUSH failed with EIO",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "kernel_build": {
+      "image": "bzImage-v7.4",
+      "label": "v7.4",
+      "ref": "v7.4",
+      "kernel_release": "7.4.0-g87b69755cfd3",
+      "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+      "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+      "kernel_git_short": "87b69755cfd3",
+      "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+      "tree_clean": true,
+      "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+      "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+      "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+    },
+    "test_c_sha256": "aedab974b7d1830a2fd9ca55172d4b962a93696ee51ce718cee16d5ca0edfdce",
+    "man_sha256": "c2666ff28c34d1168ff205a0d266f7abc254c423782ef5f7a67e6b276b53f2fe"
+  },
+  "kernel_build": {
+    "image": "bzImage-v7.4",
+    "label": "v7.4",
+    "ref": "v7.4",
+    "kernel_release": "7.4.0-g87b69755cfd3",
+    "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+    "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+    "kernel_git_short": "87b69755cfd3",
+    "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+    "tree_clean": true,
+    "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+    "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+    "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+  }
+}
