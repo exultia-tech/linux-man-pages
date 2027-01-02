@@ -1,14 +1,14 @@
 # Maintainer: William S. Strika <info@exultia.tech>
 pkgname=xul-man-pages-extra
-pkgver=7.4.20270101
+pkgver=7.4.20270102
 pkgrel=1
 pkgdesc='Supplemental BSD-3-Clause Linux 6.13-7.4 and glibc 2.42-2.44 manual pages (zero conflicts)'
 arch=('any')
 url='https://obol.exultia.tech/man'
 license=('BSD-3-Clause')
 optdepends=('man-pages: upstream base manual pages')
-source=("https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20270101.tar.xz")
-sha256sums=('449b92a40e01c25c49c789dd21eb2da62e090a091125660ecd77f3446483f834')
+source=("https://obol.exultia.tech/man-data/downloads/xul-man-pages-extra-7.4.20270102.tar.xz")
+sha256sums=('08273996bb6605f3b28e5ea9a2afc1b899b1492d1eb8a7ec113129189279af27')
 
 package() {
   make -C "xul-man-pages-extra-${pkgver}" DESTDIR="${pkgdir}" PREFIX=/usr install
