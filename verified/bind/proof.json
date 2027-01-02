@@ -1,0 +1,135 @@
+{
+  "item_id": 32488,
+  "symbol": "bind",
+  "source": "legacy_man2",
+  "category": "legacy_syscall",
+  "priority": "P3",
+  "target_path": "man/man2/bind.2",
+  "is_new_page": false,
+  "doc_modified": false,
+  "verification_mode": "baseline_verified",
+  "introduced_commit": "205fc252b0ad3cc809282321414a81a498909ee9",
+  "introduced_version": "man-pages 6.21",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Baseline verification of established man/man2/bind.2 (man-pages 6.21) with executable C runtime tests covering AF_INET and AF_UNIX positive binding paths and all 12 runtime-provable .SH ERRORS codes.",
+  "claims": {
+    "symbols": [
+      "bind"
+    ],
+    "headers": [
+      "sys/socket.h"
+    ],
+    "introduced_commit": "205fc252b0ad3cc809282321414a81a498909ee9",
+    "introduced_version": "man-pages 6.21",
+    "errno_cases": [
+      "EACCES",
+      "EADDRINUSE",
+      "EBADF",
+      "EINVAL",
+      "ENOTSOCK",
+      "EADDRNOTAVAIL",
+      "EFAULT",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "EROFS"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 78,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 23,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 4,
+      "summary": "Verified baseline man-pages 6.21 (205fc252b0ad, byte-identical 0-overwrite)"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 915,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3610,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 3610 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 21,
+      "summary": "Checked 0 constant(s), 0 errno ref(s), 0 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 17984,
+      "summary": "Tier 1 + Tier 2 PASS (16 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: bind AF_INET loopback ephemeral port (59229) and accept succeeded\nPASS: bind AF_UNIX pathname socket and accept succeeded\nPASS: bind AF_UNIX abstract namespace socket succeeded\nPASS: EACCES returned for unprivileged AF_INET privileged port and restricted AF_UNIX directory\nPASS: EADDRINUSE returned for duplicate AF_INET and AF_UNIX addresses\nPASS: EBADF returned for invalid file descriptor\nPASS: EINVAL returned for already-bound socket and wrong addrlen\nPASS: ENOTSOCK returned for non-socket file descriptor\nPASS: EADDRNOTAVAIL returned for non-local IPv4 address\nPASS: EFAULT returned for inaccessible addr pointer\nPASS: ELOOP returned for symbolic link loop in AF_UNIX path\nPASS: ENAMETOOLONG returned for oversized path component in AF_UNIX path\nPASS: ENOENT returned for nonexistent directory prefix in AF_UNIX path\nPASS: ENOTDIR returned for non-directory path component in AF_UNIX path\nPASS: EROFS returned for AF_UNIX socket on read-only filesystem\nPASS: all bind(2) positive and errno tests passed",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "kernel_build": {
+      "image": "bzImage-v7.4",
+      "label": "v7.4",
+      "ref": "v7.4",
+      "kernel_release": "7.4.0-g87b69755cfd3",
+      "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+      "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+      "kernel_git_short": "87b69755cfd3",
+      "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+      "tree_clean": true,
+      "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+      "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+      "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+    },
+    "test_c_sha256": "fe39e78746a6ad5c499561d1e449f5d60c85d3742a98c70562e53bef6737ea56",
+    "man_sha256": "9de3eb0f4476db60d1326ab71f0e238bfa2cb8819cfa3c6ed9463cb29b60ff03"
+  },
+  "kernel_build": {
+    "image": "bzImage-v7.4",
+    "label": "v7.4",
+    "ref": "v7.4",
+    "kernel_release": "7.4.0-g87b69755cfd3",
+    "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+    "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+    "kernel_git_short": "87b69755cfd3",
+    "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+    "tree_clean": true,
+    "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+    "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+    "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+  }
+}
