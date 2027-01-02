@@ -621,6 +621,51 @@ main(int argc, char *[])
 }
 .EE
 .\" SRC END
+.SS Auxiliary clock boundary probe
+The following program probes the
+.B CLOCK_AUX
+through
+.B CLOCK_AUX_LAST
+range and verifies the out-of-range
+.B EINVAL
+boundary at
+.BR "CLOCK_AUX_LAST + 1" .
+Running the program produces the following output:
+.P
+.in +4n
+.EX
+.RB $ " ./clock_aux_probe" ;
+CLOCK_AUX=16..23: clock_gettime(CLOCK_AUX_LAST + 1=24) \-> \-1 (EINVAL)
+.EE
+.in
+.SS Program source: clock_aux_probe.c
+.\" SRC BEGIN (clock_aux_probe.c)
+.EX
+#define _GNU_SOURCE
+#include <errno.h>
+#include <linux/time.h>
+#include <linux/time_types.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+.P
+int
+main(void)
+{
+    struct __kernel_timespec  ts = {0};
+    long                      rc;
+\&
+    errno = 0;
+    rc = syscall(SYS_clock_gettime, CLOCK_AUX_LAST + 1, &ts);
+    printf("CLOCK_AUX=%d..%d: "
+           "clock_gettime(CLOCK_AUX_LAST + 1=%d) \-> %ld (%s)\[rs]n",
+           CLOCK_AUX, CLOCK_AUX_LAST, CLOCK_AUX_LAST + 1, rc,
+           (rc == \-1 && errno == EINVAL) ? "EINVAL" : strerror(errno));
+    return (rc == \-1 && errno == EINVAL) ? 0 : 1;
+}
+.EE
+.\" SRC END
 .SH SEE ALSO
 .MR date 1 ,
 .MR gettimeofday 2 ,
