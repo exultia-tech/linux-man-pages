@@ -784,6 +784,73 @@ failing with
 .B EPERM
 otherwise.
 .TP
+.BR SCHED_GETATTR_FLAG_DL_DYNAMIC " (since Linux 7.1)"
+.\" commit 2e7af192697ef2a71c76fd57860b0fcd02754e14
+Defined in
+.IR <linux/sched.h> ,
+this flag applies only to the
+.I flags
+argument of
+.BR sched_getattr ()
+(see
+.MR sched_setattr 2 ),
+not to
+.BR clone ()
+or
+.BR clone3 (),
+and is valid only when the target thread has the
+.B SCHED_DEADLINE
+scheduling policy (see
+.MR sched 7 ).
+.IP
+When
+.I flags
+is 0,
+.BR sched_getattr ()
+returns the statically configured
+.I sched_runtime
+and
+.I sched_deadline
+parameters.
+When
+.B SCHED_GETATTR_FLAG_DL_DYNAMIC
+is specified in
+.IR flags ,
+the kernel updates the runqueue clock
+(and updates the thread's current deadline runtime accounting
+if the thread is currently running on its runqueue)
+and instead populates
+.I attr.sched_runtime
+with the remaining runtime (in nanoseconds)
+left in the current period,
+and
+.I attr.sched_deadline
+with the current absolute deadline (in nanoseconds),
+converted from the internal runqueue clock to the
+.B CLOCK_MONOTONIC
+clock domain (see
+.MR clock_gettime 2 ).
+.I attr.sched_period
+and
+.I attr.sched_flags
+continue to report the statically configured period and flags.
+Because of the conversion from the internal runqueue clock to
+.BR CLOCK_MONOTONIC ,
+repeated calls within the same period may return
+.I attr.sched_deadline
+values that differ slightly (by a few nanoseconds)
+even though the underlying deadline has not moved.
+.IP
+Specifying
+.B SCHED_GETATTR_FLAG_DL_DYNAMIC
+for a thread that does not have the
+.B SCHED_DEADLINE
+policy,
+or specifying any other nonzero value in
+.IR flags ,
+fails with
+.BR EINVAL .
+.TP
 .BR CLONE_INTO_CGROUP " (since Linux 5.7)"
 .\" commit ef2c41cf38a7559bbf91af42d5b6a4429db8fc68
 By default, a child process is placed in the same version 2
@@ -1507,6 +1574,20 @@ and
 were specified in
 .IR cl_args.flags .
 .TP
+.BR EINVAL " (" sched_getattr "() only)"
+.B SCHED_GETATTR_FLAG_DL_DYNAMIC
+was specified in the
+.I flags
+argument of
+.BR sched_getattr ()
+(see
+.MR sched_setattr 2 )
+for a thread that does not have the
+.B SCHED_DEADLINE
+scheduling policy,
+or an unrecognized nonzero flag was specified in
+.IR flags .
+.TP
 .B EINVAL
 Both
 .B CLONE_SIGHAND
@@ -1957,6 +2038,9 @@ Linux 7.1.
 .TP
 .B UNSHARE_EMPTY_MNTNS
 Linux 7.1.
+.TP
+.B SCHED_GETATTR_FLAG_DL_DYNAMIC
+Linux 7.1.
 .\" There is no entry for
 .\" .BR clone ()
 .\" in libc5.
@@ -2182,6 +2266,7 @@ main(int argc, char *argv[])
 .BR mmap (2),
 .BR pidfd_open (2),
 .BR prctl (2),
+.MR sched_setattr 2 ,
 .BR set_thread_area (2),
 .BR set_tid_address (2),
 .BR setns (2),

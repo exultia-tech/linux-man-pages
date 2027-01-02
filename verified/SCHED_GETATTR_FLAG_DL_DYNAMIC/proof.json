@@ -1,0 +1,124 @@
+{
+  "item_id": 205,
+  "symbol": "SCHED_GETATTR_FLAG_DL_DYNAMIC",
+  "source": "linux_uapi",
+  "category": "sched",
+  "priority": "P1",
+  "target_path": "man/man2/clone.2",
+  "is_new_page": false,
+  "doc_modified": true,
+  "verification_mode": "drift_updated",
+  "introduced_commit": "2e7af192697ef2a71c76fd57860b0fcd02754e14",
+  "introduced_version": "Linux 7.1",
+  "attempt": 1,
+  "backend": "agy",
+  "model": "agy-default",
+  "summary": "Documented SCHED_GETATTR_FLAG_DL_DYNAMIC (since Linux 7.1) in man/man2/clone.2 with its dynamic remaining runtime and CLOCK_MONOTONIC absolute deadline semantics and EINVAL error conditions, accompanied by a C test verifying static vs dynamic sched_getattr() readings and all EINVAL rejection paths.",
+  "claims": {
+    "symbols": [
+      "SCHED_GETATTR_FLAG_DL_DYNAMIC"
+    ],
+    "headers": [
+      "linux/sched.h"
+    ],
+    "introduced_commit": "2e7af192697ef2a71c76fd57860b0fcd02754e14",
+    "introduced_version": "Linux 7.1",
+    "errno_cases": [
+      "EINVAL"
+    ]
+  },
+  "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+  "gates": [
+    {
+      "gate_name": "groff_mandoc_lint",
+      "passed": true,
+      "duration_ms": 193,
+      "summary": "groff + mandoc + upstream share/mk lint clean"
+    },
+    {
+      "gate_name": "uapi_header_verify",
+      "passed": true,
+      "duration_ms": 20,
+      "summary": "Verified 1 symbol(s) against 1 header(s)"
+    },
+    {
+      "gate_name": "git_provenance",
+      "passed": true,
+      "duration_ms": 1433,
+      "summary": "Verified 2e7af192697e -> Linux 7.1"
+    },
+    {
+      "gate_name": "test_compile",
+      "passed": true,
+      "duration_ms": 1389,
+      "summary": "Compiled cleanly (-static -Wall -Wextra -Werror -fanalyzer)"
+    },
+    {
+      "gate_name": "qemu_vm_exec",
+      "passed": true,
+      "duration_ms": 3799,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 3799 ms, rc=0)"
+    },
+    {
+      "gate_name": "anti_hallucination_audit",
+      "passed": true,
+      "duration_ms": 3418,
+      "summary": "Checked 3 constant(s), 1 errno ref(s), 1 linked example(s)"
+    },
+    {
+      "gate_name": "semantic_claim_audit",
+      "passed": true,
+      "duration_ms": 25625,
+      "summary": "Tier 1 + Tier 2 PASS (12 claims checked)"
+    }
+  ],
+  "qemu_output": "PASS: sched_getattr(SCHED_GETATTR_FLAG_DL_DYNAMIC) on non-SCHED_DEADLINE thread failed with EINVAL\nPASS: sched_getattr(flags=0) returned static SCHED_DEADLINE parameters (runtime=50000000 deadline=200000000 period=200000000)\nPASS: sched_getattr(SCHED_GETATTR_FLAG_DL_DYNAMIC | 0x02) on SCHED_DEADLINE thread failed with EINVAL\nPASS: sched_getattr(0x02) on SCHED_DEADLINE thread failed with EINVAL\nPASS: sched_getattr(SCHED_GETATTR_FLAG_DL_DYNAMIC) returned remaining runtime (49931847 -> 44927352 ns < static 50000000 ns) and CLOCK_MONOTONIC abs deadline (2009561105 ns, delta 280 ns)",
+  "toolchain": {
+    "cc": "gcc",
+    "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld_version": "GNU ld (GNU Binutils for Debian) 2.44",
+    "qemu_version": "QEMU emulator version 11.1.3 (pve-qemu-kvm_11.1.3-4)",
+    "link_mode": "static",
+    "cflags": [
+      "gcc",
+      "-static",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fanalyzer"
+    ],
+    "uapi_ref": "v7.4",
+    "glibc_ref": null,
+    "kernel_build": {
+      "image": "bzImage-v7.4",
+      "label": "v7.4",
+      "ref": "v7.4",
+      "kernel_release": "7.4.0-g87b69755cfd3",
+      "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+      "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+      "kernel_git_short": "87b69755cfd3",
+      "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+      "tree_clean": true,
+      "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+      "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+      "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+    },
+    "test_c_sha256": "385683652c38e56ade2c4f3e603f24dbbdd15f44a8cf0be2adc029bda20cdf3c",
+    "man_sha256": "e709321297d51f918a1ee528dcc4d9b48150cd9a0f49b833565e46a16d6649b8"
+  },
+  "kernel_build": {
+    "image": "bzImage-v7.4",
+    "label": "v7.4",
+    "ref": "v7.4",
+    "kernel_release": "7.4.0-g87b69755cfd3",
+    "verified_uname": "Linux 7.4.0-g87b69755cfd3 #4 SMP PREEMPT_DYNAMIC Fri Jan  1 21:18:57 EST 2027 x86_64",
+    "kernel_git_sha": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+    "kernel_git_short": "87b69755cfd3",
+    "kernel_commit_url": "https://git.kernel.org/torvalds/c/87b69755cfd3",
+    "tree_clean": true,
+    "bzimage_sha256": "c551b94d49ba66580f4c9a0339f270b33eb5f68a2dc26805e716acfa1898138e",
+    "kconfig_sha256": "716bd642761ad0167a3ea58297dc48bef7b11d6db672a4511e24761678c94088",
+    "kconfig_rel_path": "verified/toolchain/configs/kernel-v7.4.config"
+  }
+}
