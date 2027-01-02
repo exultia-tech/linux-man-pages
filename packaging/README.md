@@ -33,6 +33,7 @@ Build using `alpine/APKBUILD` (`abuild -r`).
 - `man/man2/listxattrat.2`
 - `man/man2/mseal.2`
 - `man/man2/removexattrat.2`
+- `man/man2/rseq.2`
 - `man/man2/rseq_slice_yield.2`
 - `man/man2/setxattrat.2`
 - `man/man2/uprobe.2`
