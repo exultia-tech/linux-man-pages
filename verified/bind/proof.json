@@ -67,8 +67,8 @@
     {
       "gate_name": "qemu_vm_exec",
       "passed": true,
-      "duration_ms": 1429,
-      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1429 ms, rc=0)"
+      "duration_ms": 1407,
+      "summary": "PASS on 7.4.0-g87b69755cfd3 (bzImage sha256:c551b94d49ba, 1407 ms, rc=0)"
     },
     {
       "gate_name": "anti_hallucination_audit",
@@ -83,7 +83,7 @@
       "summary": "Tier 1 + Tier 2 PASS (16 claims checked)"
     }
   ],
-  "qemu_output": "PASS: bind AF_INET loopback ephemeral port (47527) and accept succeeded\nPASS: bind AF_UNIX pathname socket and accept succeeded\nPASS: bind AF_UNIX abstract namespace socket succeeded\nPASS: EACCES returned for unprivileged AF_INET privileged port and restricted AF_UNIX directory\nPASS: EADDRINUSE returned for duplicate AF_INET and AF_UNIX addresses\nPASS: EBADF returned for invalid file descriptor\nPASS: EINVAL returned for already-bound socket and wrong addrlen\nPASS: ENOTSOCK returned for non-socket file descriptor\nPASS: EADDRNOTAVAIL returned for non-local IPv4 address\nPASS: EFAULT returned for inaccessible addr pointer\nPASS: ELOOP returned for symbolic link loop in AF_UNIX path\nPASS: ENAMETOOLONG returned for oversized path component in AF_UNIX path\nPASS: ENOENT returned for nonexistent directory prefix in AF_UNIX path\nPASS: ENOTDIR returned for non-directory path component in AF_UNIX path\nPASS: EROFS returned for AF_UNIX socket on read-only filesystem\nPASS: all bind(2) positive and errno tests passed",
+  "qemu_output": "PASS: bind AF_INET loopback ephemeral port (33259) and accept succeeded\nPASS: bind AF_UNIX pathname socket and accept succeeded\nPASS: bind AF_UNIX abstract namespace socket succeeded\nPASS: EACCES returned for unprivileged AF_INET privileged port and restricted AF_UNIX directory\nPASS: EADDRINUSE returned for duplicate AF_INET and AF_UNIX addresses\nPASS: EBADF returned for invalid file descriptor\nPASS: EINVAL returned for already-bound socket and wrong addrlen\nPASS: ENOTSOCK returned for non-socket file descriptor\nPASS: EADDRNOTAVAIL returned for non-local IPv4 address\nPASS: EFAULT returned for inaccessible addr pointer\nPASS: ELOOP returned for symbolic link loop in AF_UNIX path\nPASS: ENAMETOOLONG returned for oversized path component in AF_UNIX path\nPASS: ENOENT returned for nonexistent directory prefix in AF_UNIX path\nPASS: ENOTDIR returned for non-directory path component in AF_UNIX path\nPASS: EROFS returned for AF_UNIX socket on read-only filesystem\nPASS: all bind(2) positive and errno tests passed",
   "toolchain": {
     "cc": "gcc",
     "cc_version": "gcc (Debian 14.2.0-19) 14.2.0",
